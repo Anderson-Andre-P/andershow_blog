@@ -8,5 +8,11 @@
   "resume": "/files/CV-Anderson-A-P-Eleuterio.pdf",
   "yearsOfExperience": "4+",
   "secondStat": "M.Sc.",
-  "openToWork": true
+  "openToWork": true,
+  "giscus": {
+    "repo": "Anderson-Andre-P/andershow-blog",
+    "repoId": "R_kgDOJ2tVXg",
+    "category": "General",
+    "categoryId": "DIC_kwDOJ2tVXs4CbHvG"
+  }
 }

@@ -168,6 +168,15 @@ export default config({
 				resume: fields.text({ label: 'Resume file path', description: 'e.g. /files/andershow_master_resume.pdf' }),
 				yearsOfExperience: fields.text({ label: 'Years of experience (home card)' }),
 				secondStat: fields.text({ label: 'Second stat value (home card)' }),
+				giscus: fields.object(
+					{
+						repo: fields.text({ label: 'Repository', description: 'owner/name, with Discussions enabled. Leave empty to turn comments off.' }),
+						repoId: fields.text({ label: 'Repository ID', description: 'From https://giscus.app' }),
+						category: fields.text({ label: 'Discussion category' }),
+						categoryId: fields.text({ label: 'Category ID', description: 'From https://giscus.app' }),
+					},
+					{ label: 'Comments (Giscus)' },
+				),
 				openToWork: fields.checkbox({ label: 'Show the "Open to work" badge', defaultValue: true }),
 			},
 		}),

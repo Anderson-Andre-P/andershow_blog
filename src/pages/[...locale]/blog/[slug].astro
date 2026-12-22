@@ -4,6 +4,7 @@ import Icon from '../../../components/Icon.astro';
 import ReadingProgress from '../../../components/ReadingProgress.astro';
 import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
 import PostToc from '../../../components/PostToc.astro';
+import Comments from '../../../components/Comments.astro';
 import CoverImage from '../../../components/CoverImage.astro';
 import RelatedPostCard from '../../../components/RelatedPostCard.astro';
 import { formatDate, localePath, ui } from '../../../i18n';
@@ -158,6 +159,8 @@ const jsonLd = [
 						</section>
 					)
 				}
+
+				<Comments {locale} title={t.blog.comments} />
 
 				{
 					(previousPart || project) && (
