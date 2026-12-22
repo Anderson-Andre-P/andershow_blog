@@ -1,6 +1,6 @@
 ---
 title: "QR Code Scanner"
-order: 5
+order: 6
 featured: true
 category: "Mobile"
 icon: "camera"
