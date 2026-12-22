@@ -35,7 +35,7 @@ A new post needs a file in each language folder to appear in both languages. Pos
 
 ### Screenshot strips
 
-A paragraph made only of images whose path contains `/screens/` becomes a horizontal strip. If `/screens/dark/<same file>` exists in `public/`, that image is used in the dark theme.
+A paragraph made only of images whose path contains `/screens/` is shown as a horizontal strip. In the dark theme each image is replaced by `/screens/dark/<same file>` when that file exists in `public/`.
 
 ## Search, contact and theme
 
