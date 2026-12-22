@@ -226,8 +226,8 @@ const themes = [
 		color: var(--ink);
 	}
 	.nav__link.is-active {
-		background: var(--primary-tint);
-		color: var(--link);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-size: 13px;
 		font-weight: 700;
 	}
@@ -372,7 +372,13 @@ const themes = [
 			border-bottom: 1px solid var(--border);
 		}
 		.mobile-nav__link.is-active {
-			color: var(--link);
+			padding-inline: 14px;
+			border-radius: var(--radius-sm);
+			background: var(--primary);
+			color: var(--on-primary);
+		}
+		.mobile-nav__link.is-active :global(.icon) {
+			color: var(--on-primary);
 		}
 		.mobile-nav__link :global(.icon) {
 			width: 18px;
