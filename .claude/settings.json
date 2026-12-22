@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "deny": [
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)"
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm update *)",
+      "Bash(npx astro add *)",
+      "Bash(git push *)",
+      "Bash(git reset *)",
+      "Bash(git clean *)",
+      "Bash(git checkout *)",
+      "Bash(git restore *)",
+      "Bash(git stash *)",
+      "Bash(git branch *)",
+      "Bash(git tag *)",
+      "Bash(rm *)",
+      "Edit(package.json)"
+    ],
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git restore --staged *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(npm run build*)",
+      "Bash(npx astro check*)",
+      "Bash(python3 .claude/skills/*/scripts/*)",
+      "Bash(python3 -m unittest discover .claude/skills/*)",
+      "Edit(.claude/settings.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-coauthor-commit.sh\"",
+            "statusMessage": "Checking commit message for attribution trailers..."
+          }
+        ]
+      }
+    ]
+  }
+}
