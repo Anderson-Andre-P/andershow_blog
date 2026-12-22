@@ -1,0 +1,149 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import EducationItem from '../../components/EducationItem.astro';
+import ExperienceItem from '../../components/ExperienceItem.astro';
+import Icon from '../../components/Icon.astro';
+import RecommendationCard from '../../components/RecommendationCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import site from '../../content/settings/site.json';
+import skills from '../../content/settings/skills.json';
+import { ui } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { byOrder, localeParams } from '../../lib/content';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const entry = (await getEntry('pages', `about-${locale}`))!;
+const { Content } = await render(entry);
+const profile = entry.data;
+const experience = (await getCollection('experience')).sort(byOrder);
+const education = (await getCollection('education')).sort(byOrder);
+const recommendations = (await getCollection('recommendations')).sort(byOrder);
+const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+---
+
+<BaseLayout locale={locale} title={`${t.nav.about} · ${t.site.name}`} description={`${profile.name}, ${profile.occupation} · ${profile.company}`}>
+	<div class="container page">
+		<section class="intro">
+			<span class="intro__avatar" aria-hidden="true">{initials}</span>
+			<div class="intro__text">
+				<h1 class="page-title">{profile.name}</h1>
+				<p class="intro__role">{profile.occupation} · {profile.company}</p>
+				<div class="intro__actions">
+					<a class="btn btn--primary" href={site.resume} download><Icon name="download" />{t.common.downloadResume}</a>
+					<a class="btn btn--secondary" href={`mailto:${site.email}`}><Icon name="mail" />{t.common.emailMe}</a>
+				</div>
+			</div>
+		</section>
+
+		<div class="prose bio"><Content /></div>
+
+		<section>
+			<SectionHeader overline={t.about.approach} title={t.about.howIWork} />
+			<div class="grid-3">
+				{
+					t.about.principles.map((item, i) => (
+						<div class="card principle">
+							<Icon name={(['trend', 'building', 'navigation'] as const)[i % 3]} />
+							<h3>{item.title}</h3>
+							<p>{item.text}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.tools} title={t.about.stack} />
+			<div class="chips">{skills.items.map((skill) => <span class="chip">{skill[locale]}</span>)}</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.career} title={t.home.whereWorked} />
+			<div class="stack">{experience.map((item) => <ExperienceItem entry={item} {locale} />)}</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.education} title={t.about.education} />
+			<div class="stack">{education.map((item) => <EducationItem entry={item} {locale} />)}</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.recommendations} title={t.about.whatPeopleSay} />
+			<div class="grid-3">{recommendations.map((item) => <RecommendationCard entry={item} {locale} url={site.recommendationsUrl} />)}</div>
+		</section>
+	</div>
+</BaseLayout>
+
+<style>
+	.intro {
+		display: flex;
+		align-items: center;
+		gap: 32px;
+	}
+	.intro__avatar {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 112px;
+		height: 112px;
+		border-radius: 50%;
+		background: var(--primary-tint);
+		color: var(--link);
+		font-size: 36px;
+		font-weight: 700;
+	}
+	.intro__text {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.intro__role {
+		color: var(--muted);
+		font-size: 14px;
+	}
+	.intro__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 8px;
+	}
+	.bio {
+		max-width: 760px;
+		font-size: 16px;
+	}
+	.principle {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 20px;
+	}
+	.principle :global(.icon) {
+		width: 22px;
+		height: 22px;
+		color: var(--link);
+	}
+	.principle h3 {
+		font-size: 14px;
+		letter-spacing: 0;
+	}
+	.principle p {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	@media (max-width: 767px) {
+		.intro {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 20px;
+		}
+	}
+</style>
