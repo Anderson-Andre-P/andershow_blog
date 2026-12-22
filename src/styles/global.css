@@ -515,28 +515,19 @@ a.chip:hover {
 	border: 0;
 	border-top: 1px solid var(--border);
 }
-/* screenshot strips migrated from the old blog (light and dark variants) */
-.prose p.screens {
+/* A paragraph made of screenshots becomes a horizontal strip (dark variants: ScreenshotTheme.astro) */
+.prose p:has(> img[src*='/screens/']) {
 	display: flex;
 	gap: 12px;
 	overflow-x: auto;
 	padding-bottom: 6px;
 }
-.prose p.screens img {
+.prose p:has(> img[src*='/screens/']) img {
 	flex: 0 0 auto;
 	width: 190px;
 	max-width: 40%;
 	height: auto;
 	border-radius: 16px;
-}
-.screen--dark {
-	display: none !important;
-}
-:root[data-theme='dark'] .screen--light {
-	display: none !important;
-}
-:root[data-theme='dark'] .screen--dark {
-	display: block !important;
 }
 /* Shiki emits both themes as CSS variables */
 .astro-code,
