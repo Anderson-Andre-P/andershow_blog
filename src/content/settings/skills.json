@@ -1,115 +1,219 @@
 {
   "items": [
     {
-      "en": "Flutter",
-      "pt": "Flutter",
-      "group": {
-        "en": "Mobile & platforms",
-        "pt": "Mobile e plataformas"
-      }
-    },
-    {
       "en": "Dart",
       "pt": "Dart",
       "group": {
-        "en": "Languages",
-        "pt": "Linguagens"
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Flutter",
+      "pt": "Flutter",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Android",
+      "pt": "Android",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "iOS",
+      "pt": "iOS",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Clean Architecture",
+      "pt": "Clean Architecture",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Feature-Based Architecture",
+      "pt": "Feature-Based Architecture",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "REST APIs",
+      "pt": "REST APIs",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "BLoC",
+      "pt": "BLoC",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Git",
+      "pt": "Git",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Sentry",
+      "pt": "Sentry",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Figma",
+      "pt": "Figma",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "GitHub",
+      "pt": "GitHub",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Graylog",
+      "pt": "Graylog",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Scrum",
+      "pt": "Scrum",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Agile",
+      "pt": "Agile",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "WebSockets",
+      "pt": "WebSockets",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Offline-First",
+      "pt": "Offline-First",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "SOLID",
+      "pt": "SOLID",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Jira",
+      "pt": "Jira",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "CI/CD (GitHub Actions)",
+      "pt": "CI/CD (GitHub Actions)",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
       "en": "Kotlin",
       "pt": "Kotlin",
       "group": {
-        "en": "Languages",
-        "pt": "Linguagens"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
       "en": "Swift",
       "pt": "Swift",
       "group": {
-        "en": "Languages",
-        "pt": "Linguagens"
-      }
-    },
-    {
-      "en": "Java",
-      "pt": "Java",
-      "group": {
-        "en": "Languages",
-        "pt": "Linguagens"
-      }
-    },
-    {
-      "en": "Firebase",
-      "pt": "Firebase",
-      "group": {
-        "en": "Mobile & platforms",
-        "pt": "Mobile e plataformas"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
       "en": "SQLite",
       "pt": "SQLite",
       "group": {
-        "en": "Architecture & quality",
-        "pt": "Arquitetura e qualidade"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
-      "en": "BLoC & Clean Architecture",
-      "pt": "BLoC & Clean Architecture",
+      "en": "Domain-Driven Design (DDD)",
+      "pt": "Domain-Driven Design (DDD)",
       "group": {
-        "en": "Architecture & quality",
-        "pt": "Arquitetura e qualidade"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
-      "en": "Real-time with WebSockets",
-      "pt": "Tempo real com WebSockets",
+      "en": "Test-Driven Development (TDD)",
+      "pt": "Test-Driven Development (TDD)",
       "group": {
-        "en": "Mobile & platforms",
-        "pt": "Mobile e plataformas"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
-      "en": "Testing & TDD",
-      "pt": "Testes e TDD",
+      "en": "Java",
+      "pt": "Java",
       "group": {
-        "en": "Architecture & quality",
-        "pt": "Arquitetura e qualidade"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     },
     {
-      "en": "Observability (Sentry, Graylog)",
-      "pt": "Observabilidade (Sentry, Graylog)",
+      "en": "Docker",
+      "pt": "Docker",
       "group": {
-        "en": "Delivery & operations",
-        "pt": "Entrega e operação"
-      }
-    },
-    {
-      "en": "CI/CD & store releases",
-      "pt": "CI/CD e publicação nas lojas",
-      "group": {
-        "en": "Delivery & operations",
-        "pt": "Entrega e operação"
-      }
-    },
-    {
-      "en": "Maps & Geolocation",
-      "pt": "Mapas e geolocalização",
-      "group": {
-        "en": "Mobile & platforms",
-        "pt": "Mobile e plataformas"
-      }
-    },
-    {
-      "en": "REST",
-      "pt": "REST",
-      "group": {
-        "en": "Architecture & quality",
-        "pt": "Arquitetura e qualidade"
+        "en": "Beginner",
+        "pt": "Iniciante"
       }
     }
   ]
