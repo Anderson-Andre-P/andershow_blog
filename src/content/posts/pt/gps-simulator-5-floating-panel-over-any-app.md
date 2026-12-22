@@ -24,7 +24,9 @@ A notificação tem pausar e parar, e os widgets da tela inicial (assunto da [Pa
 - os lugares favoritos, para **saltar** até um deles com um toque;
 - um botão para abrir o simulador e outro para recolher o painel numa bolha.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/floating-panel.webp" alt="Painel flutuante sobre o Google Maps" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/floating-panel.webp" alt="Painel flutuante sobre o Google Maps" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/joystick.webp" alt="Joystick em uso" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/joystick.webp" alt="Joystick em uso" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/panel-bubble.webp" alt="Painel recolhido" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/panel-bubble.webp" alt="Painel recolhido" width="540" height="1200" loading="lazy"></div>
+![Painel flutuante sobre o Google Maps](/images/projects/gps-simulator/screens/floating-panel.webp)
+![Joystick em uso](/images/projects/gps-simulator/screens/joystick.webp)
+![Painel recolhido](/images/projects/gps-simulator/screens/panel-bubble.webp)
 
 ## Quando ele aparece
 
@@ -225,7 +227,8 @@ SimulationProgress jumpTo(SimulationProgress p, GeoPoint point) =>
 
 Não há rota entre os dois pontos: no tique seguinte a posição simplesmente está em outro lugar, e dali ela oscila como um celular parado. Para um teste, é a forma mais rápida de ver o que um app faz quando a posição muda de repente, como uma pessoa que pousa em outra cidade ou um GPS que se recupera depois de muito tempo sem sinal. Quando ainda não há favoritos, o painel mostra um texto curto apontando para o app em vez de uma fileira vazia.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Lugares favoritos" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Lugares favoritos" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/teleport.webp" alt="Teletransporte" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/teleport.webp" alt="Teletransporte" width="540" height="1200" loading="lazy"></div>
+![Lugares favoritos](/images/projects/gps-simulator/screens/favorites.webp)
+![Teletransporte](/images/projects/gps-simulator/screens/teleport.webp)
 
 ## Arrastar, a bolha e ficar dentro da tela
 
@@ -251,7 +254,8 @@ O painel precisa da permissão "Sobrepor a outros apps", que fica numa tela do A
 2. Se não foi, o simulador abre um diálogo explicando para que ela serve, no idioma do app, antes de mandar a pessoa para o Android.
 3. Quando a pessoa confirma, o app pede a permissão. Se ela for concedida, o interruptor liga sozinho. Se não, um segundo diálogo avisa que o painel está desligado e o que fazer para ligá-lo depois.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Configurações: simulação" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Configurações: simulação" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/overlay-dialog.webp" alt="Por que pede a sobreposição" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/overlay-dialog.webp" alt="Por que pede a sobreposição" width="540" height="1200" loading="lazy"></div>
+![Configurações: simulação](/images/projects/gps-simulator/screens/settings-simulation.webp)
+![Por que pede a sobreposição](/images/projects/gps-simulator/screens/overlay-dialog.webp)
 
 Isso virou regra para todas as permissões do app: localização, notificações, bateria e sobreposição, cada uma com o próprio diálogo antes de a tela do sistema abrir. Se a pessoa diz não, o app continua funcionando, só sem o painel. E como a permissão pode mudar com o app fechado, o painel a confere de novo antes de cada atualização, como visto acima, e remove a janela dentro de um `try` para o caso de ela sumir entre a conferência e o momento de adicionar a janela.
 

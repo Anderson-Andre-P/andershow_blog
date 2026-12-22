@@ -71,7 +71,8 @@ A direção publicada é a do segmento, então muda de uma vez numa esquina. Um 
 
 A unidade básica é o _tick_: uma posição publicada, com latitude, longitude, velocidade, direção, precisão e horário. O intervalo padrão é de **1 s**, e dá para escolher 0,5 s, 1 s, 2 s ou 5 s nas configurações.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Configurações: simulação" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Configurações: simulação" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/tick-interval.webp" alt="Intervalo entre posições" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/tick-interval.webp" alt="Intervalo entre posições" width="540" height="1200" loading="lazy"></div>
+![Configurações: simulação](/images/projects/gps-simulator/screens/settings-simulation.webp)
+![Intervalo entre posições](/images/projects/gps-simulator/screens/tick-interval.webp)
 
 O intervalo é entregue ao serviço em primeiro plano como um evento repetido (`ForegroundTaskEventAction.repeat(plan.tickMillis)`), e o tratador que roda a cada evento é curto o bastante para citar inteiro:
 
@@ -124,7 +125,8 @@ Os testes fixam isso: mudar uma chave do perfil Cidade o torna `custom`, e um `G
 
 Esses ajustes são escolhas **feitas pela pessoa**, não lidas do mapa. Isso combina com a regra desta série: o que parece real e vem do mapa (altitude, túneis) só usa dado real, e o que é imperfeição do equipamento é configurado de forma explícita.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/accuracy-profile.webp" alt="Perfil de precisão" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/accuracy-profile.webp" alt="Perfil de precisão" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/position-noise.webp" alt="Ruído na posição" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/position-noise.webp" alt="Ruído na posição" width="540" height="1200" loading="lazy"></div>
+![Perfil de precisão](/images/projects/gps-simulator/screens/accuracy-profile.webp)
+![Ruído na posição](/images/projects/gps-simulator/screens/position-noise.webp)
 
 ## Ruído na posição
 
@@ -197,7 +199,9 @@ test('slows before a right-angle turn', () {
 
 Cada um dos seis veículos tem uma velocidade padrão: carro e moto 40 km/h, caminhão 35, ônibus 30, bicicleta 15 e a pé 5. Dá para mudar cada uma na tela de velocidades padrão, e um botão restaura os valores originais. Ao escolher o veículo no mapa, a velocidade vem desse valor, limitada a 0–140 km/h, e você pode ajustá-la livremente daí em diante, até durante a simulação. Uma velocidade 0 não encerra a execução: o veículo fica onde está enquanto o relógio continua, e um teste cobre esse caso.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/default-speeds.webp" alt="Velocidades padrão" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/default-speeds.webp" alt="Velocidades padrão" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulando" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulando" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Pausada" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Pausada" width="540" height="1200" loading="lazy"></div>
+![Velocidades padrão](/images/projects/gps-simulator/screens/default-speeds.webp)
+![Simulando](/images/projects/gps-simulator/screens/simulating.webp)
+![Pausada](/images/projects/gps-simulator/screens/paused.webp)
 
 ## O ponto parado que oscila
 
@@ -224,7 +228,8 @@ A velocidade e a direção publicadas nesse caso são as do último deslocamento
 
 Os testes descrevem o comportamento que eu queria: em 600 ticks com ruído médio, a posição nunca passa de 8 m do centro, a distância mediana entre duas posições consecutivas fica abaixo de 2 m, a velocidade bate com o deslocamento, e duas execuções com o mesmo ruído produzem a mesma sequência de pontos. Mais um teste é o motivo de o deslocamento fazer parte do estado salvo: depois de serializar o progresso e restaurá-lo, a posição seguinte fica a um centímetro da que a execução ininterrupta teria produzido, então um reinício do serviço não faz um celular parado teleportar de volta ao centro.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Lugares favoritos" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Lugares favoritos" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/teleport.webp" alt="Teletransporte" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/teleport.webp" alt="Teletransporte" width="540" height="1200" loading="lazy"></div>
+![Lugares favoritos](/images/projects/gps-simulator/screens/favorites.webp)
+![Teletransporte](/images/projects/gps-simulator/screens/teleport.webp)
 
 ## Cenário de cerca virtual
 
@@ -269,7 +274,7 @@ Dois limites a conhecer. A linha é sempre uma travessia reta de oeste para lest
 
 Os bugs de localização em segundo plano aparecem exatamente quando a tela apaga. Por isso a simulação não roda no isolate da interface: ela vive num **serviço em primeiro plano do tipo `location`**, com isolate próprio e um wake lock, que continua com a tela desligada e até com o app fechado. O tratador do serviço carrega o plano e o progresso salvo do armazenamento do plugin quando inicia, então não depende de o app estar vivo. A notificação mostra o progresso e tem botões de pausar e parar.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notificação" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notificação" width="540" height="1200" loading="lazy"></div>
+![Notificação](/images/projects/gps-simulator/screens/notification.webp)
 
 Quando pausado, o motor só incrementa o contador de ticks, e o serviço **continua publicando a última posição**, com velocidade 0, como faria um celular parado, em vez de ficar mudo. Assim o app testado não lê a pausa como perda de sinal. O mesmo vale para uma execução terminada: ela continua publicando a última posição até ser parada. Como o ruído de uma posição em movimento depende do tick, um veículo pausado ainda oscila em volta do seu ponto, como faz um receptor de verdade.
 
