@@ -22,6 +22,11 @@ const profile = entry.data;
 const experience = (await getCollection('experience')).sort(byOrder);
 const education = (await getCollection('education')).sort(byOrder);
 const recommendations = (await getCollection('recommendations')).sort(byOrder);
+const groupIcons = ['navigation', 'building', 'trend', 'signal'] as const;
+const skillGroups = [...new Set(skills.items.map((skill) => skill.group.en))].map((key, i) => {
+	const items = skills.items.filter((skill) => skill.group.en === key);
+	return { icon: groupIcons[i % groupIcons.length], title: items[0].group[locale], items: items.map((skill) => skill[locale]) };
+});
 const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 ---
 
@@ -47,11 +52,11 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
 		<section>
 			<SectionHeader overline={t.about.approach} title={t.about.howIWork} />
-			<div class="grid-3">
+			<div class="grid-4">
 				{
 					t.about.principles.map((item, i) => (
 						<div class="card principle">
-							<Icon name={(['trend', 'building', 'navigation'] as const)[i % 3]} />
+							<Icon name={(['trend', 'building', 'navigation', 'list'] as const)[i % 4]} />
 							<h3>{item.title}</h3>
 							<p>{item.text}</p>
 						</div>
@@ -62,7 +67,22 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
 		<section>
 			<SectionHeader overline={t.about.tools} title={t.about.stack} />
-			<div class="chips">{skills.items.map((skill) => <span class="chip">{skill[locale]}</span>)}</div>
+			<div class="stack-grid">
+				{
+					skillGroups.map((group) => (
+						<article class="card stack-card">
+							<header class="stack-card__head">
+								<span class="stack-card__icon"><Icon name={group.icon} /></span>
+								<h3>{group.title}</h3>
+								<span class="stack-card__count">{group.items.length}</span>
+							</header>
+							<ul class="stack-card__list">
+								{group.items.map((name) => <li><Icon name="check" />{name}</li>)}
+							</ul>
+						</article>
+					))
+				}
+			</div>
 		</section>
 
 		<section>
@@ -96,8 +116,8 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 		width: 112px;
 		height: 112px;
 		border-radius: 50%;
-		background: var(--primary-tint);
-		color: var(--link);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-size: 36px;
 		font-weight: 700;
 	}
@@ -138,6 +158,84 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 	.principle p {
 		font-size: 12px;
 		color: var(--muted);
+	}
+	.grid-4 {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.stack-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.stack-card {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 22px;
+	}
+	.stack-card__head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.stack-card__head h3 {
+		flex: 1;
+		font-size: 15px;
+		letter-spacing: 0;
+	}
+	.stack-card__icon {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.stack-card__icon :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.stack-card__count {
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.stack-card__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px 16px;
+	}
+	.stack-card__list li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--ink);
+	}
+	.stack-card__list li :global(.icon) {
+		flex: none;
+		width: 14px;
+		height: 14px;
+		color: var(--link);
+	}
+	@media (max-width: 1279px) {
+		.grid-4 {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 767px) {
+		.grid-4,
+		.stack-grid,
+		.stack-card__list {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 	.stack {
 		display: flex;

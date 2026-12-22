@@ -105,6 +105,7 @@ const en = {
 			{ title: 'Measure first', text: 'Logs and metrics from the field decide what to fix.' },
 			{ title: 'Small, testable pieces', text: 'Layers per feature, so changes stay contained.' },
 			{ title: 'Ship often', text: 'Builds and releases are automated, so shipping is routine.' },
+			{ title: 'Document the decisions', text: 'Short notes on why a choice was made keep the next change cheap.' },
 		],
 	},
 	projects: {
@@ -262,6 +263,7 @@ const pt: Dictionary = {
 			{ title: 'Medir primeiro', text: 'Logs e métricas de campo decidem o que corrigir.' },
 			{ title: 'Peças pequenas e testáveis', text: 'Camadas por funcionalidade, para que as mudanças fiquem contidas.' },
 			{ title: 'Publicar sempre', text: 'Builds e releases são automatizados, então publicar é rotina.' },
+			{ title: 'Documentar as decisões', text: 'Notas curtas sobre o porquê de cada escolha deixam a próxima mudança mais barata.' },
 		],
 	},
 	projects: {

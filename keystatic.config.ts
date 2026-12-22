@@ -176,7 +176,11 @@ export default config({
 			format: 'json',
 			schema: {
 				items: fields.array(
-					fields.object({ en: fields.text({ label: 'English' }), pt: fields.text({ label: 'Português' }) }),
+					fields.object({
+						en: fields.text({ label: 'English' }),
+						pt: fields.text({ label: 'Português' }),
+						group: fields.object({ en: fields.text({ label: 'Group (English)' }), pt: fields.text({ label: 'Grupo (Português)' }) }, { label: 'Group' }),
+					}),
 					{ label: 'Skills', itemLabel: (p) => p.fields.en.value },
 				),
 			},

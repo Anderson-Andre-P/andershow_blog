@@ -2,59 +2,115 @@
   "items": [
     {
       "en": "Flutter",
-      "pt": "Flutter"
+      "pt": "Flutter",
+      "group": {
+        "en": "Mobile & platforms",
+        "pt": "Mobile e plataformas"
+      }
     },
     {
       "en": "Dart",
-      "pt": "Dart"
+      "pt": "Dart",
+      "group": {
+        "en": "Languages",
+        "pt": "Linguagens"
+      }
     },
     {
       "en": "Kotlin",
-      "pt": "Kotlin"
+      "pt": "Kotlin",
+      "group": {
+        "en": "Languages",
+        "pt": "Linguagens"
+      }
     },
     {
       "en": "Swift",
-      "pt": "Swift"
+      "pt": "Swift",
+      "group": {
+        "en": "Languages",
+        "pt": "Linguagens"
+      }
     },
     {
       "en": "Java",
-      "pt": "Java"
+      "pt": "Java",
+      "group": {
+        "en": "Languages",
+        "pt": "Linguagens"
+      }
     },
     {
       "en": "Firebase",
-      "pt": "Firebase"
+      "pt": "Firebase",
+      "group": {
+        "en": "Mobile & platforms",
+        "pt": "Mobile e plataformas"
+      }
     },
     {
       "en": "SQLite",
-      "pt": "SQLite"
+      "pt": "SQLite",
+      "group": {
+        "en": "Architecture & quality",
+        "pt": "Arquitetura e qualidade"
+      }
     },
     {
       "en": "BLoC & Clean Architecture",
-      "pt": "BLoC & Clean Architecture"
+      "pt": "BLoC & Clean Architecture",
+      "group": {
+        "en": "Architecture & quality",
+        "pt": "Arquitetura e qualidade"
+      }
     },
     {
       "en": "Real-time with WebSockets",
-      "pt": "Tempo real com WebSockets"
+      "pt": "Tempo real com WebSockets",
+      "group": {
+        "en": "Mobile & platforms",
+        "pt": "Mobile e plataformas"
+      }
     },
     {
       "en": "Testing & TDD",
-      "pt": "Testes e TDD"
+      "pt": "Testes e TDD",
+      "group": {
+        "en": "Architecture & quality",
+        "pt": "Arquitetura e qualidade"
+      }
     },
     {
       "en": "Observability (Sentry, Graylog)",
-      "pt": "Observabilidade (Sentry, Graylog)"
+      "pt": "Observabilidade (Sentry, Graylog)",
+      "group": {
+        "en": "Delivery & operations",
+        "pt": "Entrega e operação"
+      }
     },
     {
       "en": "CI/CD & store releases",
-      "pt": "CI/CD e publicação nas lojas"
+      "pt": "CI/CD e publicação nas lojas",
+      "group": {
+        "en": "Delivery & operations",
+        "pt": "Entrega e operação"
+      }
     },
     {
       "en": "Maps & Geolocation",
-      "pt": "Mapas e geolocalização"
+      "pt": "Mapas e geolocalização",
+      "group": {
+        "en": "Mobile & platforms",
+        "pt": "Mobile e plataformas"
+      }
     },
     {
       "en": "REST",
-      "pt": "REST"
+      "pt": "REST",
+      "group": {
+        "en": "Architecture & quality",
+        "pt": "Arquitetura e qualidade"
+      }
     }
   ]
 }
