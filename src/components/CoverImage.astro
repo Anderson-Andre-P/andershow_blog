@@ -17,15 +17,3 @@ const dark = src.startsWith('/images/covers/') && src.endsWith('.webp') && !src.
 
 <img class:list={[className, { 'cover-light': !!dark }]} {src} {alt} {width} {height} {loading} {fetchpriority} decoding="async" />
 {dark && <img class:list={[className, 'cover-dark']} src={dark} {alt} {width} {height} loading="lazy" decoding="async" />}
-
-<style is:global>
-	.cover-dark {
-		display: none;
-	}
-	:root[data-theme='dark'] .cover-dark {
-		display: block;
-	}
-	:root[data-theme='dark'] .cover-light {
-		display: none;
-	}
-</style>

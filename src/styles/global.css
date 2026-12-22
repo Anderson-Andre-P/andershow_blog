@@ -69,6 +69,17 @@
 	color: var(--on-primary);
 }
 
+/* Images with a light and a dark file: the dark one only shows in the dark theme. */
+.cover-dark {
+	display: none;
+}
+:root[data-theme='dark'] .cover-dark {
+	display: block;
+}
+:root[data-theme='dark'] .cover-light {
+	display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

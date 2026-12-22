@@ -81,7 +81,20 @@ const links = [
 		</header>
 
 		<div class="showcase" aria-hidden={screens.length === 0}>
-			{screens.length > 0 ? screens.slice(0, 3).map((src, i) => <img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />) : <Icon name={data.icon as any} />}
+			{
+				screens.length > 0 ? (
+					<div class="showcase__phones">
+						{screens.slice(0, 3).map((src) => (
+							<div class="showcase__phone">
+								<img class:list={{ 'cover-light': src.includes('/screens/') }} src={src} alt="" width="540" height="1200" loading="eager" decoding="async" />
+								{src.includes('/screens/') && <img class="cover-dark" src={src.replace('/screens/', '/screens/dark/')} alt="" width="540" height="1200" loading="lazy" decoding="async" />}
+							</div>
+						))}
+					</div>
+				) : (
+					<Icon name={data.icon as any} />
+				)
+			}
 		</div>
 
 		<div class="prose"><Content /></div>
@@ -293,25 +306,75 @@ const links = [
 		gap: 12px;
 	}
 	.showcase {
+		position: relative;
 		display: flex;
 		justify-content: center;
-		align-items: flex-start;
-		gap: 24px;
-		padding: 32px;
-		background: var(--primary);
+		height: 500px;
+		padding: 56px 32px 0;
+		background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 52%, #050a18) 100%);
 		border-radius: var(--radius-2xl);
 		overflow: hidden;
 		color: var(--on-primary);
 	}
-	.showcase img {
-		flex: 1 1 0;
-		max-width: 240px;
-		max-height: 440px;
+	.showcase::before,
+	.showcase::after {
+		content: '';
+		position: absolute;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.08);
+		pointer-events: none;
+	}
+	.showcase::before {
+		width: 520px;
+		height: 520px;
+		top: -260px;
+		right: -120px;
+	}
+	.showcase::after {
+		width: 380px;
+		height: 380px;
+		bottom: -190px;
+		left: -100px;
+		background: rgb(255 255 255 / 0.06);
+	}
+	.showcase__phones {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 28px;
+	}
+	.showcase__phone {
+		width: 232px;
+		padding: 7px;
+		border-radius: 38px;
+		background: #05070b;
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 60px -12px rgb(0 0 0 / 0.55);
+		transition: transform 0.3s;
+	}
+	.showcase__phone img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 540 / 1200;
 		object-fit: cover;
 		object-position: top;
-		border-radius: 18px;
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
+		border-radius: 31px;
+	}
+	.showcase__phone:nth-child(1) {
+		margin-top: 36px;
+		transform: rotate(-4deg);
+	}
+	.showcase__phone:nth-child(2) {
+		margin-top: -8px;
+	}
+	.showcase__phone:nth-child(3) {
+		margin-top: 36px;
+		transform: rotate(4deg);
+	}
+	.showcase__phone:only-child {
+		transform: none;
+		margin-top: 0;
 	}
 	.showcase :global(.icon) {
 		width: 64px;
@@ -423,8 +486,24 @@ const links = [
 			font-size: 16px;
 		}
 		.showcase {
-			padding: 16px;
+			height: 320px;
+			padding: 36px 12px 0;
+		}
+		.showcase__phones {
 			gap: 10px;
+		}
+		.showcase__phone {
+			width: 31%;
+			padding: 4px;
+			border-radius: 20px;
+		}
+		.showcase__phone img {
+			border-radius: 16px;
+		}
+		.showcase__phone:nth-child(1),
+		.showcase__phone:nth-child(3) {
+			margin-top: 24px;
+			transform: none;
 		}
 	}
 </style>
