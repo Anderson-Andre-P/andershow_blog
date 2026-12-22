@@ -33,12 +33,12 @@ const en = {
 	home: {
 		openToWork: 'Open to work',
 		openToRoles: 'Remote Senior Mobile Engineer (Flutter) roles',
-		tagline: 'Mobile Engineer — Flutter',
-		title: 'I build Flutter apps for logistics and industrial IoT.',
+		tagline: 'Mobile Software Engineer',
+		title: 'I build mobile apps that hold up in production.',
 		intro:
-			"I care about what happens after an app ships: how it's used in the field, where it breaks, and how it can make an operation run better.",
+			'Flutter specialist with 4+ years of experience building, modernizing and maintaining production Android and iOS apps.',
 		years: 'years of experience',
-		apps: 'apps in production',
+		apps: 'vehicles tracked in real time',
 		portfolio: 'Portfolio',
 		selectedProjects: 'Selected projects',
 		experience: 'Experience',
@@ -93,7 +93,7 @@ const en = {
 		prompt: 'Type a keyword to search the blog.',
 	},
 	about: {
-		role: 'Mobile Engineer · Flutter',
+		role: 'Mobile Software Engineer · Flutter',
 		approach: 'Approach',
 		howIWork: 'How I work',
 		tools: 'Tools',
@@ -112,7 +112,7 @@ const en = {
 	projects: {
 		overline: 'Projects',
 		title: 'Apps I built and maintain',
-		intro: 'Flutter apps for logistics and industrial IoT. Each one has a case study with the problem, the decisions and the stack.',
+		intro: 'Apps I built and maintain. Each one has a case study with the problem, the decisions and the stack.',
 		all: 'All',
 		readCaseStudy: 'Read case study',
 		viewGithub: 'View on GitHub',
@@ -192,12 +192,12 @@ const pt: Dictionary = {
 	home: {
 		openToWork: 'Em busca de oportunidades',
 		openToRoles: 'Vagas remotas de Senior Mobile Engineer (Flutter)',
-		tagline: 'Engenheiro Mobile — Flutter',
-		title: 'Desenvolvo apps Flutter para logística e IoT industrial.',
+		tagline: 'Engenheiro de Software Mobile',
+		title: 'Crio apps mobile que se sustentam em produção.',
 		intro:
-			'Me importo com o que acontece depois que um app é publicado: como é usado em campo, onde quebra e como pode fazer uma operação funcionar melhor.',
+			'Especialista em Flutter, com mais de 4 anos de experiência criando, modernizando e mantendo apps Android e iOS em produção.',
 		years: 'anos de experiência',
-		apps: 'apps em produção',
+		apps: 'veículos rastreados em tempo real',
 		portfolio: 'Portfólio',
 		selectedProjects: 'Projetos selecionados',
 		experience: 'Experiência',
@@ -252,7 +252,7 @@ const pt: Dictionary = {
 		prompt: 'Digite uma palavra para buscar no blog.',
 	},
 	about: {
-		role: 'Engenheiro Mobile · Flutter',
+		role: 'Engenheiro de Software Mobile · Flutter',
 		approach: 'Abordagem',
 		howIWork: 'Como eu trabalho',
 		tools: 'Ferramentas',
@@ -271,7 +271,7 @@ const pt: Dictionary = {
 	projects: {
 		overline: 'Projetos',
 		title: 'Apps que construí e mantenho',
-		intro: 'Apps Flutter para logística e IoT industrial. Cada um tem um estudo de caso com o problema, as decisões e a stack.',
+		intro: 'Apps que construí e mantenho. Cada um tem um estudo de caso com o problema, as decisões e a stack.',
 		all: 'Todos',
 		readCaseStudy: 'Ler estudo de caso',
 		viewGithub: 'Ver no GitHub',
