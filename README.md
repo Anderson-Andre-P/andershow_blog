@@ -43,6 +43,14 @@ A paragraph made only of images whose path contains `/screens/` is shown as a ho
 - **Contact** validates in the browser and opens the visitor's email app with the message filled in (`mailto:`). There is no backend.
 - **Theme** is light, dark or system (header menu), saved in `localStorage`.
 
+## SEO
+
+- **Domain:** canonical URLs, the sitemap and the structured data are built from `site` in `astro.config.mjs`. Set the `SITE_URL` environment variable (for example `SITE_URL=https://example.com npm run build`) when the domain changes.
+- **Head tags** (`src/components/BaseHead.astro`): title, description, canonical, robots, `hreflang` (with `x-default`, only for pages that exist in both languages), Open Graph and Twitter cards, and `article:*` tags on posts.
+- **Structured data** (`src/lib/seo.ts`): `WebSite` and `Person` on the home page, `ProfilePage` on About, `BlogPosting` on posts, `CreativeWork` on projects, plus `BreadcrumbList`.
+- **Crawling:** `/robots.txt` points to `/sitemap-index.xml`. Search, 404 and 500 are `noindex` and the search page stays out of the sitemap.
+- **Sharing image:** posts and projects use their cover; everything else uses `public/images/banner-card.png` (1200×600).
+
 ## Deploy
 
 `npm run build` produces a fully static `dist/` folder: upload it to any static host (the site was planned for Netlify).
