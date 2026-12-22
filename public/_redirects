@@ -1,0 +1,15 @@
+# Netlify redirects that keep the old site's URLs working on this domain.
+# More specific rules come first.
+
+# Portuguese used the /pt-BR prefix; it is /pt now.
+/pt-BR/feed.xml  /pt/rss.xml  301
+/pt-BR           /pt          301
+/pt-BR/*         /pt/:splat   301
+
+# Feeds and sitemap.
+/feed.xml     /rss.xml            301
+/sitemap.xml  /sitemap-index.xml  301
+
+# Static files moved out of /static.
+/static/files/andershow_master_resume.pdf  /files/CV-Anderson-A-P-Eleuterio.pdf  301
+/static/*                                  /:splat                               301

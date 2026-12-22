@@ -49,6 +49,7 @@ A paragraph made only of images whose path contains `/screens/` is shown as a ho
 - **Head tags** (`src/components/BaseHead.astro`): title, description, canonical, robots, `hreflang` (with `x-default`, only for pages that exist in both languages), Open Graph and Twitter cards, and `article:*` tags on posts.
 - **Structured data** (`src/lib/seo.ts`): `WebSite` and `Person` on the home page, `ProfilePage` on About, `BlogPosting` on posts, `CreativeWork` on projects, plus `BreadcrumbList`.
 - **Crawling:** `/robots.txt` points to `/sitemap-index.xml`. Search, 404 and 500 are `noindex` and the search page stays out of the sitemap.
+- **Old URLs:** `public/_redirects` (Netlify) sends the old `/pt-BR/...` pages to `/pt/...`, the old feed and sitemap to the new ones, and `/static/...` files to their new place. Post, project and tag URLs are unchanged.
 - **Sharing image:** posts and projects use their cover; everything else uses `public/images/banner-card.png` (1200×600).
 
 ## Deploy
