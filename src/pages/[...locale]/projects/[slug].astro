@@ -48,26 +48,11 @@ const links = [
 			<span class="badge badge--primary">{data.category}</span>
 			<h1 class="page-title">{data.title}</h1>
 			<p class="page-lead">{data.description}</p>
-			<dl class="facts card">
-				<div class="facts__item">
-					<span class="facts__icon"><Icon name="info" /></span>
-					<div><dt>{t.projects.type}</dt><dd>{data.type}</dd></div>
-				</div>
-				<div class="facts__item">
-					<span class="facts__icon"><Icon name="calendar" /></span>
-					<div><dt>{t.projects.year}</dt><dd>{data.year}</dd></div>
-				</div>
-				<div class="facts__item facts__item--stack">
-					<span class="facts__icon"><Icon name="layers" /></span>
-					<div>
-						<dt>{t.projects.stack}</dt>
-						<dd class="facts__stack">
-							{data.stack.slice(0, 4).map((item) => <span class="chip">{item}</span>)}
-							{data.stack.length > 4 && <span class="facts__more">+{data.stack.length - 4}</span>}
-						</dd>
-					</div>
-				</div>
-			</dl>
+			<ul class="facts">
+				<li><Icon name="info" /><span>{t.projects.type}</span><strong>{data.type}</strong></li>
+				<li><Icon name="calendar" /><span>{t.projects.year}</span><strong>{data.year}</strong></li>
+				{data.stack.length > 0 && <li><Icon name="layers" /><a href="#stack">{t.projects.technologies(data.stack.length)}</a></li>}
+			</ul>
 			<div class="actions">
 				{
 					links.map((l) => (
@@ -119,7 +104,7 @@ const links = [
 
 		{
 			data.stack.length > 0 && (
-				<section class="block">
+				<section class="block" id="stack">
 					<h2>{t.projects.stack}</h2>
 					<div class="chips">{data.stack.map((item) => <span class="chip">{item}</span>)}</div>
 				</section>
@@ -173,66 +158,32 @@ const links = [
 		max-width: none;
 	}
 	.facts {
-		display: grid;
-		grid-template-columns: 1fr 1fr 2fr;
-		width: 100%;
-		margin: 8px 0 0;
+		list-style: none;
+		margin: 0;
 		padding: 0;
-		overflow: hidden;
-	}
-	.facts__item {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 28px;
+		font-size: 13px;
+	}
+	.facts li {
+		display: inline-flex;
 		align-items: center;
-		gap: 14px;
-		padding: 18px 20px;
-		min-width: 0;
-	}
-	.facts__item + .facts__item {
-		border-left: 1px solid var(--border);
-	}
-	.facts__icon {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.facts__icon :global(.icon) {
-		width: 18px;
-		height: 18px;
-	}
-	.facts__item > div {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		min-width: 0;
-	}
-	dt {
-		font-size: 10px;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		gap: 8px;
 		color: var(--muted);
 	}
-	dd {
-		margin: 0;
-		font-size: 14px;
+	.facts li :global(.icon) {
+		width: 16px;
+		height: 16px;
+		color: var(--link);
+	}
+	.facts strong,
+	.facts a {
 		font-weight: 700;
 		color: var(--ink);
 	}
-	.facts__stack {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-	}
-	.facts__more {
-		font-size: 12px;
-		font-weight: 700;
-		color: var(--muted);
+	.facts a:hover {
+		color: var(--primary);
 	}
 	.series-cta {
 		display: flex;
@@ -351,6 +302,7 @@ const links = [
 		height: 64px;
 	}
 	.block {
+		scroll-margin-top: 96px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
