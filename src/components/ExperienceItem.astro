@@ -15,7 +15,13 @@ const level = data.level[locale];
 ---
 
 <article class="card item">
-	<span class="item__logo" aria-hidden="true">{data.company.charAt(0)}</span>
+	{
+		data.logo ? (
+			<img class="item__logo item__logo--image" src={data.logo} alt="" width="40" height="40" loading="lazy" />
+		) : (
+			<span class="item__logo" aria-hidden="true">{data.company.charAt(0)}</span>
+		)
+	}
 	<div class="item__body">
 		<div class="item__head">
 			<h3>{data.role[locale]}{level && level !== data.role[locale] ? ` · ${level}` : ''}</h3>
@@ -41,9 +47,15 @@ const level = data.level[locale];
 		width: 40px;
 		height: 40px;
 		border-radius: var(--radius-sm);
-		background: var(--primary-tint);
-		color: var(--link);
+		background: var(--primary);
+		color: var(--on-primary);
 		font-weight: 700;
+	}
+	.item__logo--image {
+		padding: 4px;
+		object-fit: contain;
+		background: #fff;
+		border: 1px solid var(--border);
 	}
 	.item__body {
 		flex: 1;
