@@ -38,6 +38,7 @@ const indexUrl = localePath(locale, '/search-index.json');
 		</form>
 
 		<p class="note" data-prompt>{t.search.prompt}</p>
+		<p class="sr-only" role="status" data-status></p>
 		<div class="chips" data-filters aria-label={t.search.filters} hidden></div>
 		<div class="row-list" data-results hidden></div>
 
@@ -73,6 +74,7 @@ const indexUrl = localePath(locale, '/search-index.json');
 	const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
 	const title = root.querySelector<HTMLElement>('[data-title]')!;
 	const filters = root.querySelector<HTMLElement>('[data-filters]')!;
+	const status = root.querySelector<HTMLElement>('[data-status]')!;
 	const defaultTitle = title.textContent!;
 	const labels = { all: root.dataset.labelAll!, post: root.dataset.labelPost!, project: root.dataset.labelProject! };
 
@@ -107,6 +109,7 @@ const indexUrl = localePath(locale, '/search-index.json');
 	async function run(query: string) {
 		const q = query.trim();
 		results.hidden = empty.hidden = popular.hidden = filters.hidden = true;
+		status.textContent = '';
 		prompt.hidden = !!q;
 		title.textContent = q ? root.dataset.resultsFor!.replace('{q}', q) : defaultTitle;
 		if (!q) return;
@@ -119,6 +122,7 @@ const indexUrl = localePath(locale, '/search-index.json');
 		if (matches.length === 0) {
 			empty.querySelector('[data-empty-text]')!.textContent = root.dataset.noText!.replace('{q}', q);
 			empty.hidden = popular.hidden = false;
+			status.textContent = empty.querySelector('[data-empty-text]')!.textContent;
 			return;
 		}
 		const byType = matches.filter((item) => type === 'all' || item.type === type);
@@ -144,6 +148,7 @@ const indexUrl = localePath(locale, '/search-index.json');
 			})
 			.join('');
 		results.hidden = false;
+		status.textContent = found.length === 1 ? root.dataset.countOne! : root.dataset.countMany!.replace('2', String(found.length));
 	}
 
 	filters.addEventListener('click', (event) => {

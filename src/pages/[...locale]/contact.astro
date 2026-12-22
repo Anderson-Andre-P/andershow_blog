@@ -44,17 +44,17 @@ const links = [
 					<div class="field">
 						<label for="name">{t.contact.name}</label>
 						<input id="name" name="name" type="text" placeholder={t.contact.namePlaceholder} autocomplete="name" required aria-describedby="name-error" />
-						<p class="field__error" id="name-error" hidden>{t.contact.errName}</p>
+						<p class="field__error" id="name-error" aria-live="polite" hidden>{t.contact.errName}</p>
 					</div>
 					<div class="field">
 						<label for="email">{t.contact.email}</label>
 						<input id="email" name="email" type="email" placeholder={t.contact.emailPlaceholder} autocomplete="email" required aria-describedby="email-error" />
-						<p class="field__error" id="email-error" hidden>{t.contact.errEmail}</p>
+						<p class="field__error" id="email-error" aria-live="polite" hidden>{t.contact.errEmail}</p>
 					</div>
 					<div class="field">
 						<label for="message">{t.contact.message}</label>
 						<textarea id="message" name="message" rows="4" placeholder={t.contact.messagePlaceholder} required aria-describedby="message-error"></textarea>
-						<p class="field__error" id="message-error" hidden>{t.contact.errMessage}</p>
+						<p class="field__error" id="message-error" aria-live="polite" hidden>{t.contact.errMessage}</p>
 					</div>
 					<div class="form__actions">
 						<small>{t.contact.privacy}</small>

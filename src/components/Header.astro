@@ -56,14 +56,14 @@ const themes = [
 
 		<div class="actions">
 			<div class="menu-wrap" data-menu>
-				<button class="icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label={t.common.theme} data-menu-button>
+				<button class="icon-btn" type="button" aria-expanded="false" aria-label={t.common.theme} data-menu-button>
 					<Icon name="sun" class="theme-icon theme-icon--light" />
 					<Icon name="moon" class="theme-icon theme-icon--dark" />
 				</button>
-				<div class="menu" role="menu" hidden>
+				<div class="menu" role="group" aria-label={t.common.theme} hidden>
 					{
 						themes.map((theme) => (
-							<button class="menu__item" type="button" role="menuitemradio" data-theme-choice={theme.id}>
+							<button class="menu__item" type="button" aria-pressed="false" data-theme-choice={theme.id}>
 								{theme.label}
 							</button>
 						))
@@ -76,11 +76,11 @@ const themes = [
 			</a>
 
 			<div class="menu-wrap" data-menu>
-				<button class="lang-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label={t.common.language} data-menu-button>
+				<button class="lang-pill" type="button" aria-expanded="false" aria-label={t.common.language} data-menu-button>
 					<Icon name="language" />
 					<span>{locale.toUpperCase()}</span>
 				</button>
-				<div class="menu menu--lang" role="menu" hidden>
+				<div class="menu menu--lang" role="group" aria-label={t.common.language} hidden>
 					{
 						locales.map((code) => (
 							<a
@@ -88,7 +88,6 @@ const themes = [
 								href={altFor(code)}
 								hreflang={code}
 								lang={code}
-								role="menuitem"
 								aria-current={code === locale ? 'true' : undefined}
 							>
 								<span>{localeNames[code]}</span>
@@ -139,7 +138,7 @@ const themes = [
 		document.querySelectorAll<HTMLElement>('[data-theme-choice]').forEach((el) => {
 			const selected = el.dataset.themeChoice === pref;
 			el.classList.toggle('is-selected', selected);
-			el.setAttribute('aria-checked', String(selected));
+			el.setAttribute('aria-pressed', String(selected));
 		});
 	}
 	applyTheme(localStorage.getItem('theme') ?? 'system');
@@ -154,6 +153,9 @@ const themes = [
 	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
 		if ((localStorage.getItem('theme') ?? 'system') === 'system') applyTheme('system');
 	});
+
+	const burger = document.querySelector<HTMLElement>('[data-burger]')!;
+	const mobileNav = document.getElementById('mobile-nav')!;
 
 	// Dropdown menus (theme and language).
 	const wraps = Array.from(document.querySelectorAll<HTMLElement>('[data-menu]'));
@@ -176,13 +178,27 @@ const themes = [
 		});
 	});
 	document.addEventListener('click', () => closeMenus());
+	// Tabbing out of an open menu closes it.
+	wraps.forEach((wrap) =>
+		wrap.addEventListener('focusout', (event) => {
+			if (!wrap.contains((event as FocusEvent).relatedTarget as Node | null)) closeMenus();
+		}),
+	);
+	// Escape closes whatever is open and gives focus back to the control that opened it.
 	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape') closeMenus();
+		if (event.key !== 'Escape') return;
+		const openWrap = wraps.find((wrap) => !wrap.querySelector<HTMLElement>('.menu')!.hidden);
+		closeMenus();
+		if (openWrap) openWrap.querySelector<HTMLElement>('[data-menu-button]')!.focus();
+		if (!mobileNav.hidden) {
+			mobileNav.hidden = true;
+			burger.setAttribute('aria-expanded', 'false');
+			document.querySelector('.site-header')!.classList.remove('is-open');
+			burger.focus();
+		}
 	});
 
-	// Mobile navigation.
-	const burger = document.querySelector<HTMLElement>('[data-burger]')!;
-	const mobileNav = document.getElementById('mobile-nav')!;
+	// Mobile navigation (the elements are read above, for the Escape handler).
 	burger.addEventListener('click', () => {
 		const open = mobileNav.hidden;
 		mobileNav.hidden = !open;
