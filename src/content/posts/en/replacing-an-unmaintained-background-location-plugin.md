@@ -5,6 +5,7 @@ summary: "A Flutter app used in the field depended on an unmaintained background
 tags: ["Flutter","Dependencies","Geolocation","Architecture","Mobile Development"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/replacing-an-unmaintained-background-location-plugin.webp"
 ---
 
 ## The context

@@ -4,6 +4,7 @@ date: "2023-07-02"
 summary: "In this post, we look at using Jest to test ReactJS apps: installation, example tests for basic components, components with state and props, and asynchronous calls. Jest simplifies testing and helps make sure the code works correctly."
 tags: ["React","Testing","Front-end"]
 draft: false
+cover: "/images/covers/test-with-jest-in-reactjs.webp"
 ---
 
 # Introduction

@@ -4,6 +4,7 @@ date: "2023-07-11"
 summary: "In this article, we take an introductory look at Redux in React development."
 tags: ["React","Redux","Front-end"]
 draft: false
+cover: "/images/covers/redux-react.webp"
 ---
 
 # Introduction

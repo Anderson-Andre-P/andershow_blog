@@ -4,6 +4,7 @@ date: "2023-02-20"
 summary: "Docker is an open platform for developing, shipping and running applications. It lets you separate your applications from your infrastructure so you can deliver software quickly."
 tags: ["Docker","Virtualization"]
 draft: false
+cover: "/images/covers/understanding-docker.webp"
 ---
 
 # Introduction

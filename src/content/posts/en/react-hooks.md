@@ -4,6 +4,7 @@ date: "2023-07-10"
 summary: "In this post, we go through practical examples of the useState, useEffect and useContext Hooks for managing state, side effects and context, respectively."
 tags: ["React","Hooks","Front-end"]
 draft: false
+cover: "/images/covers/react-hooks.webp"
 ---
 
 # Introduction

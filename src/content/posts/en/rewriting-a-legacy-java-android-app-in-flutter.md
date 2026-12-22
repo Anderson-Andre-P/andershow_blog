@@ -5,6 +5,7 @@ summary: "How I'm rewriting in Flutter a native Android app written in Java, use
 tags: ["Flutter","Java","Android","Legacy Code","Mobile Development"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/rewriting-a-legacy-java-android-app-in-flutter.webp"
 ---
 
 ## The context
