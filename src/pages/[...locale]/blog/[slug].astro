@@ -4,6 +4,7 @@ import Icon from '../../../components/Icon.astro';
 import ReadingProgress from '../../../components/ReadingProgress.astro';
 import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
 import PostToc from '../../../components/PostToc.astro';
+import CoverImage from '../../../components/CoverImage.astro';
 import RelatedPostCard from '../../../components/RelatedPostCard.astro';
 import { formatDate, localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
@@ -129,7 +130,7 @@ const jsonLd = [
 
 				{toc.length > 0 && <div class="toc-mobile"><PostToc items={toc} title={t.blog.onThisPage} collapsible /></div>}
 
-				{post.data.cover && <img class="cover-image" src={post.data.cover} alt="" width="1020" height="510" fetchpriority="high" decoding="async" />}
+				{post.data.cover && <CoverImage class="cover-image" src={post.data.cover} width={1020} height={510} loading="eager" fetchpriority="high" />}
 
 				<div class="prose" id="post-content"><Content /></div>
 
@@ -335,7 +336,7 @@ const jsonLd = [
 		width: 16px;
 		height: 16px;
 	}
-	.cover-image {
+	.article :global(.cover-image) {
 		width: 100%;
 		height: auto;
 		border-radius: var(--radius-xl);

@@ -1,0 +1,31 @@
+---
+interface Props {
+	src: string;
+	alt?: string;
+	width?: number;
+	height?: number;
+	loading?: 'eager' | 'lazy';
+	fetchpriority?: 'high' | 'low' | 'auto';
+	class?: string;
+}
+const { src, alt = '', width, height, loading = 'lazy', fetchpriority, class: className } = Astro.props;
+
+// Covers made from the templates live in /images/covers and come in two files: `name.webp` for the
+// light theme and `name-dark.webp` for the dark one. Any other image is shown as it is.
+const dark = src.startsWith('/images/covers/') && src.endsWith('.webp') && !src.endsWith('-dark.webp') ? src.replace(/\.webp$/, '-dark.webp') : undefined;
+---
+
+<img class:list={[className, { 'cover-light': !!dark }]} {src} {alt} {width} {height} {loading} {fetchpriority} decoding="async" />
+{dark && <img class:list={[className, 'cover-dark']} src={dark} {alt} {width} {height} loading="lazy" decoding="async" />}
+
+<style is:global>
+	.cover-dark {
+		display: none;
+	}
+	:root[data-theme='dark'] .cover-dark {
+		display: block;
+	}
+	:root[data-theme='dark'] .cover-light {
+		display: none;
+	}
+</style>

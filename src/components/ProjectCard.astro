@@ -1,6 +1,7 @@
 ---
 import { localePath, ui, type Locale } from '../i18n';
 import type { Project } from '../lib/content';
+import CoverImage from './CoverImage.astro';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -20,7 +21,7 @@ const preview = data.cover ?? data.previewScreens[0];
 
 <article class:list={['card', 'project-card', { 'project-card--wide': wide }]}>
 	<div class="cover">
-		{preview ? <img src={preview} alt="" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" /> : <Icon name={data.icon as any} />}
+		{preview ? <CoverImage src={preview} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} /> : <Icon name={data.icon as any} />}
 	</div>
 	<div class="project-card__body">
 		<span class="badge">{data.category}</span>
@@ -113,9 +114,9 @@ const preview = data.cover ?? data.previewScreens[0];
 		padding: 24px;
 	}
 	.project-card--wide .cover {
-		flex: 0 0 38%;
-		aspect-ratio: auto;
-		height: 300px;
+		flex: 0 0 46%;
+		aspect-ratio: 1200 / 630;
+		height: auto;
 	}
 	.project-card--wide h3 {
 		font-size: 22px;

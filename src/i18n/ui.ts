@@ -116,7 +116,7 @@ const en = {
 	projects: {
 		overline: 'Projects',
 		title: 'Apps I built and maintain',
-		intro: 'Apps I built and maintain. Each one has a case study with the problem, the decisions and the stack.',
+		intro: 'Each one has a case study with the problem, the decisions and the stack.',
 		all: 'All',
 		readCaseStudy: 'Read case study',
 		viewGithub: 'View on GitHub',
@@ -282,7 +282,7 @@ const pt: Dictionary = {
 	projects: {
 		overline: 'Projetos',
 		title: 'Apps que construí e mantenho',
-		intro: 'Apps que construí e mantenho. Cada um tem um estudo de caso com o problema, as decisões e a stack.',
+		intro: 'Cada um tem um estudo de caso com o problema, as decisões e a stack.',
 		all: 'Todos',
 		readCaseStudy: 'Ler estudo de caso',
 		viewGithub: 'Ver no GitHub',
