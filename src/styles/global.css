@@ -101,6 +101,10 @@ a {
 	color: var(--link);
 	text-decoration: none;
 }
+a:not([class]):hover,
+.prose a:hover {
+	color: var(--primary);
+}
 
 h1,
 h2,
@@ -228,7 +232,8 @@ p {
 	white-space: nowrap;
 }
 .btn:hover {
-	background: var(--primary-tint);
+	background: var(--primary);
+	color: var(--on-primary);
 }
 .btn--primary {
 	background: var(--primary);
@@ -243,7 +248,9 @@ p {
 	color: var(--ink);
 }
 .btn--secondary:hover {
-	background: var(--primary-tint);
+	background: var(--card);
+	border-color: var(--primary);
+	color: var(--primary);
 }
 .btn--small {
 	height: 40px;
@@ -294,7 +301,7 @@ p {
 	white-space: nowrap;
 }
 a.chip:hover {
-	color: var(--link);
+	color: var(--primary);
 	border-color: var(--primary);
 }
 .chip--active {
@@ -400,6 +407,9 @@ a.chip:hover {
 }
 .row:hover {
 	border-color: var(--primary);
+}
+.row:hover .row__title {
+	color: var(--primary);
 }
 .row__title {
 	font-size: 14px;
