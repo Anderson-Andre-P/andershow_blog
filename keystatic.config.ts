@@ -70,7 +70,8 @@ const projectFields = {
 };
 
 export default config({
-	storage: { kind: 'local' },
+	// Local files while developing; commits to GitHub in production (see the README for the one-time setup).
+	storage: import.meta.env.PROD || process.env.KEYSTATIC_STORAGE === 'github' ? { kind: 'github', repo: { owner: 'Anderson-Andre-P', name: 'andershow_blog' } } : { kind: 'local' },
 	ui: { brand: { name: 'Andershow' } },
 	collections: {
 		postsEn: collection({

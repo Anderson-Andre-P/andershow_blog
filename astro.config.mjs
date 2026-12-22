@@ -2,12 +2,13 @@
 
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import netlify from '@astrojs/netlify';
 import keystatic from '@keystatic/astro';
 import { defineConfig, fontProviders } from 'astro/config';
 
-// The Keystatic admin (/keystatic) is a server-rendered route. It runs in `astro dev` only,
-// so the production build stays fully static and needs no adapter (see README).
-const isDev = process.argv.includes('dev');
+// The site itself is fully static. Only the Keystatic admin (/keystatic) is rendered on demand:
+// in development it edits local files, and in production it runs as a Netlify function that
+// commits to GitHub (see keystatic.config.ts and the README).
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,12 +16,13 @@ export default defineConfig({
 	site: process.env.SITE_URL ?? 'https://anderson-andre.netlify.app',
 	// The whole stylesheet is small: inlining it removes a render-blocking request.
 	build: { inlineStylesheets: 'always' },
+	adapter: netlify(),
 	integrations: [sitemap({
 			i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-BR' } },
 			// The search page is noindex, so it stays out of the sitemap.
 			filter: (page) => !/\/search\/?$/.test(page),
 			lastmod: new Date(),
-		}), ...(isDev ? [react(), keystatic()] : [])],
+		}), react(), keystatic()],
 	i18n: {
 		defaultLocale: 'en',
 		locales: ['en', 'pt'],

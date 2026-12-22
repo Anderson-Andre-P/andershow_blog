@@ -58,9 +58,19 @@ Covers are made from the templates in the design file (page "Blog · Cover Templ
 
 ## Deploy
 
-`npm run build` produces a fully static `dist/` folder: upload it to any static host (the site was planned for Netlify).
+The site is static: `npm run build` writes `dist/` and Netlify serves it (`netlify.toml` has the settings). The only part that runs on demand is the CMS, as a Netlify function through `@astrojs/netlify`.
 
-The CMS is a development tool: `/keystatic` is only enabled in `astro dev` (see `astro.config.mjs`), so the production build needs no adapter. If you later want to edit in production, Keystatic needs an adapter, server rendering for its routes and GitHub storage (`storage: { kind: 'github' }` in `keystatic.config.ts`); that is a separate setup and adds a dependency.
+## Editing content online
+
+`/keystatic` edits the files in `src/content`. In development (`npm run dev`) it saves to your disk. In production it signs in with GitHub and **commits to the repository**, which triggers a new Netlify build, so publishing a post is: write it in `/keystatic`, save, wait for the deploy.
+
+One-time setup:
+
+1. Create a GitHub App (GitHub > Settings > Developer settings > GitHub Apps > New): homepage `https://anderson-andre.netlify.app`, callback URL `https://anderson-andre.netlify.app/api/keystatic/github/oauth/callback`, permission **Contents: read and write**, and "Request user authorization during installation" on. Install it on the `andershow_blog` repository.
+2. In Netlify, add the variables of `.env.example` (`KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` with any long random text, and `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` with the app's slug).
+3. Deploy, then open `/keystatic`. Only people who can write to the repository can save.
+
+To try the GitHub mode locally, run `KEYSTATIC_STORAGE=github npm run dev`.
 
 ## Project layout
 
