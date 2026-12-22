@@ -5,6 +5,7 @@ summary: "A service order that had been completed and confirmed by the server sh
 tags: ["Flutter","Offline First","Sync","Architecture","Mobile Development"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/offline-first-sync-without-losing-data.webp"
 ---
 
 ## The bug that shouldn't exist

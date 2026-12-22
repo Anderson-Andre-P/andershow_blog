@@ -5,6 +5,7 @@ summary: "How I reorganized two B2B Flutter apps that had passed through many ha
 tags: ["Flutter","BLoC","Clean Architecture","Refactoring","Mobile Development"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/migrating-flutter-apps-to-clean-architecture-with-bloc.webp"
 ---
 
 ## The context

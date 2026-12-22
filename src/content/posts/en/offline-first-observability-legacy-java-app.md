@@ -5,6 +5,7 @@ summary: "In a legacy Java mobile app, I implemented an offline-first observabil
 tags: ["Mobile Development","Observability","Java","Legacy Systems","Reliability Engineering"]
 draft: false
 updated: "2026-01-19"
+cover: "/images/covers/offline-first-observability-legacy-java-app.webp"
 ---
 
 # Introduction

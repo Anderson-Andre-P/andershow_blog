@@ -4,6 +4,7 @@ date: "2023-02-23"
 summary: "SQL is a standard language for accessing and manipulating databases, and this post is a short introduction to it."
 tags: ["SQL","Databases"]
 draft: false
+cover: "/images/covers/introduction-to-sql.webp"
 ---
 
 # Introduction

@@ -7,6 +7,7 @@ draft: false
 updated: "2026-11-26"
 series: "GPS Simulator"
 seriesOrder: 5
+cover: "/images/covers/gps-simulator-5-floating-panel-over-any-app.webp"
 ---
 
 > **GPS Simulator series · Part 5 of 6.** In this part: the floating panel and the joystick. Before it, [a GPS that behaves like a real one](/blog/gps-simulator-3-a-gps-that-behaves-like-a-real-one) and [altitude and tunnels from the map](/blog/gps-simulator-4-altitude-and-tunnels-from-real-map-data).

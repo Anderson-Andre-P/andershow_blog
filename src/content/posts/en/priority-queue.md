@@ -4,6 +4,7 @@ date: "2023-02-28"
 summary: "In this post, we look at how a data structure called a \"priority queue\" works and how to implement it."
 tags: ["C/C++","Data Structures"]
 draft: false
+cover: "/images/covers/priority-queue.webp"
 ---
 
 # Introduction
