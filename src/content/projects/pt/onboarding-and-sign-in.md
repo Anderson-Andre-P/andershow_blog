@@ -25,28 +25,7 @@ Um app Flutter focado nos primeiros minutos da experiência do usuário: um onbo
   - requisitos de senha;
   - mensagens de erro claras indicando o que precisa ser corrigido.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/onboarding-and-sign-in/screens/onboarding.webp',
-      alt: 'Onboarding',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/onboarding-and-sign-in/screens/sign-in.webp',
-      alt: 'Login',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/onboarding-and-sign-in/screens/sign-in-validation.webp',
-      alt: 'Login com validação',
-      width: 540,
-      height: 1170,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/onboarding-and-sign-in/screens/onboarding.webp" alt="Onboarding" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/onboarding-and-sign-in/screens/sign-in.webp" alt="Login" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/onboarding-and-sign-in/screens/sign-in-validation.webp" alt="Login com validação" width="540" height="1170" loading="lazy"></div>
 
 ## Decisões técnicas
 

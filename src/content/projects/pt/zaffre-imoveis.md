@@ -26,34 +26,7 @@ O Zaffre Imóveis é um app imobiliário para encontrar e gerenciar imóveis. Fo
 - **Página de perfil.**
 - **Notificações push** com Firebase Cloud Messaging.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/zaffre-imoveis/screens/onboarding.webp',
-      alt: 'Onboarding',
-      width: 540,
-      height: 1028,
-    },
-    {
-      src: '/images/projects/zaffre-imoveis/screens/sign-in.webp',
-      alt: 'Login',
-      width: 540,
-      height: 1028,
-    },
-    {
-      src: '/images/projects/zaffre-imoveis/screens/home.webp',
-      alt: 'Início',
-      width: 540,
-      height: 1172,
-    },
-    {
-      src: '/images/projects/zaffre-imoveis/screens/home-dark.webp',
-      alt: 'Início, tema escuro',
-      width: 540,
-      height: 1172,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/zaffre-imoveis/screens/onboarding.webp" alt="Onboarding" width="540" height="1028" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/sign-in.webp" alt="Login" width="540" height="1028" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/home.webp" alt="Início" width="540" height="1172" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/home-dark.webp" alt="Início, tema escuro" width="540" height="1172" loading="lazy"></div>
 
 ## Decisões técnicas
 

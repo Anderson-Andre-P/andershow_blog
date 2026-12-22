@@ -29,46 +29,7 @@ Equipes de manutenção perdem tempo quando os dados dos ativos e as ordens de s
 - **Detalhes da ordem de serviço:** descrição, status, responsáveis e histórico de ações.
 - **Onboarding, login e cadastro**, com validação dos formulários.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/vibraguard/screens/onboarding.webp',
-      alt: 'Onboarding',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/vibraguard/screens/sign-in.webp',
-      alt: 'Login',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/vibraguard/screens/assets.webp',
-      alt: 'Ativos monitorados',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/vibraguard/screens/asset-details.webp',
-      alt: 'Detalhes do ativo',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/vibraguard/screens/qr-scanner.webp',
-      alt: 'Leitor de QR code',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/vibraguard/screens/work-order-details.webp',
-      alt: 'Detalhes da ordem de serviço',
-      width: 540,
-      height: 1170,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/vibraguard/screens/onboarding.webp" alt="Onboarding" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/vibraguard/screens/sign-in.webp" alt="Login" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/vibraguard/screens/assets.webp" alt="Ativos monitorados" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/vibraguard/screens/asset-details.webp" alt="Detalhes do ativo" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/vibraguard/screens/qr-scanner.webp" alt="Leitor de QR code" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/vibraguard/screens/work-order-details.webp" alt="Detalhes da ordem de serviço" width="540" height="1170" loading="lazy"></div>
 
 ## Decisões técnicas
 

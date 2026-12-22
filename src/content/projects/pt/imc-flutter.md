@@ -24,34 +24,7 @@ O IMC Flutter é uma calculadora de Índice de Massa Corporal (IMC). Você infor
 - **Configurações:** tema claro ou escuro e unidades de medida.
 - **Histórico** da evolução do IMC ao longo do tempo.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/imc-flutter/screens/splash.webp',
-      alt: 'Tela de abertura',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/imc-flutter/screens/home.webp',
-      alt: 'Início',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/imc-flutter/screens/result.webp',
-      alt: 'Resultado',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/imc-flutter/screens/settings.webp',
-      alt: 'Configurações, tema claro',
-      width: 540,
-      height: 1170,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/imc-flutter/screens/splash.webp" alt="Tela de abertura" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/imc-flutter/screens/home.webp" alt="Início" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/imc-flutter/screens/result.webp" alt="Resultado" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/imc-flutter/screens/settings.webp" alt="Configurações, tema claro" width="540" height="1170" loading="lazy"></div>
 
 ## Decisões técnicas
 

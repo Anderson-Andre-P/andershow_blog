@@ -24,22 +24,7 @@ Um app pequeno que mostra, de forma amigável, se uma senha é forte ou fraca, e
   - requisitos de senha;
   - mensagens de erro claras.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/strong-password/screens/weak.webp',
-      alt: 'Senha fraca',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/strong-password/screens/strong.webp',
-      alt: 'Senha forte',
-      width: 540,
-      height: 1170,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/strong-password/screens/weak.webp" alt="Senha fraca" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/strong-password/screens/strong.webp" alt="Senha forte" width="540" height="1170" loading="lazy"></div>
 
 ## Decisões técnicas
 
