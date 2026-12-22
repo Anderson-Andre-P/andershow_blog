@@ -3,21 +3,21 @@
   "institution": "Universidade Federal de Itajubá (UNIFEI)",
   "href": "https://unifei.edu.br/",
   "degree": {
-    "en": "Master's Degree in Computer Science",
-    "pt": "Mestrado em Ciência da Computação"
+    "en": "Master's Degree in Computer Science (in progress)",
+    "pt": "Mestrado em Ciência da Computação (em andamento)"
   },
   "period": {
-    "en": "Jan 2025 — Dec 2027",
-    "pt": "jan. 2025 — dez. 2027"
+    "en": "Jan 2026 — Current",
+    "pt": "jan. 2026 — atual"
   },
   "highlights": {
     "en": [
-      "Researching the viability of computer vision models for automated vehicle inspection, with practical applications in industrial and mobility contexts.",
+      "Researching computer vision under adverse conditions, with a Flutter prototype for AI-assisted vehicle damage inspection (PanelSight).",
       "Member of Sinapse Labs. Advised by Prof. Bruno Guazzelli Batista.",
       "Coursework includes Data Structures, Software Engineering, and Applied Technology for ASD Treatment."
     ],
     "pt": [
-      "Pesquiso a viabilidade de modelos de visão computacional para inspeção automatizada de veículos, com aplicações práticas em contextos industriais e de mobilidade.",
+      "Pesquiso visão computacional em condições adversas, com um protótipo Flutter para inspeção de danos em veículos assistida por IA (PanelSight).",
       "Membro do Sinapse Labs. Orientado pelo Prof. Bruno Guazzelli Batista.",
       "Disciplinas incluem Estruturas de Dados, Engenharia de Software e Tecnologia Aplicada ao Tratamento do TEA."
     ]
