@@ -1,0 +1,185 @@
+---
+import Icon from '../../components/Icon.astro';
+import { localePath, ui } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, localeParams, tagCounts } from '../../lib/content';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const popular = tagCounts(await getPosts(locale)).slice(0, 6);
+const indexUrl = localePath(locale, '/search-index.json');
+---
+
+<BaseLayout locale={locale} title={`${t.search.overline} · ${t.site.name}`} description={t.search.prompt} noindex>
+	<div
+		class="container page page--narrow"
+		data-search
+		data-index={indexUrl}
+		data-results-for={t.search.resultsFor('{q}')}
+		data-count-one={t.search.results(1)}
+		data-count-many={t.search.results(2)}
+		data-no-text={t.search.noResultsText('{q}')}
+	>
+		<div class="heading">
+			<span class="overline">{t.search.overline}</span>
+			<h1 class="page-title" data-title>{t.blog.search}</h1>
+		</div>
+
+		<form class="search-form" action={localePath(locale, '/search')} method="get" role="search">
+			<Icon name="search" />
+			<label class="sr-only" for="q">{t.search.placeholder}</label>
+			<input id="q" name="q" type="search" placeholder={t.search.placeholder} autocomplete="off" />
+		</form>
+
+		<p class="note" data-prompt>{t.search.prompt}</p>
+		<div class="row-list" data-results hidden></div>
+
+		<div class="empty" data-empty hidden>
+			<span class="empty__icon"><Icon name="search" /></span>
+			<h2>{t.search.noResultsTitle}</h2>
+			<p data-empty-text></p>
+		</div>
+
+		<div class="popular" data-popular hidden>
+			<span class="popular__title">{t.search.popularTags}</span>
+			<div class="chips">
+				{popular.map((tag) => <a class="chip" href={localePath(locale, `/tags/${tag.slug}`)}>{tag.tag}</a>)}
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	interface Item {
+		type: 'post' | 'project';
+		title: string;
+		summary: string;
+		tags: string[];
+		url: string;
+	}
+	const root = document.querySelector<HTMLElement>('[data-search]')!;
+	const input = root.querySelector<HTMLInputElement>('#q')!;
+	const results = root.querySelector<HTMLElement>('[data-results]')!;
+	const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+	const popular = root.querySelector<HTMLElement>('[data-popular]')!;
+	const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
+	const title = root.querySelector<HTMLElement>('[data-title]')!;
+	const defaultTitle = title.textContent!;
+
+	const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+	const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+	let index: Item[] | undefined;
+
+	async function run(query: string) {
+		const q = query.trim();
+		results.hidden = empty.hidden = popular.hidden = true;
+		prompt.hidden = !!q;
+		title.textContent = q ? root.dataset.resultsFor!.replace('{q}', q) : defaultTitle;
+		if (!q) return;
+		index ??= (await (await fetch(root.dataset.index!)).json()) as Item[];
+		const words = normalize(q).split(/\s+/).filter(Boolean);
+		const found = index.filter((item) => {
+			const haystack = normalize([item.title, item.summary, ...item.tags].join(' '));
+			return words.every((w) => haystack.includes(w));
+		});
+		if (found.length === 0) {
+			empty.querySelector('[data-empty-text]')!.textContent = root.dataset.noText!.replace('{q}', q);
+			empty.hidden = popular.hidden = false;
+			return;
+		}
+		results.innerHTML = found
+			.map(
+				(item) =>
+					`<a class="row" href="${item.url}"><span class="row__body"><span class="row__title">${escapeHtml(item.title)}</span><span class="meta"><span>${escapeHtml(item.summary.slice(0, 110))}…</span></span></span></a>`,
+			)
+			.join('');
+		results.hidden = false;
+	}
+
+	const initial = new URLSearchParams(location.search).get('q') ?? '';
+	input.value = initial;
+	run(initial);
+</script>
+
+<style>
+	.search-form {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 48px;
+		padding-inline: 16px;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		color: var(--muted);
+	}
+	.search-form:focus-within {
+		border-color: var(--primary);
+	}
+	.search-form :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	input {
+		flex: 1;
+		border: 0;
+		background: transparent;
+		font: 400 13.5px/1 var(--font-sans);
+		color: var(--ink);
+		outline: none;
+	}
+	.note {
+		color: var(--muted);
+		font-size: 14px;
+	}
+	.empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		padding-block: 24px 0;
+		text-align: center;
+	}
+	.empty[hidden],
+	.popular[hidden],
+	.row-list[hidden],
+	.note[hidden] {
+		display: none;
+	}
+	.empty__icon {
+		display: grid;
+		place-items: center;
+		width: 52px;
+		height: 52px;
+		border-radius: 50%;
+		background: var(--primary-tint);
+		color: var(--link);
+	}
+	.empty h2 {
+		font-size: 17px;
+	}
+	.empty p {
+		font-size: 13px;
+		color: var(--muted);
+		max-width: 420px;
+	}
+	.popular {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+	}
+	.popular__title {
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.popular .chips {
+		justify-content: center;
+	}
+</style>
