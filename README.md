@@ -43,6 +43,10 @@ A paragraph made only of images whose path contains `/screens/` is shown as a ho
 - **Contact** validates in the browser and posts to **Netlify Forms** (the form is detected at deploy time; turn on email notifications in Netlify under Forms > Form notifications). Outside Netlify, for example in `npm run dev`, it falls back to opening the visitor's email app (`mailto:`). A hidden honeypot field catches most bots.
 - **Theme** is light, dark or system (header menu), saved in `localStorage`.
 
+## Analytics
+
+Off by default. To count visits without cookies, create a site in [Plausible](https://plausible.io) or [Umami](https://umami.is) and set `PUBLIC_PLAUSIBLE_DOMAIN` (or `PUBLIC_UMAMI_ID`) in Netlify, then redeploy. The script is added to every page by `src/components/Analytics.astro`; no cookie banner is needed because neither tool stores cookies or personal data.
+
 ## Cover images
 
 Covers are made from the templates in the design file (page "Blog · Cover Templates", 1200 × 630). Each cover has two files in `public/images/covers/`: `name.webp` for the light theme and `name-dark.webp` for the dark theme. Set the light one as the post or project `cover`; `CoverImage.astro` shows the dark file automatically in the dark theme. Naming: `<slug>.webp` for English, `<slug>-pt.webp` for Portuguese, `project-<slug>…` for projects. Covers outside `/images/covers/` are shown as they are.

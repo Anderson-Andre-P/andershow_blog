@@ -1,0 +1,12 @@
+---
+// Privacy-friendly analytics (no cookies, no personal data), switched on by environment variables.
+// Plausible: set PUBLIC_PLAUSIBLE_DOMAIN (the site domain). Umami: set PUBLIC_UMAMI_ID (and
+// PUBLIC_UMAMI_SRC for a self-hosted instance). With neither set, nothing is added to the page.
+const plausible = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined;
+const plausibleSrc = (import.meta.env.PUBLIC_PLAUSIBLE_SRC as string | undefined) ?? 'https://plausible.io/js/script.js';
+const umami = import.meta.env.PUBLIC_UMAMI_ID as string | undefined;
+const umamiSrc = (import.meta.env.PUBLIC_UMAMI_SRC as string | undefined) ?? 'https://cloud.umami.is/script.js';
+---
+
+{plausible && <script defer data-domain={plausible} src={plausibleSrc} is:inline />}
+{umami && <script defer data-website-id={umami} src={umamiSrc} is:inline />}
