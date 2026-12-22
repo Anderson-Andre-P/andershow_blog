@@ -1,0 +1,52 @@
+---
+import { localePath, ui, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+	value?: string;
+	id?: string;
+}
+const { locale, value = '', id = 'q' } = Astro.props;
+const t = ui[locale];
+---
+
+<form class="search" action={localePath(locale, '/search')} method="get" role="search">
+	<Icon name="search" />
+	<label class="sr-only" for={id}>{t.blog.search}</label>
+	<input {id} name="q" type="search" placeholder={t.blog.search} {value} autocomplete="off" />
+</form>
+
+<style>
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 48px;
+		padding-inline: 16px;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		color: var(--muted);
+	}
+	.search:focus-within {
+		border-color: var(--primary);
+	}
+	.search :global(.icon) {
+		width: 18px;
+		height: 18px;
+		flex: none;
+	}
+	input {
+		flex: 1;
+		border: 0;
+		background: transparent;
+		font: 400 13.5px/1 var(--font-sans);
+		color: var(--ink);
+		outline: none;
+		min-width: 0;
+	}
+	input::placeholder {
+		color: var(--muted);
+	}
+</style>
