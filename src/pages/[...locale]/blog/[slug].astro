@@ -1,0 +1,362 @@
+---
+import { getEntry, render } from 'astro:content';
+import Icon from '../../../components/Icon.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { formatDate, localePath, ui } from '../../../i18n';
+import { locales } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
+
+export async function getStaticPaths() {
+	const paths = [];
+	for (const locale of locales) {
+		for (const post of await getPosts(locale)) {
+			paths.push({ params: { locale: locale === 'en' ? undefined : locale, slug: post.slug }, props: { locale, post } });
+		}
+	}
+	return paths;
+}
+
+const { locale, post } = Astro.props;
+const t = ui[locale];
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const all = await getPosts(locale);
+
+// Series navigation
+const series = post.data.series ? seriesPosts(all, post.data.series) : [];
+const index = series.findIndex((p) => p.id === post.id);
+const previousPart = index > 0 ? series[index - 1] : undefined;
+const nextPart = index >= 0 && index < series.length - 1 ? series[index + 1] : undefined;
+const project = post.data.series ? (await getProjects(locale)).find((p) => p.data.series === post.data.series) : undefined;
+
+// Other posts to read next: the rest of the series, else posts that share a tag.
+const related = (series.length > 1 ? series.filter((p) => p.id !== post.id) : all.filter((p) => p.id !== post.id && p.data.tags.some((tag) => post.data.tags.includes(tag)))).slice(0, 3);
+
+// Same post in the other locale, if it has been translated.
+const other = locale === 'en' ? 'pt' : 'en';
+const hasOther = !!(await getEntry('posts', `${other}/${post.slug}`));
+const alternates = { [other]: hasOther ? localePath(other, `/blog/${post.slug}`) : localePath(other, '/blog') };
+const author = (await getEntry('pages', `about-${locale}`))!.data;
+const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+---
+
+<BaseLayout locale={locale} title={`${post.data.title} · ${t.site.name}`} description={post.data.summary} image={post.data.cover} type="article" {alternates}>
+	<div class="container page page--narrow">
+		<a class="btn btn--small back" href={localePath(locale, '/blog')}><Icon name="arrow-left" />{t.common.backToBlog}</a>
+
+		<div class="layout">
+			<article class="article">
+				<header class="article__head">
+					{
+						post.data.tags.length > 0 && (
+							<div class="chips">
+								{post.data.tags.map((tag) => (
+									<a class="chip" href={localePath(locale, `/tags/${slugify(tag)}`)}>{tag}</a>
+								))}
+							</div>
+						)
+					}
+					<h1>{post.data.title}</h1>
+					<div class="meta">
+						<span><Icon name="calendar" />{t.common.publishedOn} {formatDate(post.data.date, locale)}</span>
+						<span><Icon name="clock" />{t.common.minRead(post.readingTime)}</span>
+					</div>
+				</header>
+
+				{
+					series.length > 1 && (
+						<aside class="series">
+							<p class="series__title">
+								<Icon name="list" />
+								{post.data.series} {t.blog.series} · {t.blog.part(post.data.seriesOrder ?? index + 1, series.length)}
+							</p>
+							<div class="series__bar" aria-hidden="true">
+								{series.map((p) => <span class:list={['series__seg', { 'is-done': (p.data.seriesOrder ?? 0) <= (post.data.seriesOrder ?? 0) }]} />)}
+							</div>
+							{previousPart && (
+								<a class="series__prev" href={localePath(locale, `/blog/${previousPart.slug}`)}>
+									<Icon name="arrow-left" />{t.blog.previousPartLabel(previousPart.data.title.replace(/^[^:]*:\s*/, ''))}
+								</a>
+							)}
+						</aside>
+					)
+				}
+
+				{post.data.cover && <img class="cover-image" src={post.data.cover} alt="" width="1020" height="510" />}
+
+				<div class="prose" id="post-content"><Content /></div>
+
+				{
+					related.length > 0 && (
+						<section class="more">
+							<h2>{series.length > 1 ? t.blog.wrappingUp : t.blog.more}</h2>
+							<div class="row-list">
+								{related.map((p) => <PostRow post={p} {locale} number={series.length > 1 ? p.data.seriesOrder : undefined} />)}
+							</div>
+						</section>
+					)
+				}
+
+				{
+					(previousPart || project) && (
+						<nav class="pager" aria-label="Series">
+							{previousPart ? (
+								<a class="btn btn--secondary" href={localePath(locale, `/blog/${previousPart.slug}`)}><Icon name="arrow-left" />{t.blog.previousPart}</a>
+							) : (
+								<span />
+							)}
+							{nextPart ? (
+								<a class="btn btn--primary" href={localePath(locale, `/blog/${nextPart.slug}`)}>{t.blog.nextPart}<Icon name="arrow-right" /></a>
+							) : (
+								project && <a class="btn btn--primary" href={localePath(locale, `/projects/${project.slug}`)}><Icon name="arrow-right" />{t.blog.seeProject}</a>
+							)}
+						</nav>
+					)
+				}
+			</article>
+
+			<aside class="side">
+				{
+					toc.length > 0 && (
+						<nav class="card toc" aria-label={t.blog.onThisPage}>
+							<span class="toc__title">{t.blog.onThisPage}</span>
+							<ul>
+								{toc.map((h) => (
+									<li class:list={{ 'is-sub': h.depth === 3 }}>
+										<a href={`#${h.slug}`} data-toc-link>{h.text}</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					)
+				}
+				<a class="card author" href={localePath(locale, '/about')}>
+					<span class="author__avatar" aria-hidden="true">{initials}</span>
+					<span class="author__text"><strong>{author.name}</strong><small>{author.occupation} · Flutter</small></span>
+					<Icon name="external" />
+				</a>
+			</aside>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	// Highlights the table-of-contents entry of the section being read.
+	const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+	const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((el): el is HTMLElement => !!el);
+	if (targets.length) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+				if (!visible) return;
+				links.forEach((a) => a.classList.toggle('is-active', a.hash === `#${visible.target.id}`));
+			},
+			{ rootMargin: '-80px 0px -65% 0px' },
+		);
+		targets.forEach((el) => observer.observe(el));
+	}
+</script>
+
+<style>
+	.back {
+		align-self: flex-start;
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 280px;
+		gap: 48px;
+		align-items: start;
+	}
+	.article {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		min-width: 0;
+		max-width: 760px;
+	}
+	.article__head {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	h1 {
+		font-size: 36px;
+		font-weight: 700;
+		line-height: 1.15;
+	}
+	.series {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 16px 18px;
+		background: var(--primary-tint);
+		border: 1px solid var(--cover);
+		border-radius: var(--radius-lg);
+	}
+	.series__title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 11px;
+		font-weight: 700;
+		color: var(--link);
+	}
+	.series__title :global(.icon) {
+		width: 14px;
+		height: 14px;
+	}
+	.series__bar {
+		display: flex;
+		gap: 8px;
+	}
+	.series__seg {
+		flex: 1;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--cover);
+	}
+	.series__seg.is-done {
+		background: var(--primary);
+	}
+	.series__prev {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 11.5px;
+		color: var(--ink);
+	}
+	.series__prev :global(.icon) {
+		width: 16px;
+		height: 16px;
+	}
+	.cover-image {
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-xl);
+		border: 1px solid var(--border);
+	}
+	.more {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.more h2 {
+		font-size: 17px;
+	}
+	.pager {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.side {
+		position: sticky;
+		top: 96px;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.toc {
+		padding: 16px;
+	}
+	.toc__title {
+		display: block;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+		margin-bottom: 8px;
+	}
+	.toc ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		max-height: 55vh;
+		overflow: auto;
+	}
+	.toc a {
+		display: block;
+		padding: 6px 10px;
+		border-left: 2px solid var(--border);
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+		font-size: 11px;
+		color: var(--muted);
+	}
+	.toc .is-sub a {
+		padding-left: 22px;
+	}
+	.toc a:hover {
+		color: var(--ink);
+	}
+	.toc a.is-active {
+		background: var(--primary-tint);
+		border-left-color: var(--primary);
+		color: var(--link);
+		font-weight: 600;
+	}
+	.author {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 16px;
+		color: var(--ink);
+	}
+	.author__avatar {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: var(--primary-tint);
+		color: var(--link);
+		font-size: 11px;
+		font-weight: 700;
+	}
+	.author__text {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	.author strong {
+		font-size: 12px;
+	}
+	.author small {
+		font-size: 10px;
+		color: var(--muted);
+	}
+	.author :global(.icon) {
+		width: 18px;
+		height: 18px;
+		color: var(--link);
+	}
+	@media (max-width: 1279px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.side {
+			position: static;
+			order: -1;
+		}
+		.toc ul {
+			max-height: none;
+		}
+		.article {
+			max-width: none;
+		}
+	}
+	@media (max-width: 767px) {
+		h1 {
+			font-size: 28px;
+		}
+		.pager {
+			flex-direction: column;
+		}
+		.pager .btn {
+			justify-content: center;
+		}
+	}
+</style>
