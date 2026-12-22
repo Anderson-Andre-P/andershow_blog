@@ -1,0 +1,11 @@
+---
+import { localeParams } from '../../../lib/content';
+import BlogList from '../../../views/BlogList.astro';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+---
+
+<BlogList {locale} page={1} />
