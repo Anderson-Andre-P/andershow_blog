@@ -38,7 +38,7 @@ const en = {
 		intro:
 			'Flutter specialist with 4+ years of experience building, modernizing and maintaining production Android and iOS apps.',
 		years: 'years of experience',
-		apps: 'vehicles tracked in real time',
+		apps: 'in Computer Science, in progress',
 		portfolio: 'Portfolio',
 		selectedProjects: 'Selected projects',
 		experience: 'Experience',
@@ -197,7 +197,7 @@ const pt: Dictionary = {
 		intro:
 			'Especialista em Flutter, com mais de 4 anos de experiência criando, modernizando e mantendo apps Android e iOS em produção.',
 		years: 'anos de experiência',
-		apps: 'veículos rastreados em tempo real',
+		apps: 'em Ciência da Computação, em andamento',
 		portfolio: 'Portfólio',
 		selectedProjects: 'Projetos selecionados',
 		experience: 'Experiência',

@@ -166,7 +166,7 @@ export default config({
 				recommendationsUrl: fields.url({ label: 'LinkedIn recommendations URL' }),
 				resume: fields.text({ label: 'Resume file path', description: 'e.g. /files/andershow_master_resume.pdf' }),
 				yearsOfExperience: fields.text({ label: 'Years of experience (home card)' }),
-				trackedVehicles: fields.text({ label: 'Second stat value (home card)' }),
+				secondStat: fields.text({ label: 'Second stat value (home card)' }),
 				openToWork: fields.checkbox({ label: 'Show the "Open to work" badge', defaultValue: true }),
 			},
 		}),
