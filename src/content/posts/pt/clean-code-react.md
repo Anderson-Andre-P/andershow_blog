@@ -4,6 +4,7 @@ date: "2023-07-08"
 summary: "Neste artigo, vamos explorar alguns dos princípios do Clean Code e discutir como aplicá-los ao desenvolvimento de aplicações ReactJS."
 tags: ["React","Clean Code","Front-end"]
 draft: false
+cover: "/images/covers/clean-code-react-pt.webp"
 ---
 
 # Introdução

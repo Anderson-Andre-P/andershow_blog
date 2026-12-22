@@ -5,6 +5,7 @@ summary: "Este guia explica o padrão BLoC e os conceitos de Clean Architecture,
 tags: ["Flutter","BLoC","Gerenciamento de Estado"]
 draft: false
 updated: "2026-02-26"
+cover: "/images/covers/bloc-clean-architecture-guide-pt.webp"
 ---
 
 ## O que você vai aprender

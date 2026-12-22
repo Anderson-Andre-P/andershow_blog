@@ -7,6 +7,7 @@ draft: false
 updated: "2026-11-26"
 series: "GPS Simulator"
 seriesOrder: 3
+cover: "/images/covers/gps-simulator-3-a-gps-that-behaves-like-a-real-one-pt.webp"
 ---
 
 > **Série Simulador de GPS · Parte 3 de 6.** Na [parte 2](/pt/blog/gps-simulator-2-routes-streets-or-straight-lines) montei as rotas. Aqui, o comportamento do GPS ao percorrê-las. A [parte 4](/pt/blog/gps-simulator-4-altitude-and-tunnels-from-real-map-data) trata de altitude e túneis.

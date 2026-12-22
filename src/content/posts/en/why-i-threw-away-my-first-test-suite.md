@@ -5,6 +5,7 @@ summary: "While rebuilding two production Flutter apps, one started with no test
 tags: ["Flutter","Testing","BLoC","Software Quality","Mobile Development"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/why-i-threw-away-my-first-test-suite.webp"
 ---
 
 ## The starting point

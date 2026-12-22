@@ -4,6 +4,7 @@ date: "2023-07-06"
 summary: "Nesse post exploramos a implementação de CI/CD em projetos React, que é uma prática fundamental para garantir um processo de desenvolvimento ágil, confiável e de alta qualidade."
 tags: ["React","CI/CD","Front-end"]
 draft: false
+cover: "/images/covers/ci-cd-in-react-pt.webp"
 ---
 
 # Introdução

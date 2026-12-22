@@ -5,6 +5,7 @@ summary: "Um cliente reclamou que um único aparelho tinha gastado 195 GB de int
 tags: ["Android","Java","Código Legado","Desempenho","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/finding-a-sync-loop-that-wasted-mobile-data-pt.webp"
 ---
 
 ## O problema

@@ -7,6 +7,7 @@ draft: false
 updated: "2026-11-26"
 series: "GPS Simulator"
 seriesOrder: 1
+cover: "/images/covers/gps-simulator-1-how-android-accepts-fake-locations-pt.webp"
 ---
 
 > **Série Simulador de GPS · Parte 1 de 6** · Como o Android aceita posições falsas. Próxima: [rotas pelas ruas ou em linha reta](/pt/blog/gps-simulator-2-routes-streets-or-straight-lines).
