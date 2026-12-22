@@ -94,9 +94,16 @@ const links = [
 	const form = document.querySelector<HTMLFormElement>('[data-form]')!;
 	const sent = document.querySelector<HTMLElement>('[data-sent]')!;
 	const sendError = form.querySelector<HTMLElement>('[data-send-error]')!;
+	const emailPattern = /^(?!\.)(?!.*\.\.)[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+(?<!\.)@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,}$/u;
+
+	function isValidEmail(value: string): boolean {
+		const email = value.trim();
+		return email.length <= 254 && email.split('@')[0].length <= 64 && emailPattern.test(email);
+	}
+
 	const rules: Record<string, (v: string) => boolean> = {
 		name: (v) => v.trim().length > 0,
-		email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+		email: isValidEmail,
 		message: (v) => v.trim().length >= 10,
 	};
 
