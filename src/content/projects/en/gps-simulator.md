@@ -35,46 +35,7 @@ The goal was a tool that behaves like a real GPS in those details, keeps working
 
 You mark points on the map, pick the vehicle and the mode, build the route and start. From then on the app publishes a position through the GPS and network test providers, in a foreground service that keeps running with the screen off (one per second by default, adjustable). Stopping removes the providers and the device goes back to its real GPS.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/permissions.webp',
-      alt: 'Permissions',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/mock-app.webp',
-      alt: 'Mock location app',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/map.webp',
-      alt: 'Map and bottom bar',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/vehicle.webp',
-      alt: 'Vehicle and speed',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/route.webp',
-      alt: 'Route with altitude and tunnels',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/simulating.webp',
-      alt: 'Simulating',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/permissions.webp" alt="Permissions" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/permissions.webp" alt="Permissions" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/mock-app.webp" alt="Mock location app" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/mock-app.webp" alt="Mock location app" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/map.webp" alt="Map and bottom bar" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/map.webp" alt="Map and bottom bar" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/vehicle.webp" alt="Vehicle and speed" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/vehicle.webp" alt="Vehicle and speed" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"></div>
 
 ## What it does
 
@@ -87,58 +48,7 @@ You mark points on the map, pick the vehicle and the mode, build the route and s
 - **Saved routes that work offline:** the geometry is stored with the points, the vehicle, the speed and the mode. Each route can be opened, simulated right away, renamed, duplicated, exported as GPX or shared as GPX or KML.
 - **Address search**, favorite places and a teleport to any of them.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/points.webp',
-      alt: 'Points from the search',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/mode.webp',
-      alt: 'Travel mode',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/save-route.webp',
-      alt: 'Save route',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/saved-routes.webp',
-      alt: 'Saved routes',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/saved-route-open.webp',
-      alt: 'Saved route details',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/route-menu.webp',
-      alt: 'Route options',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/point.webp',
-      alt: 'Point options',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/favorites.webp',
-      alt: 'Favorite places',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/points.webp" alt="Points from the search" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/points.webp" alt="Points from the search" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/mode.webp" alt="Travel mode" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/mode.webp" alt="Travel mode" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/save-route.webp" alt="Save route" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/save-route.webp" alt="Save route" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-routes.webp" alt="Saved routes" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-routes.webp" alt="Saved routes" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-route-open.webp" alt="Saved route details" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-route-open.webp" alt="Saved route details" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route-menu.webp" alt="Route options" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route-menu.webp" alt="Route options" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/point.webp" alt="Point options" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/point.webp" alt="Point options" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"></div>
 
 In depth: [Part 2: routes along the streets or in a straight line](/blog/gps-simulator-2-routes-streets-or-straight-lines).
 
@@ -150,46 +60,7 @@ In depth: [Part 2: routes along the streets or in a straight line](/blog/gps-sim
 - **Geofence scenario**, to simulate entering an area, waiting inside it and leaving.
 - **Background:** the simulation keeps running with the screen off, with a progress notification and pause and stop buttons.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/tick-interval.webp',
-      alt: 'Tick interval',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/accuracy-profile.webp',
-      alt: 'Accuracy profile',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/position-noise.webp',
-      alt: 'Position noise',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/default-speeds.webp',
-      alt: 'Default speeds',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/paused.webp',
-      alt: 'Paused',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/notification.webp',
-      alt: 'Notification',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/tick-interval.webp" alt="Tick interval" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/tick-interval.webp" alt="Tick interval" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/accuracy-profile.webp" alt="Accuracy profile" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/accuracy-profile.webp" alt="Accuracy profile" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/position-noise.webp" alt="Position noise" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/position-noise.webp" alt="Position noise" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/default-speeds.webp" alt="Default speeds" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/default-speeds.webp" alt="Default speeds" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Paused" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Paused" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notification" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notification" width="540" height="1200" loading="lazy"></div>
 
 In depth: [Part 3: a GPS that behaves like a real one](/blog/gps-simulator-3-a-gps-that-behaves-like-a-real-one).
 
@@ -200,34 +71,7 @@ In depth: [Part 3: a GPS that behaves like a real one](/blog/gps-simulator-3-a-g
 - **No data, no altitude:** offline or with the server down, the position is published without altitude instead of with an invented number.
 - **A configurable terrain server** with a connection test, a limit of one request per second and the required credits on screen.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/route.webp',
-      alt: 'Route with altitude and tunnels',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/terrain-server.webp',
-      alt: 'Terrain server',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/routing-service.webp',
-      alt: 'Routing service',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/settings-map.webp',
-      alt: 'Settings: map',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/terrain-server.webp" alt="Terrain server" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/terrain-server.webp" alt="Terrain server" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/routing-service.webp" alt="Routing service" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/routing-service.webp" alt="Routing service" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-map.webp" alt="Settings: map" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-map.webp" alt="Settings: map" width="540" height="1200" loading="lazy"></div>
 
 In depth: [Part 4: altitude and tunnels from real map data](/blog/gps-simulator-4-altitude-and-tunnels-from-real-map-data).
 
@@ -236,41 +80,7 @@ In depth: [Part 4: altitude and tunnels from real map data](/blog/gps-simulator-
 - **Controls on top of the app under test:** state, pause, resume and stop, speed in steps of 5 km/h, a **joystick** to move by hand and **jumps** to favorite places.
 - **It collapses into a bubble** and hides when the simulator itself is on screen.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/floating-panel.webp',
-      alt: 'Floating panel over Google Maps',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/joystick.webp',
-      alt: 'Joystick in use',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/panel-bubble.webp',
-      alt: 'Panel collapsed',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/overlay-dialog.webp',
-      alt: 'Why it asks for the overlay',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/panel-home.webp',
-      alt: 'Panel on the home screen',
-      noDark: true,
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/floating-panel.webp" alt="Floating panel over Google Maps" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/floating-panel.webp" alt="Floating panel over Google Maps" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/joystick.webp" alt="Joystick in use" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/joystick.webp" alt="Joystick in use" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/panel-bubble.webp" alt="Panel collapsed" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/panel-bubble.webp" alt="Panel collapsed" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/overlay-dialog.webp" alt="Why it asks for the overlay" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/overlay-dialog.webp" alt="Why it asks for the overlay" width="540" height="1200" loading="lazy"></div>
 
 In depth: [Part 5: a floating panel over any app](/blog/gps-simulator-5-floating-panel-over-any-app).
 
@@ -279,28 +89,7 @@ In depth: [Part 5: a floating panel over any app](/blog/gps-simulator-5-floating
 - **Four widgets:** a one-line status, a quick control, a dashboard with speed, distance and time, and a **live map** with the route and the position moving.
 - **Pause, resume and stop** work without opening the app.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/widgets.webp',
-      alt: 'Home screen widgets',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/widget-map.webp',
-      alt: 'Live map widget',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/widget-picker.webp',
-      alt: 'Widget picker',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widgets.webp" alt="Home screen widgets" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widgets.webp" alt="Home screen widgets" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widget-map.webp" alt="Live map widget" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widget-map.webp" alt="Live map widget" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widget-picker.webp" alt="Widget picker" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widget-picker.webp" alt="Widget picker" width="540" height="1200" loading="lazy"></div>
 
 In depth: [Part 6: home screen widgets and the live map](/blog/gps-simulator-6-live-map-widgets-on-the-home-screen).
 
@@ -312,64 +101,7 @@ In depth: [Part 6: home screen widgets and the live map](/blog/gps-simulator-6-l
 - **Light, dark or system theme.** Every gallery on this page has a Light/Dark switch.
 - **Help in the app:** a searchable FAQ, privacy policy and terms of use.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/location-dialog.webp',
-      alt: 'Why it asks for location',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/notifications-dialog.webp',
-      alt: 'Why it asks for notifications',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/battery-dialog.webp',
-      alt: 'Why it asks about the battery',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/permissions-granted.webp',
-      alt: 'All granted',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/settings-about.webp',
-      alt: 'Settings: theme and help',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/language.webp',
-      alt: 'Language',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/faq.webp',
-      alt: 'FAQ',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/faq-search.webp',
-      alt: 'Search the questions',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/privacy.webp',
-      alt: 'Privacy policy',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/location-dialog.webp" alt="Why it asks for location" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/location-dialog.webp" alt="Why it asks for location" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notifications-dialog.webp" alt="Why it asks for notifications" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notifications-dialog.webp" alt="Why it asks for notifications" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/battery-dialog.webp" alt="Why it asks about the battery" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/battery-dialog.webp" alt="Why it asks about the battery" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/permissions-granted.webp" alt="All granted" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/permissions-granted.webp" alt="All granted" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-about.webp" alt="Settings: theme and help" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-about.webp" alt="Settings: theme and help" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/language.webp" alt="Language" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/language.webp" alt="Language" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/faq.webp" alt="FAQ" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/faq.webp" alt="FAQ" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/faq-search.webp" alt="Search the questions" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/faq-search.webp" alt="Search the questions" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/privacy.webp" alt="Privacy policy" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/privacy.webp" alt="Privacy policy" width="540" height="1200" loading="lazy"></div>
 
 In depth: [Part 1: how Android accepts fake locations](/blog/gps-simulator-1-how-android-accepts-fake-locations).
 

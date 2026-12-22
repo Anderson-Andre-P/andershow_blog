@@ -26,34 +26,7 @@ Zaffre Imóveis is a real estate app for finding and managing properties. It was
 - **Profile page.**
 - **Push notifications** with Firebase Cloud Messaging.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/zaffre-imoveis/screens/onboarding.webp',
-      alt: 'Onboarding',
-      width: 540,
-      height: 1028,
-    },
-    {
-      src: '/images/projects/zaffre-imoveis/screens/sign-in.webp',
-      alt: 'Sign in',
-      width: 540,
-      height: 1028,
-    },
-    {
-      src: '/images/projects/zaffre-imoveis/screens/home.webp',
-      alt: 'Home',
-      width: 540,
-      height: 1172,
-    },
-    {
-      src: '/images/projects/zaffre-imoveis/screens/home-dark.webp',
-      alt: 'Home, dark theme',
-      width: 540,
-      height: 1172,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/zaffre-imoveis/screens/onboarding.webp" alt="Onboarding" width="540" height="1028" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/sign-in.webp" alt="Sign in" width="540" height="1028" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/home.webp" alt="Home" width="540" height="1172" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/home-dark.webp" alt="Home, dark theme" width="540" height="1172" loading="lazy"></div>
 
 ## Technical decisions
 

@@ -24,34 +24,7 @@ IMC Flutter is a Body Mass Index (BMI) calculator. You enter your weight and hei
 - **Settings:** light or dark theme and units of measurement.
 - **History** of BMI changes over time.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/imc-flutter/screens/splash.webp',
-      alt: 'Splash screen',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/imc-flutter/screens/home.webp',
-      alt: 'Home',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/imc-flutter/screens/result.webp',
-      alt: 'Result',
-      width: 540,
-      height: 1170,
-    },
-    {
-      src: '/images/projects/imc-flutter/screens/settings.webp',
-      alt: 'Settings, light theme',
-      width: 540,
-      height: 1170,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen" src="/images/projects/imc-flutter/screens/splash.webp" alt="Splash screen" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/imc-flutter/screens/home.webp" alt="Home" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/imc-flutter/screens/result.webp" alt="Result" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/imc-flutter/screens/settings.webp" alt="Settings, light theme" width="540" height="1170" loading="lazy"></div>
 
 ## Technical decisions
 
