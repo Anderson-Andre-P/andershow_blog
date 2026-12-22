@@ -12,8 +12,18 @@ const { src, alt = '', width, height, loading = 'lazy', fetchpriority, class: cl
 
 // Covers made from the templates live in /images/covers and come in two files: `name.webp` for the
 // light theme and `name-dark.webp` for the dark one. Any other image is shown as it is.
+// A <picture> picks the file from the system theme, so only one of the two is downloaded and the
+// browser still finds it early; BaseLayout's script re-points it when the visitor chose another theme.
 const dark = src.startsWith('/images/covers/') && src.endsWith('.webp') && !src.endsWith('-dark.webp') ? src.replace(/\.webp$/, '-dark.webp') : undefined;
 ---
 
-<img class:list={[className, { 'cover-light': !!dark }]} {src} {alt} {width} {height} {loading} {fetchpriority} decoding="async" />
-{dark && <img class:list={[className, 'cover-dark']} src={dark} {alt} {width} {height} loading="lazy" decoding="async" />}
+{
+	dark ? (
+		<picture class="themed">
+			<source media="(prefers-color-scheme: dark)" srcset={dark} />
+			<img class={className} {src} {alt} {width} {height} {loading} {fetchpriority} decoding="async" />
+		</picture>
+	) : (
+		<img class={className} {src} {alt} {width} {height} {loading} {fetchpriority} decoding="async" />
+	)
+}

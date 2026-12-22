@@ -84,10 +84,18 @@ const links = [
 			{
 				screens.length > 0 ? (
 					<div class="showcase__phones">
-						{screens.slice(0, 3).map((src) => (
+						{screens.slice(0, 3).map((src, i) => (
 							<div class="showcase__phone">
-								<img class:list={{ 'cover-light': src.includes('/screens/') }} src={src} alt="" width="540" height="1200" loading="eager" decoding="async" />
-								{src.includes('/screens/') && <img class="cover-dark" src={src.replace('/screens/', '/screens/dark/')} alt="" width="540" height="1200" loading="lazy" decoding="async" />}
+								{
+									src.includes('/screens/') ? (
+										<picture class="themed">
+											<source media="(prefers-color-scheme: dark)" srcset={src.replace('/screens/', '/screens/dark/')} />
+											<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+										</picture>
+									) : (
+										<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+									)
+								}
 							</div>
 						))}
 					</div>

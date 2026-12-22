@@ -53,6 +53,21 @@ const t = ui[locale];
 		<main id="main"><slot /></main>
 		<Footer {locale} />
 		<script>
+			// Cover and screenshot <picture>s follow the system theme by default. When the visitor chose the
+			// other theme in the header, force the matching <source> on or off.
+			const root = document.documentElement;
+			const system = matchMedia('(prefers-color-scheme: dark)');
+			function syncPictures() {
+				const dark = root.dataset.theme === 'dark';
+				document.querySelectorAll<HTMLSourceElement>('picture.themed > source').forEach((source) => {
+					source.media = dark === system.matches ? '(prefers-color-scheme: dark)' : dark ? 'all' : 'not all';
+				});
+			}
+			syncPictures();
+			system.addEventListener('change', syncPictures);
+			new MutationObserver(syncPictures).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+		</script>
+		<script>
 			// Ctrl/Cmd+K, or "/" outside a field, jumps to the search box (or to the search page).
 			document.addEventListener('keydown', (event) => {
 				const typing = (event.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
