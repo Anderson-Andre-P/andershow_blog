@@ -1,16 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import type { Locale } from '../i18n';
+import { ui, type Locale } from '../i18n';
 
 interface Props {
 	entry: CollectionEntry<'experience'>;
 	locale: Locale;
-	/** How many highlight bullets to show (all when omitted). */
+	/** How many highlight bullets to show before the rest folds into a toggle (all when omitted). */
 	limit?: number;
 }
 const { entry, locale, limit } = Astro.props;
 const { data } = entry;
-const highlights = data.highlights[locale].slice(0, limit);
+const all = data.highlights[locale];
+const highlights = all.slice(0, limit);
+const rest = limit !== undefined ? all.slice(limit) : [];
+const t = ui[locale];
 const level = data.level[locale];
 ---
 
@@ -31,6 +34,17 @@ const level = data.level[locale];
 			{data.href ? <a href={data.href} rel="noopener" target="_blank">{data.company}</a> : data.company}
 		</p>
 		{highlights.length > 0 && <ul>{highlights.map((text) => <li>{text}</li>)}</ul>}
+		{
+			rest.length > 0 && (
+				<details class="more">
+					<summary>
+						<span class="more__open">{t.common.showMoreHighlights(rest.length)}</span>
+						<span class="more__close">{t.common.showLessHighlights}</span>
+					</summary>
+					<ul>{rest.map((text) => <li>{text}</li>)}</ul>
+				</details>
+			)
+		}
 	</div>
 </article>
 
@@ -92,6 +106,34 @@ const level = data.level[locale];
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
+	}
+	.more {
+		margin-top: 4px;
+	}
+	.more summary {
+		display: inline-flex;
+		margin-top: 8px;
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--link);
+		cursor: pointer;
+		list-style: none;
+	}
+	.more summary::-webkit-details-marker {
+		display: none;
+	}
+	.more summary:hover {
+		color: var(--primary);
+	}
+	.more__close,
+	.more[open] .more__open {
+		display: none;
+	}
+	.more[open] .more__close {
+		display: inline;
+	}
+	.more ul {
+		margin-top: 8px;
 	}
 	@media (max-width: 767px) {
 		.item {

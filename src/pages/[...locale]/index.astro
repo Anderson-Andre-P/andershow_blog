@@ -83,7 +83,7 @@ const initials = profile.name
 				{
 					experience.map((entry, index) => (
 						<div hidden={index >= initialCount} data-extra={index >= initialCount ? '' : undefined}>
-							<ExperienceItem {entry} {locale} limit={2} />
+							<ExperienceItem {entry} {locale} limit={3} />
 						</div>
 					))
 				}

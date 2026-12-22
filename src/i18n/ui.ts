@@ -28,6 +28,8 @@ const en = {
 		downloadResume: 'Download resume',
 		emailMe: 'Email me',
 		skipToContent: 'Skip to content',
+		showMoreHighlights: (n: number) => `Show ${n} more highlights`,
+		showLessHighlights: 'Show fewer highlights',
 		copyright: (year: number) => `© ${year} Anderson Eleutério`,
 	},
 	home: {
@@ -187,6 +189,8 @@ const pt: Dictionary = {
 		downloadResume: 'Baixar currículo',
 		emailMe: 'Enviar e-mail',
 		skipToContent: 'Ir para o conteúdo',
+		showMoreHighlights: (n) => `Ver mais ${n} destaques`,
+		showLessHighlights: 'Ver menos destaques',
 		copyright: (year) => `© ${year} Anderson Eleutério`,
 	},
 	home: {
