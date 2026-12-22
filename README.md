@@ -43,6 +43,10 @@ A paragraph made only of images whose path contains `/screens/` is shown as a ho
 - **Contact** validates in the browser and opens the visitor's email app with the message filled in (`mailto:`). There is no backend.
 - **Theme** is light, dark or system (header menu), saved in `localStorage`.
 
+## Cover images
+
+Covers are made from the templates in the design file (page "Blog · Cover Templates", 1200 × 630). Each cover has two files in `public/images/covers/`: `name.webp` for the light theme and `name-dark.webp` for the dark theme. Set the light one as the post or project `cover`; `CoverImage.astro` shows the dark file automatically in the dark theme. Naming: `<slug>.webp` for English, `<slug>-pt.webp` for Portuguese, `project-<slug>…` for projects. Covers outside `/images/covers/` are shown as they are.
+
 ## SEO
 
 - **Domain:** canonical URLs, the sitemap and the structured data are built from `site` in `astro.config.mjs`. Set the `SITE_URL` environment variable (for example `SITE_URL=https://example.com npm run build`) when the domain changes.
