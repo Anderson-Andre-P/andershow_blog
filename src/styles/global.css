@@ -487,6 +487,14 @@ a.chip:hover {
 	color: var(--body);
 	min-width: 0;
 }
+.prose p,
+.prose li {
+	text-wrap: pretty;
+}
+.prose h2,
+.prose h3 {
+	text-wrap: balance;
+}
 .prose > * + * {
 	margin-top: 1.2em;
 }
