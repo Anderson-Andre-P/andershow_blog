@@ -5,6 +5,7 @@ summary: "Em um app mobile legado em Java, implementei um pipeline de observabil
 tags: ["Desenvolvimento Mobile","Observabilidade","Java","Sistemas Legados","Engenharia de Confiabilidade"]
 draft: false
 updated: "2026-01-19"
+cover: "/images/covers/offline-first-observability-legacy-java-app-pt.webp"
 ---
 
 # Introdução

@@ -4,6 +4,7 @@ date: "2023-02-23"
 summary: "SQL é uma linguagem padrão para acessar e manipular bancos de dados e nesse post faremos uma breve introdução sobre ela."
 tags: ["SQL","Banco de Dados"]
 draft: false
+cover: "/images/covers/introduction-to-sql-pt.webp"
 ---
 
 # Introdução

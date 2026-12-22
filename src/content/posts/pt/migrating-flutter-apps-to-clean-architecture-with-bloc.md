@@ -5,6 +5,7 @@ summary: "Como reorganizei dois apps Flutter B2B que passaram por muitas mãos e
 tags: ["Flutter","BLoC","Clean Architecture","Refatoração","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/migrating-flutter-apps-to-clean-architecture-with-bloc-pt.webp"
 ---
 
 ## O contexto

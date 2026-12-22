@@ -5,6 +5,7 @@ summary: "Uma ordem de serviço executada e já confirmada pelo servidor aparece
 tags: ["Flutter","Offline First","Sincronização","Arquitetura","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/offline-first-sync-without-losing-data-pt.webp"
 ---
 
 ## O bug que não deveria existir

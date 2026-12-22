@@ -5,6 +5,7 @@ summary: "Um desenvolvedor pleno se destaca por ser autônomo, confiável e comp
 tags: ["Desenvolvimento de Software","Crescimento na Carreira","Melhor Desenvolvedor"]
 draft: false
 updated: "2025-09-23"
+cover: "/images/covers/how-to-become-the-best-mid-level-developer-on-the-market-pt.webp"
 ---
 
 # Introdução

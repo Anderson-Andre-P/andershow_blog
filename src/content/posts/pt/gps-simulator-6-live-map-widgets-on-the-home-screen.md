@@ -7,6 +7,7 @@ draft: false
 updated: "2026-11-26"
 series: "GPS Simulator"
 seriesOrder: 6
+cover: "/images/covers/gps-simulator-6-live-map-widgets-on-the-home-screen-pt.webp"
 ---
 
 > **Série GPS Simulator · Parte 6 de 6.** Última parte: os widgets da tela inicial, com um mapa que anda em tempo real. A [Parte 5](/pt/blog/gps-simulator-5-floating-panel-over-any-app) mostrou o painel flutuante, que usa o mesmo canal de comandos.
