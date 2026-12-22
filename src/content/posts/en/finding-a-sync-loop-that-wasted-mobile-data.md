@@ -5,6 +5,7 @@ summary: "A client reported that a single device had used 195 GB of mobile data 
 tags: ["Android","Java","Legacy Code","Performance","Mobile Development"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/finding-a-sync-loop-that-wasted-mobile-data.webp"
 ---
 
 ## The problem

@@ -7,6 +7,7 @@ draft: false
 updated: "2026-11-26"
 series: "GPS Simulator"
 seriesOrder: 4
+cover: "/images/covers/gps-simulator-4-altitude-and-tunnels-from-real-map-data.webp"
 ---
 
 > **GPS Simulator series · Part 4 of 6.** This is the realism that comes from map data: altitude, tunnels and bridges. Previous: [Part 3, a GPS that behaves like a real one](/blog/gps-simulator-3-a-gps-that-behaves-like-a-real-one).

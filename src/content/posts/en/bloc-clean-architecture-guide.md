@@ -5,6 +5,7 @@ summary: "This guide explains the BLoC pattern and Clean Architecture concepts a
 tags: ["Flutter","BLoC","State Management"]
 draft: false
 updated: "2026-02-26"
+cover: "/images/covers/bloc-clean-architecture-guide.webp"
 ---
 
 ## What You're Learning

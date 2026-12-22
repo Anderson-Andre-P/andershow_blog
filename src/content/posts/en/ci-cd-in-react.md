@@ -4,6 +4,7 @@ date: "2023-07-06"
 summary: "In this post, we look at implementing CI/CD in React projects, a key practice for a fast, reliable and high-quality development process."
 tags: ["React","CI/CD","Front-end"]
 draft: false
+cover: "/images/covers/ci-cd-in-react.webp"
 ---
 
 # Introduction

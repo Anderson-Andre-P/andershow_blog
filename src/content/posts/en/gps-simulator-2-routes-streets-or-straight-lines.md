@@ -7,6 +7,7 @@ draft: false
 updated: "2026-11-26"
 series: "GPS Simulator"
 seriesOrder: 2
+cover: "/images/covers/gps-simulator-2-routes-streets-or-straight-lines.webp"
 ---
 
 > **GPS Simulator series · Part 2 of 6.** Before: [how Android accepts fake locations](/blog/gps-simulator-1-how-android-accepts-fake-locations). Next: [a GPS that behaves like a real one](/blog/gps-simulator-3-a-gps-that-behaves-like-a-real-one).
