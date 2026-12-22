@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import keystatic from '@keystatic/astro';
 import { defineConfig, fontProviders } from 'astro/config';
+import rehypeScreens from './src/lib/rehype-screens.mjs';
 
 // The Keystatic admin (/keystatic) is a server-rendered route. It runs in `astro dev` only,
 // so the production build stays fully static and needs no adapter (see README).
@@ -13,6 +14,7 @@ const isDev = process.argv.includes('dev');
 export default defineConfig({
 	site: 'https://anderson-andre.netlify.app',
 	integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-BR' } } }), ...(isDev ? [react(), keystatic()] : [])],
+	markdown: { rehypePlugins: [rehypeScreens] },
 	i18n: {
 		defaultLocale: 'en',
 		locales: ['en', 'pt'],
