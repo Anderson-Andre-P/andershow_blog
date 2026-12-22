@@ -21,22 +21,7 @@ Há atalhos em volta do mapa. Um botão centraliza o mapa na posição real do a
 
 Também dá para **buscar um endereço**. A busca usa o Nominatim, do OpenStreetMap, que é gratuito e não precisa de chave, e a política de uso dele molda o comportamento do recurso: ela pede um `User-Agent` que identifique o app e que não haja buscas automáticas enquanto a pessoa digita. Por isso o app só busca quando você confirma no teclado, envia `GpsSimulator/1.0 (Android)` como user agent e pede no máximo seis resultados. Os nomes dos lugares voltam no idioma do app, porque a requisição leva um `accept-language` montado com o idioma e o país atuais (`en-US`, `es-MX`...). Cada resultado tem três ações: tocar na linha só leva o mapa até lá, a estrela salva como favorito e o pino com um mais adiciona como ponto.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/map.webp',
-      alt: 'Mapa e barra inferior',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/points.webp',
-      alt: 'Pontos vindos da busca',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/map.webp" alt="Mapa e barra inferior" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/map.webp" alt="Mapa e barra inferior" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/points.webp" alt="Pontos vindos da busca" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/points.webp" alt="Pontos vindos da busca" width="540" height="1200" loading="lazy"></div>
 
 ## Pontos não são a rota
 
@@ -101,28 +86,7 @@ static bool isClosedLine(List<GeoPoint> line) =>
 
 Ou seja, um loop só recomeça de A quando a rota tem mais de dois pontos e termina a até 50 metros de onde começou. Marque A, B, C e toque de novo perto de A, e você tem um anel. Marque só A e B, e o veículo vai e volta entre eles.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/vehicle.webp',
-      alt: 'Veículo e velocidade',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/mode.webp',
-      alt: 'Modo de viagem',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/default-speeds.webp',
-      alt: 'Velocidades padrão',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/vehicle.webp" alt="Veículo e velocidade" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/vehicle.webp" alt="Veículo e velocidade" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/mode.webp" alt="Modo de viagem" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/mode.webp" alt="Modo de viagem" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/default-speeds.webp" alt="Velocidades padrão" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/default-speeds.webp" alt="Velocidades padrão" width="540" height="1200" loading="lazy"></div>
 
 ## Pelas ruas ou em linha reta
 
@@ -216,22 +180,7 @@ List<GeoPoint> decodePolyline(String encoded) {
 
 As falhas são tipadas: um erro de socket ou um timeout (15 segundos) vira uma `NetworkException`, e um status ruim, um corpo ilegível ou uma resposta sem rota vira uma `ServerException`. Nas configurações, um botão para **testar a conexão** só pede uma rota entre dois pontos próximos em São Paulo e mostra se funcionou.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/routing-service.webp',
-      alt: 'Serviço de rotas',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/route.webp',
-      alt: 'Rota com altitude e túneis',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/routing-service.webp" alt="Serviço de rotas" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/routing-service.webp" alt="Serviço de rotas" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route.webp" alt="Rota com altitude e túneis" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route.webp" alt="Rota com altitude e túneis" width="540" height="1200" loading="lazy"></div>
 
 ### A volta também é uma rota
 
@@ -287,22 +236,7 @@ Uma rota raramente sai certa na primeira tentativa. Tocar num marcador abre uma 
 
 Para mudar _onde_ um ponto está, você arrasta o marcador no mapa, e o planejador guarda qual foi movido para dizer no aviso: "Você moveu o B. Roteirize de novo para atualizar a rota." Limpar todos os pontos também pede confirmação e nunca toca nas rotas salvas.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/point.webp',
-      alt: 'Ajustes de um ponto',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/clear-dialog.webp',
-      alt: 'Limpar os pontos',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/point.webp" alt="Ajustes de um ponto" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/point.webp" alt="Ajustes de um ponto" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/clear-dialog.webp" alt="Limpar os pontos" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/clear-dialog.webp" alt="Limpar os pontos" width="540" height="1200" loading="lazy"></div>
 
 ## Rotas salvas que funcionam offline
 
@@ -325,34 +259,7 @@ Os enums são salvos pelo nome e lidos com um valor padrão, e o terreno vai em 
 
 A lista é ordenada pela data de salvamento, da mais nova para a mais antiga, e a busca filtra pelo nome. Abrir uma rota mostra a distância e o tempo de cada sentido, se há um trecho com altitude e túneis, e as escolhas feitas. O menu de cada rota tem oito ações: **abrir no mapa**, **simular agora** a partir do ponto A, renomear, duplicar, **exportar GPX**, compartilhar GPX, compartilhar KML e excluir. Excluir pergunta antes e, depois de confirmado, mostra um aviso com "Desfazer" que traz a rota de volta.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/save-route.webp',
-      alt: 'Salvar a rota',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/saved-routes.webp',
-      alt: 'Rotas salvas',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/saved-route-open.webp',
-      alt: 'Detalhes da rota salva',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/route-menu.webp',
-      alt: 'Opções da rota',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/save-route.webp" alt="Salvar a rota" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/save-route.webp" alt="Salvar a rota" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-routes.webp" alt="Rotas salvas" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-routes.webp" alt="Rotas salvas" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-route-open.webp" alt="Detalhes da rota salva" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-route-open.webp" alt="Detalhes da rota salva" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route-menu.webp" alt="Opções da rota" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route-menu.webp" alt="Opções da rota" width="540" height="1200" loading="lazy"></div>
 
 ## GPX, KML e GeoJSON
 
@@ -384,22 +291,7 @@ Nem todo teste precisa de rota. Um **lugar favorito** é um ponto com nome, salv
 
 O teletransporte faz duas coisas extras que eu não esperava precisar. Se o ponto ainda não tem altura, o app lê a altura real do terreno ali, para a posição publicada ter altitude como as demais. E ele pergunta ao Nominatim o **endereço do ponto** (a busca reversa) e o mostra no painel, para você saber onde colocou o celular. Os favoritos também vão para o lado do Android sempre que mudam, porque o painel flutuante da [parte 5](/pt/blog/gps-simulator-5-floating-panel-over-any-app) os lista e salta para um deles com um toque.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/favorites.webp',
-      alt: 'Lugares favoritos',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/teleport.webp',
-      alt: 'Teletransporte',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Lugares favoritos" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Lugares favoritos" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/teleport.webp" alt="Teletransporte" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/teleport.webp" alt="Teletransporte" width="540" height="1200" loading="lazy"></div>
 
 ## Experimente você mesmo
 
