@@ -158,10 +158,8 @@ const en = {
 		errMessage: 'Write a message of at least 10 characters.',
 		sentTitle: 'Message sent',
 		sentText: 'Thanks for reaching out. Your message was sent and I reply within two days.',
-		sentMailText: 'Thanks for reaching out. Your email app opened with the message ready to send; I reply within two days.',
-		sentHint: 'If nothing opened, write to me directly.',
+		errSend: 'Your message could not be sent. Try again, or write to me directly:',
 		openToWork: 'Open to work',
-		subject: (name: string) => `Contact from ${name}`,
 	},
 	errors: {
 		notFoundTitle: 'Page not found',
@@ -327,10 +325,8 @@ const pt: Dictionary = {
 		errMessage: 'Escreva uma mensagem com pelo menos 10 caracteres.',
 		sentTitle: 'Mensagem enviada',
 		sentText: 'Obrigado pelo contato. Sua mensagem foi enviada e respondo em até dois dias.',
-		sentMailText: 'Obrigado pelo contato. Seu app de e-mail abriu com a mensagem pronta para enviar; respondo em até dois dias.',
-		sentHint: 'Se nada abriu, escreva direto para mim.',
+		errSend: 'Não foi possível enviar sua mensagem. Tente de novo ou escreva direto para mim:',
 		openToWork: 'Em busca de oportunidades',
-		subject: (name) => `Contato de ${name}`,
 	},
 	errors: {
 		notFoundTitle: 'Página não encontrada',
