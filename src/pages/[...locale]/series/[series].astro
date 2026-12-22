@@ -1,7 +1,6 @@
 ---
 import Icon from '../../../components/Icon.astro';
-import PostRow from '../../../components/PostRow.astro';
-import { localePath, ui } from '../../../i18n';
+import { formatDate, localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
@@ -22,44 +21,187 @@ const t = ui[locale];
 const posts = seriesPosts(await getPosts(locale), name);
 const project = (await getProjects(locale)).find((p) => p.data.series === name);
 const first = posts[0];
+const totalMinutes = posts.reduce((sum, post) => sum + post.readingTime, 0);
 ---
 
-<BaseLayout locale={locale} title={`${t.projects.inSixParts(name, posts.length)} · ${t.site.name}`} description={project?.data.description ?? name}>
+<BaseLayout locale={locale} title={`${t.projects.inSixParts(name, posts.length)} · ${t.site.name}`} description={project?.data.description ?? name} section={project ? '/projects' : '/blog'}>
 	<div class="container page page--narrow">
-		<a class="btn btn--small back" href={localePath(locale, '/blog')}><Icon name="arrow-left" />{t.common.backToBlog}</a>
-		<div class="heading">
-			<div class="chips"><span class="badge badge--primary">{t.blog.series}</span></div>
+		<a class="back-link" href={localePath(locale, project ? `/projects/${project.slug}` : '/blog')}>
+			<span class="back-link__icon"><Icon name="arrow-left" /></span>{project ? t.common.backToProject(project.data.title) : t.common.backToBlog}
+		</a>
+		<header class="head">
+			<span class="badge badge--primary">{t.blog.series}</span>
 			<h1 class="page-title">{t.projects.inSixParts(name, posts.length)}</h1>
 			{project && <p class="page-lead">{project.data.description}</p>}
-		</div>
-		<div class="actions">
-			{first && <a class="btn btn--primary" href={localePath(locale, `/blog/${first.slug}`)}><Icon name="arrow-right" />{t.projects.startWithPart1}</a>}
-			{project && <a class="btn btn--secondary" href={localePath(locale, `/projects/${project.slug}`)}><Icon name="external" />{t.projects.seeProject}</a>}
-		</div>
-		<div class="bar" aria-hidden="true">{posts.map(() => <span />)}</div>
-		<div class="row-list">
-			{posts.map((post) => <PostRow {post} {locale} number={post.data.seriesOrder} />)}
-		</div>
+			<div class="meta stats">
+				<span><Icon name="list" />{t.projects.seriesPosts(posts.length)}</span>
+				<span><Icon name="clock" />{t.common.minRead(totalMinutes)}</span>
+			</div>
+			<div class="actions">
+				{first && <a class="btn btn--primary" href={localePath(locale, `/blog/${first.slug}`)}><Icon name="arrow-right" />{t.projects.startWithPart1}</a>}
+				{project && <a class="btn btn--secondary" href={localePath(locale, `/projects/${project.slug}`)}><Icon name="external" />{t.projects.seeProject}</a>}
+			</div>
+		</header>
+
+		<ol class="timeline">
+			{
+				posts.map((post) => (
+					<li class="timeline__item">
+						<span class="timeline__num">{post.data.seriesOrder}</span>
+						<a class="card part" href={localePath(locale, `/blog/${post.slug}`)}>
+							<span class="part__body">
+								<small class="overline">{t.blog.partShort(post.data.seriesOrder ?? 0)}</small>
+								<strong class="part__title">{post.data.title}</strong>
+								<span class="part__summary">{post.data.summary}</span>
+								<span class="meta">
+									<span><Icon name="calendar" />{formatDate(post.data.date, locale)}</span>
+									<span><Icon name="clock" />{t.common.minRead(post.readingTime)}</span>
+								</span>
+							</span>
+							<span class="part__arrow"><Icon name="arrow-right" /></span>
+						</a>
+					</li>
+				))
+			}
+		</ol>
 	</div>
 </BaseLayout>
 
 <style>
-	.back {
-		align-self: flex-start;
+	.head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+	.head .page-lead {
+		max-width: none;
+		margin-top: 0;
+	}
+	.stats {
+		gap: 8px 24px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.stats :global(.icon) {
+		color: var(--link);
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 12px;
 	}
-	.bar {
+	.timeline {
+		list-style: none;
+		margin: 8px 0 0;
+		padding: 0;
 		display: flex;
-		gap: 8px;
+		flex-direction: column;
+		gap: 16px;
 	}
-	.bar span {
-		flex: 1;
-		height: 3px;
-		border-radius: 2px;
+	.timeline__item {
+		position: relative;
+		padding-left: 60px;
+	}
+	.timeline__item::before {
+		content: '';
+		position: absolute;
+		left: 17px;
+		top: 40px;
+		bottom: -16px;
+		width: 2px;
+		background: var(--border);
+	}
+	.timeline__item:last-child::before {
+		display: none;
+	}
+	.timeline__num {
+		position: absolute;
+		left: 0;
+		top: 18px;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
 		background: var(--primary);
+		color: var(--on-primary);
+		font-size: 14px;
+		font-weight: 700;
+	}
+	.part {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		padding: 20px 22px;
+		color: var(--ink);
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.part:hover {
+		border-color: var(--primary);
+		box-shadow: var(--shadow);
+	}
+	.part__body {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		text-align: left;
+	}
+	.part__title {
+		font-size: 17px;
+		line-height: 1.3;
+	}
+	.part:hover .part__title {
+		color: var(--primary);
+	}
+	.part__summary {
+		font-size: 13px;
+		line-height: 1.55;
+		color: var(--muted);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.part__arrow {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		transition: background 0.15s, border-color 0.15s, color 0.15s;
+	}
+	.part__arrow :global(.icon) {
+		width: 16px;
+		height: 16px;
+	}
+	.part:hover .part__arrow {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
+	}
+	@media (max-width: 767px) {
+		.timeline__item {
+			padding-left: 48px;
+		}
+		.timeline__item::before {
+			left: 13px;
+		}
+		.timeline__num {
+			width: 28px;
+			height: 28px;
+			font-size: 12px;
+		}
+		.part {
+			padding: 16px;
+		}
+		.part__arrow {
+			display: none;
+		}
 	}
 </style>

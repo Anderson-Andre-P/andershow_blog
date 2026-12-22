@@ -38,7 +38,7 @@ const links = [
 
 <BaseLayout locale={locale} title={`${data.title} · ${t.site.name}`} description={data.description} image={data.cover}>
 	<div class="container page page--narrow">
-		<a class="btn btn--small back" href={localePath(locale, '/projects')}><Icon name="arrow-left" />{t.common.allProjects}</a>
+		<a class="back-link" href={localePath(locale, '/projects')}><span class="back-link__icon"><Icon name="arrow-left" /></span>{t.common.allProjects}</a>
 
 		<header class="head">
 			<span class="badge badge--primary">{data.category}</span>
@@ -80,8 +80,9 @@ const links = [
 						<span class="series-cta__text">
 							<strong>{t.projects.seeSeries}</strong>
 							<small>{data.series} · {t.projects.seriesPosts(series.length)}</small>
+							<span class="series-cta__bar" aria-hidden="true">{series.map(() => <i />)}</span>
 						</span>
-						<Icon name="arrow-right" />
+						<span class="series-cta__arrow"><Icon name="arrow-right" /></span>
 					</a>
 				)
 			}
@@ -139,9 +140,6 @@ const links = [
 </BaseLayout>
 
 <style>
-	.back {
-		align-self: flex-start;
-	}
 	.head {
 		display: flex;
 		flex-direction: column;
@@ -216,46 +214,76 @@ const links = [
 	.series-cta {
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		gap: 16px;
 		width: 100%;
-		padding: 16px 20px;
+		padding: 16px 20px 16px 16px;
+		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
-		background: var(--primary);
-		color: var(--on-primary);
-		transition: background 0.15s;
+		background: var(--card);
+		color: var(--ink);
+		transition: border-color 0.15s, box-shadow 0.15s;
 	}
 	.series-cta:hover {
-		background: var(--primary-hover);
-		color: var(--on-primary);
+		border-color: var(--primary);
+		box-shadow: var(--shadow);
 	}
 	.series-cta__icon {
+		flex: none;
 		display: grid;
 		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		background: rgb(255 255 255 / 0.18);
+		width: 44px;
+		height: 44px;
+		border-radius: var(--radius-md);
+		background: var(--primary);
+		color: var(--on-primary);
 	}
 	.series-cta__text {
 		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 8px;
 	}
 	.series-cta__text strong {
 		font-size: 15px;
 	}
+	.series-cta:hover .series-cta__text strong {
+		color: var(--primary);
+	}
 	.series-cta__text small {
 		font-size: 12px;
-		opacity: 0.85;
+		color: var(--muted);
 	}
-	.series-cta :global(.icon) {
-		width: 20px;
-		height: 20px;
+	.series-cta__bar {
+		display: flex;
+		gap: 4px;
+		max-width: 280px;
+	}
+	.series-cta__bar i {
+		flex: 1;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--primary);
+	}
+	.series-cta__arrow {
 		flex: none;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		transition: background 0.15s, border-color 0.15s, color 0.15s;
 	}
-	.series-cta:hover > :global(.icon:last-child) {
-		transform: translateX(3px);
+	.series-cta__arrow :global(.icon),
+	.series-cta__icon :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.series-cta:hover .series-cta__arrow {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
 	}
 	.actions {
 		display: flex;

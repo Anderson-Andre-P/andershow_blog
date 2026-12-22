@@ -46,7 +46,7 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
 <BaseLayout locale={locale} title={`${post.data.title} · ${t.site.name}`} description={post.data.summary} image={post.data.cover} type="article" {alternates}>
 	<div class="container page page--narrow">
-		<a class="back" href={localePath(locale, '/blog')}><span class="back__icon"><Icon name="arrow-left" /></span>{t.common.backToBlog}</a>
+		<a class="back-link" href={localePath(locale, '/blog')}><span class="back-link__icon"><Icon name="arrow-left" /></span>{t.common.backToBlog}</a>
 
 		<div class="layout">
 			<article class="article">
@@ -171,40 +171,6 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 </script>
 
 <style>
-	.back {
-		align-self: flex-start;
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--muted);
-		transition: color 0.15s;
-	}
-	.back__icon {
-		display: grid;
-		place-items: center;
-		width: 32px;
-		height: 32px;
-		border: 1px solid var(--border);
-		border-radius: 50%;
-		background: var(--card);
-		color: var(--ink);
-		transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.15s;
-	}
-	.back__icon :global(.icon) {
-		width: 16px;
-		height: 16px;
-	}
-	.back:hover {
-		color: var(--primary);
-	}
-	.back:hover .back__icon {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: var(--on-primary);
-		transform: translateX(-2px);
-	}
 	.toc-mobile,
 	.author-card {
 		display: none;
