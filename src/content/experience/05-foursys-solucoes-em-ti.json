@@ -1,0 +1,35 @@
+{
+  "order": 5,
+  "company": "Foursys - Soluções em TI",
+  "href": "https://www.foursys.com.br/",
+  "logo": "/images/logos/foursys_logo.png",
+  "startYear": 2022,
+  "role": {
+    "en": "Mobile Developer",
+    "pt": "Desenvolvedor Mobile"
+  },
+  "level": {
+    "en": "Intern",
+    "pt": "Estagiário"
+  },
+  "period": {
+    "en": "Apr 2022 — Oct 2022",
+    "pt": "abr. 2022 — out. 2022"
+  },
+  "highlights": {
+    "en": [],
+    "pt": []
+  },
+  "description": {
+    "en": [
+      "I actively participated in the design of product interfaces seeking to provide a good user experience for customers of the product developed by applying design thinking techniques during the process of creating a virtual store for a company specialized in selling Apple cell phones.",
+      "In another project, I implemented features using programming logic with the Dart programming language in a project that used Flutter to create high-quality applications for Android, iOS and the Web.",
+      "In these two projects I was able to develop my communication and writing skills in addition to gaining experience in teamwork in creating software using the agile Scrum methodology."
+    ],
+    "pt": [
+      "Participei ativamente do design das interfaces do produto, buscando uma boa experiência para os clientes, aplicando técnicas de design thinking na criação de uma loja virtual para uma empresa especializada na venda de celulares Apple.",
+      "Em outro projeto, implementei funcionalidades com a linguagem Dart em um projeto que usava Flutter para criar aplicativos de alta qualidade para Android, iOS e Web.",
+      "Nesses dois projetos, desenvolvi minhas habilidades de comunicação e escrita, além de ganhar experiência em trabalho em equipe na criação de software com a metodologia ágil Scrum."
+    ]
+  }
+}

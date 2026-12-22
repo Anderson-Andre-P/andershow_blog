@@ -1,0 +1,51 @@
+{
+  "order": 1,
+  "company": "DDMX",
+  "href": "https://ddmx.com.br/",
+  "logo": "/images/logos/ddmx_logo.png",
+  "startYear": 2024,
+  "role": {
+    "en": "Mobile Developer",
+    "pt": "Desenvolvedor Mobile"
+  },
+  "level": {
+    "en": "Mid-Level",
+    "pt": "Pleno"
+  },
+  "period": {
+    "en": "Nov 2024 — Current",
+    "pt": "nov. 2024 — atual"
+  },
+  "highlights": {
+    "en": [
+      "Maintain and evolve seven B2B apps in production on Google Play and the App Store, from architecture and new features to testing, builds, and releases.",
+      "Cross-platform mobile application development with Flutter (iOS and Android), delivering smooth, responsive, and scalable user experiences.",
+      "Maintenance and enhancement of native Android applications in Java, as well as hybrid development integrating Flutter, Kotlin, and Swift to maximize performance and compatibility.",
+      "Implementation of real-time video monitoring using external SDKs, ensuring stability and high performance in video streaming.",
+      "Design and integration of new features, focused on usability, UX, and delivering customer value.",
+      "Performance optimization of mobile applications, reducing response times and resource consumption.",
+      "Migration and upgrade of projects to null safety, improving code security and stability.",
+      "Integration of maps and geolocation features for real-time tracking and positioning, including performance optimization for map rendering.",
+      "DAO (Data Access Object) integration for efficient data management and persistence.",
+      "Use of WebSockets for real-time communication and dynamic map updates.",
+      "Application of usability heuristics to improve user experience and streamline interaction flows."
+    ],
+    "pt": [
+      "Mantenho e evoluo sete apps B2B em produção no Google Play e na App Store, da arquitetura e novas funcionalidades a testes, builds e publicações.",
+      "Desenvolvimento de aplicativos multiplataforma com Flutter (iOS e Android), com experiências fluidas, responsivas e escaláveis.",
+      "Manutenção e evolução de aplicativos Android nativos em Java, além de desenvolvimento híbrido integrando Flutter, Kotlin e Swift para melhorar desempenho e compatibilidade.",
+      "Implementação de monitoramento de vídeo em tempo real com SDKs externos, garantindo estabilidade e alto desempenho no streaming.",
+      "Design e integração de novas funcionalidades, com foco em usabilidade, UX e valor para o cliente.",
+      "Otimização de desempenho dos aplicativos, reduzindo tempos de resposta e consumo de recursos.",
+      "Migração e atualização de projetos para null safety, melhorando a segurança e a estabilidade do código.",
+      "Integração de mapas e geolocalização para rastreamento e posicionamento em tempo real, incluindo otimização da renderização dos mapas.",
+      "Integração de DAOs (Data Access Objects) para gerenciamento e persistência de dados eficientes.",
+      "Uso de WebSockets para comunicação em tempo real e atualização dinâmica de mapas.",
+      "Aplicação de heurísticas de usabilidade para melhorar a experiência do usuário e simplificar fluxos de interação."
+    ]
+  },
+  "description": {
+    "en": [],
+    "pt": []
+  }
+}

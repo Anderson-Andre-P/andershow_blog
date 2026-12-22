@@ -1,0 +1,25 @@
+{
+  "order": 1,
+  "institution": "Universidade Federal de Itajubá (UNIFEI)",
+  "href": "https://unifei.edu.br/",
+  "degree": {
+    "en": "Master's Degree in Computer Science",
+    "pt": "Mestrado em Ciência da Computação"
+  },
+  "period": {
+    "en": "Jan 2025 — Dec 2027",
+    "pt": "jan. 2025 — dez. 2027"
+  },
+  "highlights": {
+    "en": [
+      "Researching the viability of computer vision models for automated vehicle inspection, with practical applications in industrial and mobility contexts.",
+      "Member of Sinapse Labs. Advised by Prof. Bruno Guazzelli Batista.",
+      "Coursework includes Data Structures, Software Engineering, and Applied Technology for ASD Treatment."
+    ],
+    "pt": [
+      "Pesquiso a viabilidade de modelos de visão computacional para inspeção automatizada de veículos, com aplicações práticas em contextos industriais e de mobilidade.",
+      "Membro do Sinapse Labs. Orientado pelo Prof. Bruno Guazzelli Batista.",
+      "Disciplinas incluem Estruturas de Dados, Engenharia de Software e Tecnologia Aplicada ao Tratamento do TEA."
+    ]
+  }
+}

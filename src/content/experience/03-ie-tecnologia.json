@@ -1,0 +1,37 @@
+{
+  "order": 3,
+  "company": "IE Tecnologia",
+  "href": "https://www.ietecnologia.com/",
+  "logo": "/images/logos/ie_tecnologia_logo.png",
+  "startYear": 2023,
+  "role": {
+    "en": "Mobile Developer",
+    "pt": "Desenvolvedor Mobile"
+  },
+  "level": {
+    "en": "Junior",
+    "pt": "Júnior"
+  },
+  "period": {
+    "en": "Apr 2023 — Nov 2023",
+    "pt": "abr. 2023 — nov. 2023"
+  },
+  "highlights": {
+    "en": [
+      "Changed the API query architecture, reducing latency by 92% and developing data download functionality in CSV format to mitigate server overload.",
+      "Implemented loading functionality with async data cache, cutting latency from 15s to 3s on incremental loads.",
+      "Created new features to improve the panel, increasing user intuitiveness.",
+      "Guided professionals with different experience levels, ensuring technical excellence and promoting collaborative learning."
+    ],
+    "pt": [
+      "Mudei a arquitetura de consultas à API, reduzindo a latência em 92%, e desenvolvi o download de dados em CSV para diminuir a sobrecarga do servidor.",
+      "Implementei carregamento com cache assíncrono de dados, reduzindo a latência de 15 s para 3 s nos carregamentos incrementais.",
+      "Criei novas funcionalidades para o painel, tornando-o mais intuitivo para os usuários.",
+      "Orientei profissionais de diferentes níveis de experiência, garantindo qualidade técnica e promovendo o aprendizado colaborativo."
+    ]
+  },
+  "description": {
+    "en": [],
+    "pt": []
+  }
+}
