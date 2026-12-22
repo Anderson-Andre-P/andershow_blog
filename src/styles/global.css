@@ -516,13 +516,13 @@ a.chip:hover {
 	border-top: 1px solid var(--border);
 }
 /* screenshot strips migrated from the old blog (light and dark variants) */
-.prose .screens {
+.prose p.screens {
 	display: flex;
 	gap: 12px;
 	overflow-x: auto;
 	padding-bottom: 6px;
 }
-.prose .screens img {
+.prose p.screens img {
 	flex: 0 0 auto;
 	width: 190px;
 	max-width: 40%;
