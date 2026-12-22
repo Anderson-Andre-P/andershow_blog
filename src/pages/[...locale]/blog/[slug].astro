@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import Icon from '../../../components/Icon.astro';
 import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
+import PostToc from '../../../components/PostToc.astro';
 import PostRow from '../../../components/PostRow.astro';
 import { formatDate, localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
@@ -44,7 +45,7 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
 <BaseLayout locale={locale} title={`${post.data.title} · ${t.site.name}`} description={post.data.summary} image={post.data.cover} type="article" {alternates}>
 	<div class="container page page--narrow">
-		<a class="btn btn--small back" href={localePath(locale, '/blog')}><Icon name="arrow-left" />{t.common.backToBlog}</a>
+		<a class="back" href={localePath(locale, '/blog')}><span class="back__icon"><Icon name="arrow-left" /></span>{t.common.backToBlog}</a>
 
 		<div class="layout">
 			<article class="article">
@@ -84,9 +85,25 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 					)
 				}
 
+				{toc.length > 0 && <div class="toc-mobile"><PostToc items={toc} title={t.blog.onThisPage} collapsible /></div>}
+
 				{post.data.cover && <img class="cover-image" src={post.data.cover} alt="" width="1020" height="510" />}
 
 				<div class="prose" id="post-content"><Content /></div>
+
+				<a class="author-card" href={localePath(locale, '/about')}>
+					{author.avatar ? (
+						<img class="author-card__avatar" src={author.avatar} alt="" width="56" height="56" loading="lazy" />
+					) : (
+						<span class="author-card__avatar" aria-hidden="true">{initials}</span>
+					)}
+					<span class="author-card__text">
+						<small>{t.blog.writtenBy}</small>
+						<strong>{author.name}</strong>
+						<span>{author.occupation} · Flutter</span>
+					</span>
+					<Icon name="arrow-right" />
+				</a>
 
 				{
 					related.length > 0 && (
@@ -118,28 +135,15 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 			</article>
 
 			<aside class="side">
-				{
-					toc.length > 0 && (
-						<nav class="card toc" aria-label={t.blog.onThisPage}>
-							<span class="toc__title">{t.blog.onThisPage}</span>
-							<ul>
-								{toc.map((h) => (
-									<li class:list={{ 'is-sub': h.depth === 3 }}>
-										<a href={`#${h.slug}`} data-toc-link>{h.text}</a>
-									</li>
-								))}
-							</ul>
-						</nav>
-					)
-				}
-				<a class="card author" href={localePath(locale, '/about')}>
+				{toc.length > 0 && <PostToc items={toc} title={t.blog.onThisPage} />}
+				<a class="card author author--side" href={localePath(locale, '/about')}>
 					{author.avatar ? (
 					<img class="author__avatar" src={author.avatar} alt={author.name} width="36" height="36" />
 				) : (
 					<span class="author__avatar" aria-hidden="true">{initials}</span>
 				)}
 					<span class="author__text"><strong>{author.name}</strong><small>{author.occupation} · Flutter</small></span>
-					<Icon name="external" />
+					<Icon name="arrow-right" />
 				</a>
 			</aside>
 		</div>
@@ -167,6 +171,92 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 <style>
 	.back {
 		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--muted);
+		transition: color 0.15s;
+	}
+	.back__icon {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		background: var(--card);
+		color: var(--ink);
+		transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.15s;
+	}
+	.back__icon :global(.icon) {
+		width: 16px;
+		height: 16px;
+	}
+	.back:hover {
+		color: var(--ink);
+	}
+	.back:hover .back__icon {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
+		transform: translateX(-2px);
+	}
+	.toc-mobile,
+	.author-card {
+		display: none;
+	}
+	.author-card {
+		align-items: center;
+		gap: 16px;
+		padding: 18px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--card);
+		color: var(--ink);
+	}
+	.author-card__avatar {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		object-fit: cover;
+		background: var(--primary);
+		color: var(--on-primary);
+		font-weight: 700;
+	}
+	.author-card__text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.author-card__text small {
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.author-card__text strong {
+		font-size: 15px;
+	}
+	.author-card__text span {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.author-card :global(.icon) {
+		flex: none;
+		width: 20px;
+		height: 20px;
+		color: var(--link);
+	}
+	.author-card:hover {
+		border-color: var(--primary);
 	}
 	.layout {
 		display: grid;
@@ -262,48 +352,6 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 		flex-direction: column;
 		gap: 16px;
 	}
-	.toc {
-		padding: 16px;
-	}
-	.toc__title {
-		display: block;
-		font-size: 10px;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--muted);
-		margin-bottom: 8px;
-	}
-	.toc ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		max-height: 55vh;
-		overflow: auto;
-	}
-	.toc a {
-		display: block;
-		padding: 6px 10px;
-		border-left: 2px solid var(--border);
-		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-		font-size: 11px;
-		color: var(--muted);
-	}
-	.toc .is-sub a {
-		padding-left: 22px;
-	}
-	.toc a:hover {
-		color: var(--ink);
-	}
-	.toc a.is-active {
-		background: var(--primary);
-		border-left-color: var(--primary);
-		color: var(--on-primary);
-		font-weight: 600;
-	}
 	.author {
 		display: flex;
 		align-items: center;
@@ -345,11 +393,13 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.side {
-			position: static;
-			order: -1;
+			display: none;
 		}
-		.toc ul {
-			max-height: none;
+		.toc-mobile {
+			display: block;
+		}
+		.author-card {
+			display: flex;
 		}
 		.article {
 			max-width: none;
