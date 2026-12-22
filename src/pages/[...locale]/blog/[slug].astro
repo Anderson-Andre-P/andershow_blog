@@ -129,7 +129,7 @@ const jsonLd = [
 
 				{toc.length > 0 && <div class="toc-mobile"><PostToc items={toc} title={t.blog.onThisPage} collapsible /></div>}
 
-				{post.data.cover && <img class="cover-image" src={post.data.cover} alt="" width="1020" height="510" />}
+				{post.data.cover && <img class="cover-image" src={post.data.cover} alt="" width="1020" height="510" fetchpriority="high" decoding="async" />}
 
 				<div class="prose" id="post-content"><Content /></div>
 

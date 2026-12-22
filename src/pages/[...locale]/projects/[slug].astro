@@ -81,7 +81,7 @@ const links = [
 		</header>
 
 		<div class="showcase" aria-hidden={screens.length === 0}>
-			{screens.length > 0 ? screens.slice(0, 3).map((src) => <img src={src} alt="" loading="lazy" />) : <Icon name={data.icon as any} />}
+			{screens.length > 0 ? screens.slice(0, 3).map((src, i) => <img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />) : <Icon name={data.icon as any} />}
 		</div>
 
 		<div class="prose"><Content /></div>
