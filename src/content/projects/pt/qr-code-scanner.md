@@ -24,7 +24,10 @@ Um app que lê e gera QR codes. Ele lê códigos em etiquetas, panfletos e sites
 - **Salvamento** dos códigos na galeria.
 - **Temas claro e escuro**, sem anúncios.
 
-<div class="screens"><img class="screen" src="/images/projects/qr-code-scanner/screens/home.webp" alt="Início" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/qr-code-scanner/screens/scan.webp" alt="Lendo um QR code" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/qr-code-scanner/screens/generated.webp" alt="QR code gerado" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/qr-code-scanner/screens/theme.webp" alt="Configuração de tema" width="540" height="1170" loading="lazy"></div>
+![Início](/images/projects/qr-code-scanner/screens/home.webp)
+![Lendo um QR code](/images/projects/qr-code-scanner/screens/scan.webp)
+![QR code gerado](/images/projects/qr-code-scanner/screens/generated.webp)
+![Configuração de tema](/images/projects/qr-code-scanner/screens/theme.webp)
 
 ## Decisões técnicas
 
