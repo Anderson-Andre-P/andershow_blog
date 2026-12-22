@@ -1,0 +1,213 @@
+---
+import { render } from 'astro:content';
+import Icon from '../../../components/Icon.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { localePath, ui } from '../../../i18n';
+import { locales } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
+
+export async function getStaticPaths() {
+	const paths = [];
+	for (const locale of locales) {
+		const projects = await getProjects(locale);
+		projects.forEach((project, i) => {
+			paths.push({
+				params: { locale: locale === 'en' ? undefined : locale, slug: project.slug },
+				props: { locale, project, next: projects[(i + 1) % projects.length] },
+			});
+		});
+	}
+	return paths;
+}
+const { locale, project, next } = Astro.props;
+const t = ui[locale];
+const { data } = project;
+const { Content } = await render(project);
+const series = data.series ? seriesPosts(await getPosts(locale), data.series) : [];
+const screens = data.previewScreens.length ? data.previewScreens : data.cover ? [data.cover] : [];
+const links = [
+	{ href: data.linkGithub, label: t.projects.viewGithub, primary: true },
+	{ href: data.linkPlayStore, label: t.projects.viewPlayStore },
+	{ href: data.linkAppStore, label: t.projects.viewAppStore },
+	{ href: data.linkDemo, label: t.projects.viewDemo },
+].filter((l) => l.href);
+---
+
+<BaseLayout locale={locale} title={`${data.title} · ${t.site.name}`} description={data.description} image={data.cover}>
+	<div class="container page page--narrow">
+		<a class="btn btn--small back" href={localePath(locale, '/projects')}><Icon name="arrow-left" />{t.common.allProjects}</a>
+
+		<header class="head">
+			<div class="chips"><span class="badge badge--primary">{data.category}</span><span class="badge">{data.year}</span></div>
+			<h1 class="page-title">{data.title}</h1>
+			<p class="page-lead">{data.description}</p>
+			<dl class="facts">
+				<div class="card"><dt>{t.projects.type}</dt><dd>{data.type}</dd></div>
+				<div class="card"><dt>{t.projects.year}</dt><dd>{data.year}</dd></div>
+				<div class="card facts__stack"><dt>{t.projects.stack}</dt><dd>{data.stack.slice(0, 4).join(' · ')}</dd></div>
+			</dl>
+			<div class="actions">
+				{
+					links.map((l) => (
+						<a class:list={['btn', l.primary ? 'btn--primary' : 'btn--secondary']} href={l.href} rel="noopener" target="_blank">
+							<Icon name="external" />{l.label}
+						</a>
+					))
+				}
+				{series.length > 0 && <a class="btn btn--secondary" href={localePath(locale, `/series/${slugify(data.series!)}`)}><Icon name="list" />{t.projects.seeSeries}</a>}
+			</div>
+		</header>
+
+		<div class="showcase" aria-hidden={screens.length === 0}>
+			{screens.length > 0 ? screens.slice(0, 3).map((src) => <img src={src} alt="" loading="lazy" />) : <Icon name={data.icon as any} />}
+		</div>
+
+		<div class="prose"><Content /></div>
+
+		{
+			data.stack.length > 0 && (
+				<section class="block">
+					<h2>{t.projects.stack}</h2>
+					<div class="chips">{data.stack.map((item) => <span class="chip">{item}</span>)}</div>
+				</section>
+			)
+		}
+
+		{
+			series.length > 0 && (
+				<section class="block">
+					<div class="block__head">
+						<h2>{t.projects.relatedPosts}</h2>
+						<a class="btn btn--small" href={localePath(locale, `/series/${slugify(data.series!)}`)}>
+							<Icon name="arrow-right" />{t.projects.seeSeries}
+						</a>
+					</div>
+					<div class="row-list">
+						{series.slice(-3).map((post) => <PostRow {post} {locale} number={post.data.seriesOrder} />)}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			next && next.id !== project.id && (
+				<a class="card next" href={localePath(locale, `/projects/${next.slug}`)}>
+					<span>
+						<small class="overline">{t.projects.nextProject}</small>
+						<strong>{next.data.title}</strong>
+					</span>
+					<span class="btn btn--small"><Icon name="arrow-right" />{t.projects.readCaseStudy}</span>
+				</a>
+			)
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.back {
+		align-self: flex-start;
+	}
+	.head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+	.facts {
+		display: grid;
+		grid-template-columns: 1fr 1fr 2fr;
+		gap: 12px;
+		width: 100%;
+		margin: 8px 0 0;
+	}
+	.facts .card {
+		padding: 14px 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	dt {
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	dd {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+	.showcase {
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 24px;
+		padding: 32px;
+		background: var(--cover);
+		border-radius: var(--radius-2xl);
+		overflow: hidden;
+		color: var(--link);
+	}
+	.showcase img {
+		flex: 1 1 0;
+		max-width: 240px;
+		max-height: 440px;
+		object-fit: cover;
+		object-position: top;
+		border-radius: 18px;
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
+	}
+	.showcase :global(.icon) {
+		width: 64px;
+		height: 64px;
+	}
+	.block {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.block h2 {
+		font-size: 17px;
+	}
+	.block__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.next {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 18px 20px;
+		color: var(--ink);
+	}
+	.next:hover {
+		border-color: var(--primary);
+	}
+	.next strong {
+		display: block;
+		font-size: 15px;
+	}
+	@media (max-width: 767px) {
+		.facts {
+			grid-template-columns: 1fr 1fr;
+		}
+		.facts__stack {
+			grid-column: 1 / -1;
+		}
+		.showcase {
+			padding: 16px;
+			gap: 10px;
+		}
+	}
+</style>
