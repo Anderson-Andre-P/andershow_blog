@@ -4,6 +4,7 @@ import type { Locale } from '../i18n/ui';
 export type Post = CollectionEntry<'posts'> & { slug: string; readingTime: number };
 export type Project = CollectionEntry<'projects'> & { slug: string };
 
+export const BLOG_PAGE_SIZE = 6;
 const WORDS_PER_MINUTE = 200;
 
 export function readingTime(body: string | undefined): number {
