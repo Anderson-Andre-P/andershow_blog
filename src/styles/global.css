@@ -511,6 +511,29 @@ a.chip:hover {
 	border: 0;
 	border-top: 1px solid var(--border);
 }
+/* screenshot strips migrated from the old blog (light and dark variants) */
+.prose .screens {
+	display: flex;
+	gap: 12px;
+	overflow-x: auto;
+	padding-bottom: 6px;
+}
+.prose .screens img {
+	flex: 0 0 auto;
+	width: 190px;
+	max-width: 40%;
+	height: auto;
+	border-radius: 16px;
+}
+.screen--dark {
+	display: none !important;
+}
+:root[data-theme='dark'] .screen--light {
+	display: none !important;
+}
+:root[data-theme='dark'] .screen--dark {
+	display: block !important;
+}
 /* Shiki emits both themes as CSS variables */
 .astro-code,
 .astro-code span {
