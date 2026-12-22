@@ -18,14 +18,6 @@ A maior parte do meu trabalho é em logística e IoT industrial:
 - **Modernização de código legado:** apps Android migrados para Clean Architecture e BLoC.
 - **Observabilidade:** Sentry, Graylog e Elasticsearch para entender o que acontece em campo. Escrevi sobre [observabilidade offline-first em um app legado](/pt/blog/offline-first-observability-legacy-java-app).
 
-## Como eu trabalho
-
-Gosto de trabalhar perto do problema: entender o contexto operacional por trás de um requisito, trabalhar junto com produto, design e clientes, e adaptar a solução às restrições reais.
-
-## Stack
-
-Flutter, Dart, Kotlin, Swift, BLoC, Clean Architecture, DDD, TDD, REST, WebSockets, Sentry, Graylog, Elasticsearch, CI/CD.
-
 ## Fora do trabalho
 
 Ando de bicicleta, fotografo, escuto muita música e planejo a próxima viagem.
