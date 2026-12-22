@@ -8,6 +8,7 @@ description: "A Flutter prototype for AI-assisted vehicle damage inspection: gui
 year: 2026
 type: "Research project"
 stack: ["Flutter","Computer vision","Design system"]
+cover: "/images/covers/project-panelsight.webp"
 ---
 
 ## Overview

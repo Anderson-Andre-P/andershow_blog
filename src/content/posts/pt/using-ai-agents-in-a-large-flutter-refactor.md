@@ -5,6 +5,7 @@ summary: "Na reconstrução de um app Flutter em produção, decidi que um agent
 tags: ["Flutter","Inteligência Artificial","Refatoração","Arquitetura","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/using-ai-agents-in-a-large-flutter-refactor-pt.webp"
 ---
 
 ## O contexto

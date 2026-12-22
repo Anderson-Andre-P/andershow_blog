@@ -10,6 +10,7 @@ type: "Projeto pessoal"
 stack: ["Flutter","Kotlin","BLoC","Clean Architecture","flutter_foreground_task","Google Maps","flutter_map","OpenStreetMap","Valhalla","sembast","home_widget"]
 previewScreens: ["/images/projects/gps-simulator/screens/route.webp","/images/projects/gps-simulator/screens/floating-panel.webp","/images/projects/gps-simulator/screens/widget-map.webp"]
 series: "GPS Simulator"
+cover: "/images/covers/project-gps-simulator-pt.webp"
 ---
 
 ## Visão geral

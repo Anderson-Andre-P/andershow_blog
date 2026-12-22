@@ -5,6 +5,7 @@ summary: "Na reconstrução de dois apps Flutter em produção, um começou sem 
 tags: ["Flutter","Testes","BLoC","Qualidade de Software","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/why-i-threw-away-my-first-test-suite-pt.webp"
 ---
 
 ## O ponto de partida

@@ -8,6 +8,7 @@ description: "Um protótipo Flutter para inspeção de danos em veículos assist
 year: 2026
 type: "Projeto de pesquisa"
 stack: ["Flutter","Visão computacional","Design system"]
+cover: "/images/covers/project-panelsight-pt.webp"
 ---
 
 ## Visão geral
