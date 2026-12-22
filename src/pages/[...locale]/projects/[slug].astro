@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Icon from '../../../components/Icon.astro';
+import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
 import PostRow from '../../../components/PostRow.astro';
 import { localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
@@ -102,6 +103,7 @@ const links = [
 			)
 		}
 	</div>
+	<ScreenshotTheme />
 </BaseLayout>
 
 <style>
