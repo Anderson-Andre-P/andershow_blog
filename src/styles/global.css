@@ -293,9 +293,9 @@ a.chip:hover {
 	border-color: var(--primary);
 }
 .chip--active {
-	background: var(--primary-tint);
-	border-color: var(--primary-tint);
-	color: var(--link);
+	background: var(--primary);
+	border-color: var(--primary);
+	color: var(--on-primary);
 }
 .chips {
 	display: flex;
@@ -319,8 +319,8 @@ a.chip:hover {
 	color: var(--success);
 }
 .badge--primary {
-	background: var(--primary-tint);
-	color: var(--link);
+	background: var(--primary);
+	color: var(--on-primary);
 }
 
 .meta {
@@ -357,9 +357,9 @@ a.chip:hover {
 .cover {
 	display: grid;
 	place-items: center;
-	background: var(--cover);
+	background: var(--primary);
 	border-radius: var(--radius-md);
-	color: var(--link);
+	color: var(--on-primary);
 	aspect-ratio: 322 / 168;
 	overflow: hidden;
 }
@@ -414,8 +414,8 @@ a.chip:hover {
 	width: 32px;
 	height: 32px;
 	border-radius: var(--radius-sm);
-	background: var(--primary-tint);
-	color: var(--link);
+	background: var(--primary);
+	color: var(--on-primary);
 	font-weight: 700;
 	font-size: 13px;
 }
