@@ -1,0 +1,65 @@
+---
+import Icon from '../../../components/Icon.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { localePath, ui } from '../../../i18n';
+import { locales } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
+
+export async function getStaticPaths() {
+	const paths = [];
+	for (const locale of locales) {
+		const posts = await getPosts(locale);
+		const names = [...new Set(posts.map((p) => p.data.series).filter((s): s is string => !!s))];
+		for (const name of names) {
+			paths.push({ params: { locale: locale === 'en' ? undefined : locale, series: slugify(name) }, props: { locale, name } });
+		}
+	}
+	return paths;
+}
+const { locale, name } = Astro.props;
+const t = ui[locale];
+const posts = seriesPosts(await getPosts(locale), name);
+const project = (await getProjects(locale)).find((p) => p.data.series === name);
+const first = posts[0];
+---
+
+<BaseLayout locale={locale} title={`${t.projects.inSixParts(name, posts.length)} · ${t.site.name}`} description={project?.data.description ?? name}>
+	<div class="container page page--narrow">
+		<a class="btn btn--small back" href={localePath(locale, '/blog')}><Icon name="arrow-left" />{t.common.backToBlog}</a>
+		<div class="heading">
+			<div class="chips"><span class="badge badge--primary">{t.blog.series}</span></div>
+			<h1 class="page-title">{t.projects.inSixParts(name, posts.length)}</h1>
+			{project && <p class="page-lead">{project.data.description}</p>}
+		</div>
+		<div class="actions">
+			{first && <a class="btn btn--primary" href={localePath(locale, `/blog/${first.slug}`)}><Icon name="arrow-right" />{t.projects.startWithPart1}</a>}
+			{project && <a class="btn btn--secondary" href={localePath(locale, `/projects/${project.slug}`)}><Icon name="external" />{t.projects.seeProject}</a>}
+		</div>
+		<div class="bar" aria-hidden="true">{posts.map(() => <span />)}</div>
+		<div class="row-list">
+			{posts.map((post) => <PostRow {post} {locale} number={post.data.seriesOrder} />)}
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.back {
+		align-self: flex-start;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+	.bar {
+		display: flex;
+		gap: 8px;
+	}
+	.bar span {
+		flex: 1;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--primary);
+	}
+</style>
