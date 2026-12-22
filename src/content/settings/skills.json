@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "en": "Flutter",
+      "pt": "Flutter"
+    },
+    {
+      "en": "Dart",
+      "pt": "Dart"
+    },
+    {
+      "en": "Kotlin",
+      "pt": "Kotlin"
+    },
+    {
+      "en": "Swift",
+      "pt": "Swift"
+    },
+    {
+      "en": "Java",
+      "pt": "Java"
+    },
+    {
+      "en": "Firebase",
+      "pt": "Firebase"
+    },
+    {
+      "en": "SQLite",
+      "pt": "SQLite"
+    },
+    {
+      "en": "BLoC & Clean Architecture",
+      "pt": "BLoC & Clean Architecture"
+    },
+    {
+      "en": "Real-time with WebSockets",
+      "pt": "Tempo real com WebSockets"
+    },
+    {
+      "en": "Testing & TDD",
+      "pt": "Testes e TDD"
+    },
+    {
+      "en": "Observability (Sentry, Graylog)",
+      "pt": "Observabilidade (Sentry, Graylog)"
+    },
+    {
+      "en": "CI/CD & store releases",
+      "pt": "CI/CD e publicação nas lojas"
+    },
+    {
+      "en": "Maps & Geolocation",
+      "pt": "Mapas e geolocalização"
+    },
+    {
+      "en": "REST",
+      "pt": "REST"
+    }
+  ]
+}
