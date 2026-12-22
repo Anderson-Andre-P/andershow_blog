@@ -4,7 +4,7 @@ import Icon from '../../../components/Icon.astro';
 import ReadingProgress from '../../../components/ReadingProgress.astro';
 import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
 import PostToc from '../../../components/PostToc.astro';
-import PostRow from '../../../components/PostRow.astro';
+import RelatedPostCard from '../../../components/RelatedPostCard.astro';
 import { formatDate, localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -110,8 +110,8 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 					related.length > 0 && (
 						<section class="more">
 							<h2>{series.length > 1 ? t.blog.wrappingUp : t.blog.more}</h2>
-							<div class="row-list">
-								{related.map((p) => <PostRow post={p} {locale} number={series.length > 1 ? p.data.seriesOrder : undefined} />)}
+							<div class="related-grid">
+								{related.map((p) => <RelatedPostCard post={p} {locale} number={series.length > 1 ? p.data.seriesOrder : undefined} />)}
 							</div>
 						</section>
 					)
