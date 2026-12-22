@@ -40,6 +40,7 @@ const {
 const defaultImage = !image;
 const ogImage = new URL(image ?? '/images/banner-card.png', Astro.site);
 const siteName = ui[locale].site.name;
+const ogLocale = { en: 'en_US', pt: 'pt_BR' } as const;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const altUrl = (code: Locale) => new URL(alternates[code] ?? switchLocalePath(Astro.url.pathname, code), Astro.site);
 ---
@@ -67,8 +68,8 @@ const altUrl = (code: Locale) => new URL(alternates[code] ?? switchLocalePath(As
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta property="og:locale" content={htmlLang[locale].replace('-', '_')} />
-{translated.filter((code) => code !== locale).map((code) => <meta property="og:locale:alternate" content={htmlLang[code].replace('-', '_')} />)}
+<meta property="og:locale" content={ogLocale[locale]} />
+{translated.filter((code) => code !== locale).map((code) => <meta property="og:locale:alternate" content={ogLocale[code]} />)}
 <meta property="og:image" content={ogImage} />
 {defaultImage && <meta property="og:image:width" content="1200" />}
 {defaultImage && <meta property="og:image:height" content="600" />}
