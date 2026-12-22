@@ -37,7 +37,7 @@ const en = {
 		title: 'I build mobile apps that hold up in production.',
 		intro:
 			'Flutter specialist with 4+ years of experience building, modernizing and maintaining production Android and iOS apps.',
-		years: 'years of experience',
+		years: 'years of experience building Flutter apps',
 		apps: 'in Computer Science, in progress',
 		portfolio: 'Portfolio',
 		selectedProjects: 'Selected projects',
@@ -196,7 +196,7 @@ const pt: Dictionary = {
 		title: 'Crio apps mobile que se sustentam em produção.',
 		intro:
 			'Especialista em Flutter, com mais de 4 anos de experiência criando, modernizando e mantendo apps Android e iOS em produção.',
-		years: 'anos de experiência',
+		years: 'anos de experiência criando apps Flutter',
 		apps: 'em Ciência da Computação, em andamento',
 		portfolio: 'Portfólio',
 		selectedProjects: 'Projetos selecionados',
