@@ -16,9 +16,16 @@ interface Props {
 	noindex?: boolean;
 	/** Nav path to highlight, for pages that live outside the section's URL. */
 	section?: string;
+	imageAlt?: string;
+	translated?: Locale[];
+	published?: Date;
+	modified?: Date;
+	tags?: string[];
+	author?: string;
+	jsonLd?: object[];
 }
 
-const { locale, title, description, image, type, alternates, noindex, section } = Astro.props;
+const { locale, title, description, image, type, alternates, noindex, section, imageAlt, translated, published, modified, tags, author, jsonLd } = Astro.props;
 const t = ui[locale];
 ---
 
@@ -34,7 +41,7 @@ const t = ui[locale];
 				} catch (e) {}
 			})();
 		</script>
-		<BaseHead {title} {description} {image} {type} {locale} {alternates} {noindex} />
+		<BaseHead {title} {description} {image} {type} {locale} {alternates} {noindex} {imageAlt} {translated} {published} {modified} {tags} {author} {jsonLd} />
 		<Font cssVariable="--font-inter" preload />
 		<Font cssVariable="--font-mono" />
 	</head>
