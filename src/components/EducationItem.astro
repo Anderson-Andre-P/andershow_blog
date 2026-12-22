@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n';
+
+interface Props {
+	entry: CollectionEntry<'education'>;
+	locale: Locale;
+}
+const { entry, locale } = Astro.props;
+const { data } = entry;
+---
+
+<article class="card item">
+	<div>
+		<h3>{data.href ? <a href={data.href} rel="noopener" target="_blank">{data.institution}</a> : data.institution}</h3>
+		<p>{data.degree[locale]}</p>
+		{data.highlights[locale].length > 0 && <ul>{data.highlights[locale].map((text) => <li>{text}</li>)}</ul>}
+	</div>
+	<span class="badge badge--primary">{data.period[locale]}</span>
+</article>
+
+<style>
+	.item {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 18px 20px;
+	}
+	h3 {
+		font-size: 14px;
+		letter-spacing: 0;
+	}
+	h3 a {
+		color: inherit;
+	}
+	p {
+		font-size: 12px;
+		color: var(--muted);
+		margin-top: 2px;
+	}
+	ul {
+		margin: 10px 0 0;
+		padding-left: 1.1em;
+		font-size: 12px;
+		line-height: 1.6;
+		color: var(--body);
+	}
+	.badge {
+		flex: none;
+		align-self: flex-start;
+	}
+	@media (max-width: 767px) {
+		.item {
+			flex-direction: column;
+		}
+	}
+</style>

@@ -1,0 +1,79 @@
+---
+import { localePath, ui, type Locale } from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+	code: '404' | '500';
+}
+const { locale, code } = Astro.props;
+const t = ui[locale];
+const notFound = code === '404';
+const title = notFound ? t.errors.notFoundTitle : t.errors.serverTitle;
+const text = notFound ? t.errors.notFoundText : t.errors.serverText;
+---
+
+<BaseLayout locale={locale} title={`${code} · ${title}`} description={text} noindex>
+	<div class="container error">
+		<p class="error__code">{code}</p>
+		<h1>{title}</h1>
+		<p class="error__text">{text}</p>
+		<div class="error__actions">
+			{
+				notFound ? (
+					<>
+						<a class="btn btn--primary" href={localePath(locale)}><Icon name="home" />{t.common.backToHome}</a>
+						<a class="btn btn--secondary" href={localePath(locale, '/blog')}><Icon name="arrow-right" />{t.errors.browseBlog}</a>
+					</>
+				) : (
+					<>
+						<button class="btn btn--primary" type="button" onclick="location.reload()"><Icon name="arrow-right" />{t.errors.tryAgain}</button>
+						<a class="btn btn--secondary" href={localePath(locale)}><Icon name="home" />{t.common.backToHome}</a>
+					</>
+				)
+			}
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.error {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		padding-block: 120px 140px;
+		text-align: center;
+	}
+	.error__code {
+		font-size: 96px;
+		font-weight: 700;
+		line-height: 1;
+		color: var(--primary);
+		letter-spacing: -0.03em;
+		margin-bottom: 12px;
+	}
+	h1 {
+		font-size: 22px;
+	}
+	.error__text {
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.error__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+		margin-top: 16px;
+	}
+	@media (max-width: 767px) {
+		.error {
+			padding-block: 72px 96px;
+		}
+		.error__code {
+			font-size: 72px;
+		}
+	}
+</style>

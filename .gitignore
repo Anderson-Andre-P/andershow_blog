@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local Netlify folder
+.netlify
+.lighthouseci/
+
+# Generated small screenshots (scripts/make-small-images.mjs)
+public/images/projects/**/*-320.webp

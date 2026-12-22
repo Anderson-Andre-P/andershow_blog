@@ -1,0 +1,12 @@
+---
+import ErrorView from '../../components/ErrorView.astro';
+import { localeParams } from '../../lib/content';
+
+export function getStaticPaths() {
+	// English lives at the root (src/pages/500.astro), which is also what the dev server falls back to.
+	return localeParams.filter((path) => path.params.locale === 'pt');
+}
+const { locale } = Astro.props;
+---
+
+<ErrorView {locale} code="500" />

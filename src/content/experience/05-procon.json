@@ -1,0 +1,31 @@
+{
+  "order": 5,
+  "company": "Procon",
+  "href": "",
+  "logo": "/images/logos/procon_logo.png",
+  "startYear": 2021,
+  "role": {
+    "en": "Web Developer",
+    "pt": "Desenvolvedor Web"
+  },
+  "level": {
+    "en": "Intern",
+    "pt": "Estagiário"
+  },
+  "period": {
+    "en": "Sep 2021 — Dec 2021",
+    "pt": "set. 2021 — dez. 2021"
+  },
+  "highlights": {
+    "en": [],
+    "pt": []
+  },
+  "description": {
+    "en": [
+      "I participated in the development of web applications with Angular."
+    ],
+    "pt": [
+      "Participei do desenvolvimento de aplicações web com Angular."
+    ]
+  }
+}

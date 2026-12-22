@@ -1,0 +1,138 @@
+---
+import { localePath, ui, type Locale } from '../i18n';
+import type { Project } from '../lib/content';
+import CoverImage from './CoverImage.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	project: Project;
+	locale: Locale;
+	/** Wide card used for the highlighted project. */
+	wide?: boolean;
+	/** Above the fold: load the cover right away. */
+	priority?: boolean;
+}
+const { project, locale, wide = false, priority = false } = Astro.props;
+const t = ui[locale];
+const { data } = project;
+const href = localePath(locale, `/projects/${project.slug}`);
+const preview = data.cover ?? data.previewScreens[0];
+---
+
+<article class:list={['card', 'project-card', { 'project-card--wide': wide }]}>
+	<div class="cover">
+		{preview ? <CoverImage src={preview} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} /> : <Icon name={data.icon as any} />}
+	</div>
+	<div class="project-card__body">
+		<span class="badge">{data.category}</span>
+		<h3><a class="stretch" href={href}>{data.title}</a></h3>
+		<p>{data.description}</p>
+		<div class="chips">
+			{data.stack.slice(0, 3).map((item) => <span class="chip">{item}</span>)}
+		</div>
+		<span class="project-card__cta">
+			{t.projects.readCaseStudy}
+			<Icon name="arrow-right" />
+		</span>
+	</div>
+</article>
+
+<style>
+	.project-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 14px;
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.project-card:hover .stretch {
+		color: var(--primary);
+	}
+	.project-card:hover {
+		border-color: var(--primary);
+		box-shadow: var(--shadow);
+	}
+	.project-card__body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+		flex: 1;
+	}
+	h3 {
+		font-size: 14.5px;
+		font-weight: 700;
+		letter-spacing: 0;
+	}
+	p {
+		font-size: 12.5px;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.stretch {
+		color: inherit;
+	}
+	.stretch::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radius-xl);
+	}
+	.project-card__cta {
+		margin-top: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 40px;
+		padding-inline: 16px;
+		border-radius: var(--radius-md);
+		background: var(--primary);
+		color: var(--on-primary);
+		font-size: 13px;
+		font-weight: 700;
+		transition: background 0.15s;
+	}
+	.project-card__cta :global(.icon) {
+		width: 16px;
+		height: 16px;
+		transition: transform 0.15s;
+	}
+	.project-card:hover .project-card__cta {
+		background: var(--primary-hover);
+	}
+	.project-card:hover .project-card__cta :global(.icon) {
+		transform: translateX(3px);
+	}
+	.cover img {
+		object-position: top;
+	}
+	.project-card--wide {
+		grid-column: 1 / -1;
+		flex-direction: row;
+		gap: 32px;
+		padding: 24px;
+	}
+	.project-card--wide .cover {
+		flex: 0 0 46%;
+		aspect-ratio: 1200 / 630;
+		height: auto;
+	}
+	.project-card--wide h3 {
+		font-size: 22px;
+	}
+	.project-card--wide p {
+		font-size: 14px;
+	}
+	@media (max-width: 767px) {
+		.project-card--wide {
+			flex-direction: column;
+			gap: 14px;
+			padding: 14px;
+		}
+		.project-card--wide .cover {
+			height: auto;
+			aspect-ratio: 322 / 168;
+		}
+	}
+</style>

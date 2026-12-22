@@ -1,0 +1,517 @@
+---
+import { render } from 'astro:content';
+import Icon from '../../../components/Icon.astro';
+import ReadingProgress from '../../../components/ReadingProgress.astro';
+import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
+import RelatedPostCard from '../../../components/RelatedPostCard.astro';
+import { localePath, ui } from '../../../i18n';
+import { locales } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
+import { breadcrumbs, project as projectSchema } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+	const paths = [];
+	for (const locale of locales) {
+		const projects = await getProjects(locale);
+		projects.forEach((project, i) => {
+			paths.push({
+				params: { locale: locale === 'en' ? undefined : locale, slug: project.slug },
+				props: { locale, project, next: projects[(i + 1) % projects.length] },
+			});
+		});
+	}
+	return paths;
+}
+const { locale, project, next } = Astro.props;
+const t = ui[locale];
+const { data } = project;
+const { Content } = await render(project);
+const series = data.series ? seriesPosts(await getPosts(locale), data.series) : [];
+const screens = data.previewScreens.length ? data.previewScreens : data.cover ? [data.cover] : [];
+const partTitle = (title: string) => {
+	const text = title.replace(/^[^:]*:\s*/, '');
+	return text.charAt(0).toUpperCase() + text.slice(1);
+};
+const projectPath = localePath(locale, `/projects/${project.slug}`);
+const jsonLd = [
+	projectSchema(
+		{ title: data.title, description: data.description, url: projectPath, image: data.cover ?? screens[0], year: data.year, stack: data.stack, repository: data.linkGithub, locale },
+		Astro.site!,
+	),
+	breadcrumbs(
+		[
+			{ name: t.nav.home, path: localePath(locale, '/') },
+			{ name: t.nav.projects, path: localePath(locale, '/projects') },
+			{ name: data.title, path: projectPath },
+		],
+		Astro.site!,
+	),
+];
+const links = [
+	{ href: data.linkGithub, label: t.projects.viewGithub, primary: true },
+	{ href: data.linkPlayStore, label: t.projects.viewPlayStore },
+	{ href: data.linkAppStore, label: t.projects.viewAppStore },
+	{ href: data.linkDemo, label: t.projects.viewDemo },
+].filter((l) => l.href);
+---
+
+<BaseLayout locale={locale} title={`${data.title} · ${t.site.name}`} description={data.description} image={data.cover ?? screens[0]} imageAlt={data.title} {jsonLd}>
+	<div class="container page page--narrow">
+		<a class="back-link" href={localePath(locale, '/projects')}><span class="back-link__icon"><Icon name="arrow-left" /></span>{t.common.allProjects}</a>
+
+		<header class="head">
+			<span class="badge badge--primary">{data.category}</span>
+			<h1 class="page-title">{data.title}</h1>
+			<p class="page-lead">{data.description}</p>
+			<ul class="facts">
+				<li><Icon name="info" /><span>{t.projects.type}</span><strong>{data.type}</strong></li>
+				<li><Icon name="calendar" /><span>{t.projects.year}</span><strong>{data.year}</strong></li>
+				{data.stack.length > 0 && <li><Icon name="layers" /><a href="#stack">{t.projects.technologies(data.stack.length)}</a></li>}
+			</ul>
+			<div class="actions">
+				{
+					links.map((l) => (
+						<a class:list={['btn', l.primary ? 'btn--primary' : 'btn--secondary']} href={l.href} rel="noopener" target="_blank">
+							<Icon name="external" />{l.label}
+						</a>
+					))
+				}
+			</div>
+		</header>
+
+		<div class="showcase" aria-hidden={screens.length === 0}>
+			{
+				screens.length > 0 ? (
+					<div class="showcase__phones">
+						{screens.slice(0, 3).map((src, i) => (
+							<div class="showcase__phone">
+								{
+									src.includes('/screens/') ? (
+										<picture class="themed">
+											<source media="(prefers-color-scheme: dark)" srcset={src.replace('/screens/', '/screens/dark/')} />
+											<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+										</picture>
+									) : (
+										<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+									)
+								}
+							</div>
+						))}
+					</div>
+				) : (
+					<Icon name={data.icon as any} />
+				)
+			}
+		</div>
+
+		<div class="prose"><Content /></div>
+
+			{
+				series.length > 0 && (
+				<section class="block">
+					<h2>{t.projects.postSeries}</h2>
+					<div class="series-cta">
+						<div class="series-cta__head">
+							<span class="series-cta__icon"><Icon name="list" /></span>
+							<div class="series-cta__text">
+								<strong>{data.series} · {t.projects.seriesPosts(series.length)}</strong>
+								<small>{t.common.minRead(series.reduce((sum, post) => sum + post.readingTime, 0))}</small>
+							</div>
+							<a class="btn btn--primary btn--small" href={localePath(locale, `/series/${slugify(data.series!)}`)}>
+								{t.projects.seeSeries}<Icon name="arrow-right" />
+							</a>
+						</div>
+						<ol class="series-cta__parts">
+							{
+								series.map((post, i) => (
+									<li>
+										<a href={localePath(locale, `/blog/${post.slug}`)}>
+											<span class="series-cta__num">{post.data.seriesOrder ?? i + 1}</span>
+											<span class="series-cta__title">{partTitle(post.data.title)}</span>
+										</a>
+									</li>
+								))
+							}
+						</ol>
+					</div>
+				</section>
+				)
+			}
+
+		{
+			data.stack.length > 0 && (
+				<section class="block" id="stack">
+					<h2>{t.projects.stack}</h2>
+					<div class="chips">{data.stack.map((item) => <span class="chip">{item}</span>)}</div>
+				</section>
+			)
+		}
+
+		{
+			series.length > 0 && (
+				<section class="block">
+					<div class="block__head">
+						<h2>{t.projects.relatedPosts}</h2>
+						<a class="btn btn--small" href={localePath(locale, `/series/${slugify(data.series!)}`)}>
+							<Icon name="arrow-right" />{t.projects.seeSeries}
+						</a>
+					</div>
+					<div class="related-grid">
+						{series.slice(-3).map((post) => <RelatedPostCard {post} {locale} number={post.data.seriesOrder} />)}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			next && next.id !== project.id && (
+				<a class="card next" href={localePath(locale, `/projects/${next.slug}`)}>
+					<span class="next__thumb">
+						{(next.data.cover ?? next.data.previewScreens[0]) ? <img src={next.data.cover ?? next.data.previewScreens[0]} alt="" loading="lazy" /> : <Icon name={next.data.icon as any} />}
+					</span>
+					<span class="next__text">
+						<small class="overline">{t.projects.nextProject}</small>
+						<strong>{next.data.title}</strong>
+						<span class="next__meta">{next.data.category} · {next.data.year}</span>
+					</span>
+					<span class="next__arrow"><Icon name="arrow-right" /></span>
+				</a>
+			)
+		}
+	</div>
+	<ReadingProgress />
+	<ScreenshotTheme />
+</BaseLayout>
+
+<style>
+	.head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+	.head .page-lead {
+		max-width: none;
+	}
+	.facts {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 28px;
+		font-size: 13px;
+	}
+	.facts li {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--muted);
+	}
+	.facts li :global(.icon) {
+		width: 16px;
+		height: 16px;
+		color: var(--link);
+	}
+	.facts strong,
+	.facts a {
+		font-weight: 700;
+		color: var(--ink);
+	}
+	.facts a:hover {
+		color: var(--primary);
+	}
+	.series-cta {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		width: 100%;
+		padding: 18px 20px 20px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--card);
+	}
+	.series-cta__head {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+	.series-cta__icon {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-md);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.series-cta__icon :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.series-cta__text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.series-cta__text strong {
+		font-size: 15px;
+	}
+	.series-cta__text small {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.series-cta__parts {
+		list-style: none;
+		margin: 0;
+		padding: 16px 0 0;
+		border-top: 1px solid var(--border);
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px 20px;
+	}
+	.series-cta__parts a {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 6px 8px;
+		margin: 0 -8px;
+		border-radius: var(--radius-sm);
+		color: var(--ink);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+	.series-cta__parts a:hover {
+		background: var(--screen);
+		color: var(--primary);
+	}
+	.series-cta__num {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--primary);
+		color: var(--on-primary);
+		font-size: 11px;
+		font-weight: 700;
+	}
+	.series-cta__title {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+	.showcase {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		height: 500px;
+		padding: 56px 32px 0;
+		background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 52%, #050a18) 100%);
+		border-radius: var(--radius-2xl);
+		overflow: hidden;
+		color: var(--on-primary);
+	}
+	.showcase::before,
+	.showcase::after {
+		content: '';
+		position: absolute;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.08);
+		pointer-events: none;
+	}
+	.showcase::before {
+		width: 520px;
+		height: 520px;
+		top: -260px;
+		right: -120px;
+	}
+	.showcase::after {
+		width: 380px;
+		height: 380px;
+		bottom: -190px;
+		left: -100px;
+		background: rgb(255 255 255 / 0.06);
+	}
+	.showcase__phones {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 28px;
+	}
+	.showcase__phone {
+		width: 232px;
+		padding: 7px;
+		border-radius: 38px;
+		background: #05070b;
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 60px -12px rgb(0 0 0 / 0.55);
+		transition: transform 0.3s;
+	}
+	.showcase__phone img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 540 / 1200;
+		object-fit: cover;
+		object-position: top;
+		border-radius: 31px;
+	}
+	.showcase__phone:nth-child(1) {
+		margin-top: 36px;
+		transform: rotate(-4deg);
+	}
+	.showcase__phone:nth-child(2) {
+		margin-top: -8px;
+	}
+	.showcase__phone:nth-child(3) {
+		margin-top: 36px;
+		transform: rotate(4deg);
+	}
+	.showcase__phone:only-child {
+		transform: none;
+		margin-top: 0;
+	}
+	.showcase :global(.icon) {
+		width: 64px;
+		height: 64px;
+	}
+	.block {
+		scroll-margin-top: 96px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.block h2 {
+		font-size: 17px;
+	}
+	.block__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.next {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		padding: 16px 20px 16px 16px;
+		color: var(--ink);
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.next:hover {
+		border-color: var(--primary);
+		box-shadow: var(--shadow);
+	}
+	.next__thumb {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 120px;
+		height: 72px;
+		border-radius: var(--radius-md);
+		background: var(--primary);
+		color: var(--on-primary);
+		overflow: hidden;
+	}
+	.next__thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+	}
+	.next__thumb :global(.icon) {
+		width: 28px;
+		height: 28px;
+	}
+	.next__text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.next__text strong {
+		font-size: 18px;
+		line-height: 1.25;
+	}
+	.next__meta {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.next:hover .next__text strong {
+		color: var(--primary);
+	}
+	.next__arrow {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		transition: background 0.15s, border-color 0.15s, color 0.15s;
+	}
+	.next__arrow :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.next:hover .next__arrow {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
+	}
+	@media (max-width: 767px) {
+		.facts {
+			grid-template-columns: 1fr;
+		}
+		.facts__item + .facts__item {
+			border-left: 0;
+			border-top: 1px solid var(--border);
+		}
+		.series-cta__parts {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.series-cta__head .btn {
+			display: none;
+		}
+		.next__thumb {
+			width: 72px;
+			height: 56px;
+		}
+		.next__text strong {
+			font-size: 16px;
+		}
+		.showcase {
+			height: 320px;
+			padding: 36px 12px 0;
+		}
+		.showcase__phones {
+			gap: 10px;
+		}
+		.showcase__phone {
+			width: 31%;
+			padding: 4px;
+			border-radius: 20px;
+		}
+		.showcase__phone img {
+			border-radius: 16px;
+		}
+		.showcase__phone:nth-child(1),
+		.showcase__phone:nth-child(3) {
+			margin-top: 24px;
+			transform: none;
+		}
+	}
+</style>

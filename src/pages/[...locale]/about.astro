@@ -1,0 +1,272 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import EducationItem from '../../components/EducationItem.astro';
+import ExperienceItem from '../../components/ExperienceItem.astro';
+import Icon from '../../components/Icon.astro';
+import RecommendationCard from '../../components/RecommendationCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import site from '../../content/settings/site.json';
+import skills from '../../content/settings/skills.json';
+import { localePath, ui } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { byOrder, localeParams } from '../../lib/content';
+import { breadcrumbs, person } from '../../lib/seo';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const entry = (await getEntry('pages', `about-${locale}`))!;
+const { Content } = await render(entry);
+const profile = entry.data;
+const experience = (await getCollection('experience')).sort(byOrder);
+const education = (await getCollection('education')).sort(byOrder);
+const recommendations = (await getCollection('recommendations')).sort(byOrder);
+const groupIcons = ['navigation', 'building', 'trend', 'signal'] as const;
+const skillGroups = [...new Set(skills.items.map((skill) => skill.group.en))].map((key, i) => {
+	const items = skills.items.filter((skill) => skill.group.en === key);
+	return { icon: groupIcons[i % groupIcons.length], title: items[0].group[locale], items: items.map((skill) => skill[locale]) };
+});
+const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+const personData = person({ ...profile, email: site.email, sameAs: [site.github, site.linkedin] }, Astro.site!);
+const jsonLd = [
+	{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personData },
+	breadcrumbs([{ name: t.nav.home, path: localePath(locale, '/') }, { name: t.nav.about, path: localePath(locale, '/about') }], Astro.site!),
+];
+---
+
+<BaseLayout locale={locale} title={`${t.nav.about} · ${t.site.name}`} description={`${profile.name}, ${profile.occupation} · ${profile.company}`} {jsonLd}>
+	<div class="container page">
+		<section class="intro">
+			{profile.avatar ? (
+					<img class="intro__avatar" src={profile.avatar} alt={profile.name} width="112" height="112" />
+				) : (
+					<span class="intro__avatar" aria-hidden="true">{initials}</span>
+				)}
+			<div class="intro__text">
+				<h1 class="page-title">{profile.name}</h1>
+				<p class="intro__role">{profile.occupation} · {profile.company}</p>
+				<div class="intro__actions">
+					<a class="btn btn--primary" href={site.resume} download><Icon name="download" />{t.common.downloadResume}</a>
+					<a class="btn btn--secondary" href={localePath(locale, '/contact')}><Icon name="mail" />{t.common.emailMe}</a>
+				</div>
+			</div>
+		</section>
+
+		<div class="prose bio"><Content /></div>
+
+		<section>
+			<SectionHeader overline={t.about.approach} title={t.about.howIWork} />
+			<div class="grid-4">
+				{
+					t.about.principles.map((item, i) => (
+						<div class="card principle">
+							<Icon name={(['trend', 'building', 'navigation', 'list'] as const)[i % 4]} />
+							<h3>{item.title}</h3>
+							<p>{item.text}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.tools} title={t.about.stack} />
+			<div class="stack-grid">
+				{
+					skillGroups.map((group) => (
+						<article class="card stack-card">
+							<header class="stack-card__head">
+								<span class="stack-card__icon"><Icon name={group.icon} /></span>
+								<h3>{group.title}</h3>
+								<span class="stack-card__count">{group.items.length}</span>
+							</header>
+							<ul class="stack-card__list">
+								{group.items.map((name) => <li><Icon name="check" />{name}</li>)}
+							</ul>
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.career} title={t.home.whereWorked} />
+			<div class="stack">{experience.map((item) => <ExperienceItem entry={item} {locale} />)}</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.education} title={t.about.education} />
+			<div class="stack">{education.map((item) => <EducationItem entry={item} {locale} />)}</div>
+		</section>
+
+		<section>
+			<SectionHeader overline={t.about.recommendations} title={t.about.whatPeopleSay} />
+			<div class="grid-3">{recommendations.map((item) => <RecommendationCard entry={item} {locale} url={site.recommendationsUrl} />)}</div>
+		</section>
+	</div>
+</BaseLayout>
+
+<style>
+	.intro {
+		display: flex;
+		align-items: center;
+		gap: 32px;
+	}
+	.intro__avatar {
+		object-fit: cover;
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 112px;
+		height: 112px;
+		border-radius: 50%;
+		background: var(--primary);
+		color: var(--on-primary);
+		font-size: 36px;
+		font-weight: 700;
+	}
+	.intro__text {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.intro__role {
+		color: var(--muted);
+		font-size: 14px;
+	}
+	.intro__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 8px;
+	}
+	.bio {
+		max-width: none;
+		font-size: 16px;
+	}
+	.principle {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 20px;
+	}
+	.principle :global(.icon) {
+		width: 22px;
+		height: 22px;
+		color: var(--link);
+	}
+	.principle h3 {
+		font-size: 14px;
+		letter-spacing: 0;
+	}
+	.principle p {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.grid-4 {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.stack-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.stack-card {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 22px;
+	}
+	.stack-card__head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.stack-card__head h3 {
+		flex: 1;
+		font-size: 15px;
+		letter-spacing: 0;
+	}
+	.stack-card__icon {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.stack-card__icon :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.stack-card:first-child {
+		grid-column: 1 / -1;
+	}
+	.stack-card:first-child .stack-card__list {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.stack-card__count {
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.stack-card__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px 16px;
+	}
+	.stack-card__list li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--ink);
+	}
+	.stack-card__list li :global(.icon) {
+		flex: none;
+		width: 14px;
+		height: 14px;
+		color: var(--link);
+	}
+	@media (max-width: 1279px) {
+		.grid-4 {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 1023px) {
+		.stack-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 767px) {
+		.stack-card:first-child .stack-card__list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.grid-4,
+		.stack-grid,
+		.stack-card__list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	@media (max-width: 767px) {
+		.intro {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 20px;
+		}
+	}
+</style>

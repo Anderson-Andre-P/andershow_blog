@@ -1,0 +1,85 @@
+---
+import site from '../content/settings/site.json';
+import type { Locale } from '../i18n';
+
+interface Props {
+	locale: Locale;
+	title: string;
+}
+const { locale, title } = Astro.props;
+const { repo, repoId, category, categoryId } = site.giscus;
+const enabled = !!(repo && repoId && category && categoryId);
+---
+
+{
+	enabled && (
+		<section class="comments" aria-label={title}>
+			<h2>{title}</h2>
+			<div
+				data-giscus
+				data-repo={repo}
+				data-repo-id={repoId}
+				data-category={category}
+				data-category-id={categoryId}
+				data-lang={locale === 'pt' ? 'pt' : 'en'}
+			/>
+		</section>
+	)
+}
+
+<script>
+	// Comments live in GitHub Discussions (Giscus). The widget loads only when it scrolls into view
+	// and follows the site theme.
+	const host = document.querySelector<HTMLElement>('[data-giscus]');
+	if (host) {
+		const root = document.documentElement;
+		const theme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+		const load = () => {
+			const script = document.createElement('script');
+			script.src = 'https://giscus.app/client.js';
+			script.async = true;
+			script.crossOrigin = 'anonymous';
+			const attrs: Record<string, string> = {
+				'data-repo': host.dataset.repo!,
+				'data-repo-id': host.dataset.repoId!,
+				'data-category': host.dataset.category!,
+				'data-category-id': host.dataset.categoryId!,
+				'data-mapping': 'title',
+				'data-strict': '0',
+				'data-reactions-enabled': '1',
+				'data-emit-metadata': '0',
+				'data-input-position': 'top',
+				'data-theme': theme(),
+				'data-lang': host.dataset.lang!,
+				'data-loading': 'lazy',
+			};
+			Object.entries(attrs).forEach(([key, value]) => script.setAttribute(key, value));
+			host.appendChild(script);
+		};
+		new IntersectionObserver(
+			(entries, observer) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					observer.disconnect();
+					load();
+				}
+			},
+			{ rootMargin: '400px' },
+		).observe(host);
+		new MutationObserver(() => {
+			const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+			frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+		}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	}
+</script>
+
+<style>
+	.comments {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-height: 200px;
+	}
+	.comments h2 {
+		font-size: 17px;
+	}
+</style>

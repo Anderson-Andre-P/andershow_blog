@@ -1,0 +1,32 @@
+---
+// Swaps `/screens/<file>` screenshots for `/screens/dark/<file>` in the dark theme,
+// when that dark image exists. Light images stay as the default (and without JavaScript).
+---
+
+<script>
+	const root = document.documentElement;
+	const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img[src*="/screens/"]'));
+	images.forEach((img) => (img.dataset.light = img.getAttribute('src') ?? ''));
+
+	function apply() {
+		const dark = root.dataset.theme === 'dark';
+		images.forEach((img) => {
+			const light = img.dataset.light!;
+			if (!dark) {
+				img.src = light;
+				return;
+			}
+			if (img.dataset.noDark) return;
+			const darkSrc = light.replace('/screens/', '/screens/dark/');
+			const probe = new Image();
+			probe.onload = () => {
+				if (root.dataset.theme === 'dark') img.src = darkSrc;
+			};
+			probe.onerror = () => (img.dataset.noDark = '1');
+			probe.src = darkSrc;
+		});
+	}
+
+	apply();
+	new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+</script>

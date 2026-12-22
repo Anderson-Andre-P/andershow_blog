@@ -1,0 +1,23 @@
+{
+  "order": 2,
+  "institution": "FEPI - Centro Universitário de Itajubá",
+  "href": "https://fepi.br/",
+  "degree": {
+    "en": "Bachelor's Degree in Information Systems",
+    "pt": "Bacharelado em Sistemas de Informação"
+  },
+  "period": {
+    "en": "Feb 2020 — Nov 2023",
+    "pt": "fev. 2020 — nov. 2023"
+  },
+  "highlights": {
+    "en": [
+      "Systems design and development, databases, IT infrastructure, and information security.",
+      "Built a startup project from idea to a functional prototype."
+    ],
+    "pt": [
+      "Projeto e desenvolvimento de sistemas, bancos de dados, infraestrutura de TI e segurança da informação.",
+      "Desenvolvi um projeto de startup, da ideia a um protótipo funcional."
+    ]
+  }
+}

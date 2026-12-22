@@ -24,6 +24,7 @@ Guidance for Claude Code when working in this repository. Astro commands and doc
 
 ```bash
 npm run build                                                                    # the check before a commit
+npm run dev                                                                      # dev server, CMS at /keystatic (see README.md)
 python3 .claude/skills/git-commit-conventions/scripts/verify_before_commit.py    # same, with the real exit code
 python3 .claude/skills/markdown-writing/scripts/check_md_wrap.py <file>          # wrapped paragraphs
 git config core.hooksPath .githooks                                              # once per clone: enables the commit-msg hook

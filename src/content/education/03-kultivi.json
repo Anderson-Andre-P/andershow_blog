@@ -1,0 +1,17 @@
+{
+  "order": 3,
+  "institution": "Kultivi",
+  "href": "https://kultivi.com/",
+  "degree": {
+    "en": "English Course",
+    "pt": "Curso de Inglês"
+  },
+  "period": {
+    "en": "Nov 2023 — Dec 2024",
+    "pt": "nov. 2023 — dez. 2024"
+  },
+  "highlights": {
+    "en": [],
+    "pt": []
+  }
+}

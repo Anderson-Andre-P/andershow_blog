@@ -1,0 +1,49 @@
+{
+  "order": 1,
+  "company": "DDMX",
+  "href": "https://ddmx.com.br/",
+  "logo": "/images/logos/ddmx_logo.png",
+  "startYear": 2024,
+  "role": {
+    "en": "Mid-Level Flutter Engineer",
+    "pt": "Engenheiro Flutter Pleno"
+  },
+  "level": {
+    "en": "",
+    "pt": ""
+  },
+  "period": {
+    "en": "Nov 2024 — Current",
+    "pt": "nov. 2024 — atual"
+  },
+  "highlights": {
+    "en": [
+      "Cut mobile data usage by 92% (115.2 GB to 8.78 GB per month, projected) by reducing a sync that made 3 requests every 1.5 s to once a minute, and proposed a delta sync API to the backend team.",
+      "Integrated Hikvision's native video SDK into a Flutter fleet app via MethodChannels and PlatformViews (Kotlin/Swift), delivering live view, playback, two-way audio and local recording.",
+      "Re-architected two legacy Flutter apps with Clean Architecture, feature-based modules and BLoC, reducing Sentry errors and ANRs and shrinking build size.",
+      "Leading the migration of a legacy native Android (Java) app to Flutter, uncovering 10+ hidden bugs during requirements analysis.",
+      "Built offline-first features with SQLite persistence and remote sync, and fixed silent data loss by moving to SQLite-backed atomic writes with a server reconciliation check.",
+      "Delivered real-time vehicle tracking across five production apps (two Flutter, three legacy Android), handling more than 10,000 vehicles through WebSockets and optimized map rendering.",
+      "Architected a new B2C Flutter app from scratch, defining its structure, package organization, dependency injection, API integration patterns and team guidelines. Also led the UI/UX design and built the Figma prototype.",
+      "Set up CI with GitHub Actions to run the test suite and build the APK and App Bundle on every pull request, blocking merges until it passes.",
+      "Own App Store and Play Store releases and compliance: store alerts, privacy policies, and builds from internal testing to production after QA.",
+      "Extended BI reports from a 30-day limit to the user's full history by splitting long date ranges into balanced chunks of up to 30 days, sent sequentially 500 ms apart to avoid an Elasticsearch failure, which also stopped the related server error alerts."
+    ],
+    "pt": [
+      "Reduzi o uso de dados móveis em 92% (de 115,2 GB para 8,78 GB por mês, projetado) ao trocar uma sincronização que fazia 3 requisições a cada 1,5 s por uma a cada minuto, e propus ao time de backend uma API de sincronização incremental (delta).",
+      "Integrei o SDK nativo de vídeo da Hikvision a um app Flutter de frota via MethodChannels e PlatformViews (Kotlin/Swift), entregando visualização ao vivo, reprodução, áudio bidirecional e gravação local.",
+      "Rearquitetei dois apps Flutter legados com Clean Architecture, módulos por funcionalidade e BLoC, reduzindo erros no Sentry e ANRs e diminuindo o tamanho do build.",
+      "Lidero a migração de um app Android nativo legado (Java) para Flutter, descobrindo mais de 10 bugs ocultos durante a análise de requisitos.",
+      "Construí funcionalidades offline-first com persistência em SQLite e sincronização remota, e corrigi uma perda silenciosa de dados com escritas atômicas em SQLite e verificação de reconciliação com o servidor.",
+      "Entreguei o rastreamento de veículos em tempo real em cinco apps em produção (dois Flutter, três Android legados), lidando com mais de 10.000 veículos via WebSockets e renderização de mapa otimizada.",
+      "Arquitetei do zero um novo app B2C em Flutter, definindo estrutura, organização de pacotes, injeção de dependência, padrões de integração com APIs e diretrizes para o time. Também liderei o design de UI/UX e construí o protótipo no Figma.",
+      "Configurei CI com GitHub Actions para rodar a suíte de testes e gerar o APK e o App Bundle a cada pull request, bloqueando o merge até passar.",
+      "Sou responsável pelas publicações e pela conformidade nas lojas App Store e Play Store: alertas das lojas, políticas de privacidade e builds do teste interno à produção, após o QA.",
+      "Ampliei os relatórios de BI do limite de 30 dias para todo o histórico do usuário, dividindo períodos longos em blocos equilibrados de até 30 dias, enviados em sequência com 500 ms de intervalo para evitar uma falha no Elasticsearch, o que também interrompeu os alertas de erro do servidor."
+    ]
+  },
+  "description": {
+    "en": [],
+    "pt": []
+  }
+}

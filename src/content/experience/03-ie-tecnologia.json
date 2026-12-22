@@ -1,0 +1,33 @@
+{
+  "order": 3,
+  "company": "IE Tecnologia",
+  "href": "https://www.ietecnologia.com/",
+  "logo": "/images/logos/ie_tecnologia_logo.png",
+  "startYear": 2023,
+  "role": {
+    "en": "Junior Flutter Developer",
+    "pt": "Desenvolvedor Flutter Júnior"
+  },
+  "level": {
+    "en": "",
+    "pt": ""
+  },
+  "period": {
+    "en": "Mar 2023 — Nov 2023",
+    "pt": "mar. 2023 — nov. 2023"
+  },
+  "highlights": {
+    "en": [
+      "Cut the loading time of a building's water-consumption report in a Flutter app from ~15 s to ~3 s (~80%) by replacing 800 sequential API calls to IIoT meters with parallel requests.",
+      "Expanded IIoT data visualization from web-only to mobile by delivering Flutter management and monitoring dashboards for field and remote teams."
+    ],
+    "pt": [
+      "Reduzi o tempo de carregamento do relatório de consumo de água de um prédio em um app Flutter de ~15 s para ~3 s (~80%), trocando 800 chamadas de API sequenciais a medidores IIoT por requisições em paralelo.",
+      "Levei a visualização de dados IIoT, antes só na web, para o mobile, entregando dashboards Flutter de gestão e monitoramento para equipes em campo e remotas."
+    ]
+  },
+  "description": {
+    "en": [],
+    "pt": []
+  }
+}

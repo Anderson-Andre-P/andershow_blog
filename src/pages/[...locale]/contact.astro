@@ -1,0 +1,339 @@
+---
+import Icon from '../../components/Icon.astro';
+import site from '../../content/settings/site.json';
+import { localePath, ui } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localeParams } from '../../lib/content';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const links = [
+	{ icon: 'mail', label: t.common.email, value: site.email, href: `mailto:${site.email}` },
+	{ icon: 'external', label: t.common.github, value: site.githubHandle, href: site.github },
+	{ icon: 'external', label: t.common.linkedin, value: site.linkedinHandle, href: site.linkedin },
+] as const;
+---
+
+<BaseLayout locale={locale} title={`${t.contact.overline} · ${t.site.name}`} description={t.contact.intro}>
+	<div class="container page page--narrow">
+		<div class="heading">
+			<span class="overline">{t.contact.overline}</span>
+			<h1 class="page-title">{t.contact.title}</h1>
+			<p class="page-lead">{t.contact.intro}</p>
+		</div>
+
+		<div class="columns">
+			<div>
+				<form
+					class="card form"
+					name="contact"
+					method="POST"
+					action={localePath(locale, '/contact')}
+					data-netlify="true"
+					netlify-honeypot="bot-field"
+					novalidate
+					data-form
+					data-email={site.email}
+					data-subject={t.contact.subject('{name}')}
+				>
+					<input type="hidden" name="form-name" value="contact" />
+					<p hidden><label>Do not fill this in: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+					<div class="field">
+						<label for="name">{t.contact.name}</label>
+						<input id="name" name="name" type="text" placeholder={t.contact.namePlaceholder} autocomplete="name" required aria-describedby="name-error" />
+						<p class="field__error" id="name-error" aria-live="polite" hidden>{t.contact.errName}</p>
+					</div>
+					<div class="field">
+						<label for="email">{t.contact.email}</label>
+						<input id="email" name="email" type="email" placeholder={t.contact.emailPlaceholder} autocomplete="email" required aria-describedby="email-error" />
+						<p class="field__error" id="email-error" aria-live="polite" hidden>{t.contact.errEmail}</p>
+					</div>
+					<div class="field">
+						<label for="message">{t.contact.message}</label>
+						<textarea id="message" name="message" rows="4" placeholder={t.contact.messagePlaceholder} required aria-describedby="message-error"></textarea>
+						<p class="field__error" id="message-error" aria-live="polite" hidden>{t.contact.errMessage}</p>
+					</div>
+					<div class="form__actions">
+						<small>{t.contact.privacy}</small>
+						<button class="btn btn--primary" type="submit"><Icon name="arrow-right" />{t.contact.send}</button>
+					</div>
+				</form>
+
+				<div class="card sent" data-sent hidden role="status">
+					<span class="sent__icon"><Icon name="check" /></span>
+					<h2>{t.contact.sentTitle}</h2>
+					<p data-sent-text>{t.contact.sentText}</p>
+					<p data-sent-fallback hidden>{t.contact.sentMailText}</p>
+					<small data-sent-fallback hidden>{t.contact.sentHint} <a href={`mailto:${site.email}`}>{site.email}</a></small>
+					<div class="sent__actions">
+						<a class="btn btn--secondary" href={localePath(locale)}><Icon name="home" />{t.common.backToHome}</a>
+						<a class="btn btn--primary" href={localePath(locale, '/blog')}><Icon name="arrow-right" />{t.errors.browseBlog}</a>
+					</div>
+				</div>
+			</div>
+
+			<aside class="links">
+				{site.openToWork && <span class="badge badge--success">{t.contact.openToWork}</span>}
+				{
+					links.map((link) => (
+						<a class="card link" href={link.href} rel="noopener" target={link.href.startsWith('mailto') ? undefined : '_blank'}>
+							<span class="link__icon"><Icon name={link.icon} /></span>
+							<span class="link__text"><small>{link.label}</small><strong>{link.value}</strong></span>
+							<Icon name="external" />
+						</a>
+					))
+				}
+			</aside>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+	const sent = document.querySelector<HTMLElement>('[data-sent]')!;
+	const rules: Record<string, (v: string) => boolean> = {
+		name: (v) => v.trim().length > 0,
+		email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+		message: (v) => v.trim().length >= 10,
+	};
+
+	function validate(field: HTMLInputElement | HTMLTextAreaElement): boolean {
+		const ok = rules[field.name](field.value);
+		field.classList.toggle('is-invalid', !ok);
+		field.setAttribute('aria-invalid', String(!ok));
+		(document.getElementById(`${field.name}-error`) as HTMLElement).hidden = ok;
+		return ok;
+	}
+
+	const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).filter((field) => field.name in rules);
+	fields.forEach((field) => field.addEventListener('blur', () => field.value && validate(field)));
+	fields.forEach((field) =>
+		field.addEventListener('input', () => {
+			if (field.classList.contains('is-invalid')) validate(field);
+		}),
+	);
+
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		const results = fields.map(validate);
+		if (results.includes(false)) {
+			fields[results.indexOf(false)].focus();
+			return;
+		}
+		const formData = new FormData(form);
+		const data = Object.fromEntries(formData) as Record<string, string>;
+		const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+		button.disabled = true;
+		let delivered = false;
+		try {
+			// Netlify Forms receives the message and emails it to the site owner.
+			const response = await fetch(form.getAttribute('action')!, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams(data as Record<string, string>).toString(),
+			});
+			delivered = response.ok;
+		} catch {
+			delivered = false;
+		}
+		if (!delivered) {
+			// Not on Netlify (local development) or offline: fall back to the visitor's email app.
+			const subject = form.dataset.subject!.replace('{name}', data.name.trim());
+			const body = `${data.message.trim()}\n\n— ${data.name.trim()} <${data.email.trim()}>`;
+			location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+			sent.querySelector('[data-sent-text]')!.setAttribute('hidden', '');
+			sent.querySelectorAll('[data-sent-fallback]').forEach((el) => el.removeAttribute('hidden'));
+		}
+		button.disabled = false;
+		form.hidden = true;
+		sent.hidden = false;
+		sent.scrollIntoView({ block: 'center' });
+	});
+</script>
+
+<style>
+	.columns {
+		display: grid;
+		grid-template-columns: minmax(0, 700px) 380px;
+		gap: 40px;
+		align-items: start;
+	}
+	.form,
+	.sent {
+		padding: 32px;
+		border-radius: var(--radius-2xl);
+	}
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.form[hidden],
+	.sent[hidden] {
+		display: none;
+	}
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	label {
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	input,
+	textarea {
+		width: 100%;
+		padding: 14px 15px;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		font: 400 14px/1.4 var(--font-sans);
+		color: var(--ink);
+		resize: vertical;
+	}
+	input::placeholder,
+	textarea::placeholder {
+		color: var(--muted);
+	}
+	input:focus-visible,
+	textarea:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 1px;
+		border-color: var(--primary);
+	}
+	.is-invalid {
+		border-color: var(--danger);
+		border-width: 1.5px;
+	}
+	.field__error {
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--danger);
+	}
+	.field__error[hidden] {
+		display: none;
+	}
+	.form__actions {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+	.form__actions small {
+		font-size: 11.5px;
+		color: var(--muted);
+	}
+	.sent {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		text-align: center;
+	}
+	.sent__icon {
+		display: grid;
+		place-items: center;
+		width: 52px;
+		height: 52px;
+		border-radius: 50%;
+		background: var(--success-tint);
+		color: var(--success);
+	}
+	.sent__icon :global(.icon) {
+		width: 26px;
+		height: 26px;
+	}
+	.sent h2 {
+		font-size: 20px;
+	}
+	.sent p {
+		color: var(--muted);
+		max-width: 420px;
+		font-size: 14px;
+	}
+	.sent small {
+		color: var(--muted);
+		font-size: 12px;
+	}
+	.sent__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+		margin-top: 8px;
+	}
+	.links {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+	.link {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 15px 17px;
+		border-radius: var(--radius-lg);
+		color: var(--ink);
+	}
+	.link:hover {
+		border-color: var(--primary);
+	}
+	.link__icon {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-sm);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.link__icon :global(.icon) {
+		width: 20px;
+		height: 20px;
+	}
+	.link__text {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.link small {
+		font-size: 11px;
+		color: var(--muted);
+	}
+	.link strong {
+		font-size: 13px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.link > :global(.icon) {
+		width: 20px;
+		height: 20px;
+		color: var(--link);
+	}
+	@media (max-width: 1279px) {
+		.columns {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 767px) {
+		.form,
+		.sent {
+			padding: 20px;
+		}
+		.form__actions {
+			flex-direction: column-reverse;
+			align-items: stretch;
+		}
+		.form__actions .btn {
+			justify-content: center;
+		}
+	}
+</style>

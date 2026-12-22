@@ -1,0 +1,57 @@
+---
+import { ui, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+	page: number;
+	totalPages: number;
+	/** Maps a page number to its URL. */
+	href: (page: number) => string;
+}
+const { locale, page, totalPages, href } = Astro.props;
+const t = ui[locale];
+---
+
+{
+	totalPages > 1 && (
+		<nav class="pagination" aria-label="Pagination">
+			{page > 1 ? (
+				<a class="icon-btn icon-btn--boxed" href={href(page - 1)} aria-label={t.blog.previous}>
+					<Icon name="arrow-left" />
+				</a>
+			) : (
+				<span class="icon-btn icon-btn--boxed is-disabled" aria-hidden="true">
+					<Icon name="arrow-left" />
+				</span>
+			)}
+			<span class="pagination__label">{t.blog.page(page, totalPages)}</span>
+			{page < totalPages ? (
+				<a class="icon-btn icon-btn--boxed" href={href(page + 1)} aria-label={t.blog.next}>
+					<Icon name="arrow-right" />
+				</a>
+			) : (
+				<span class="icon-btn icon-btn--boxed is-disabled" aria-hidden="true">
+					<Icon name="arrow-right" />
+				</span>
+			)}
+		</nav>
+	)
+}
+
+<style>
+	.pagination {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 16px;
+	}
+	.pagination__label {
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--muted);
+	}
+	.is-disabled {
+		opacity: 0.4;
+	}
+</style>

@@ -1,0 +1,90 @@
+---
+import Icon from '../../../components/Icon.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { localePath, ui } from '../../../i18n';
+import { locales } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, slugify, tagCounts } from '../../../lib/content';
+
+export async function getStaticPaths() {
+	const paths = [];
+	for (const locale of locales) {
+		const posts = await getPosts(locale);
+		for (const { tag, slug } of tagCounts(posts)) {
+			paths.push({ params: { locale: locale === 'en' ? undefined : locale, tag: slug }, props: { locale, tag } });
+		}
+	}
+	return paths;
+}
+const { locale, tag } = Astro.props;
+const t = ui[locale];
+const all = await getPosts(locale);
+const posts = all.filter((p) => p.data.tags.some((x) => slugify(x) === slugify(tag)));
+// Tags that appear together with this one.
+const related = tagCounts(posts)
+	.filter((x) => x.slug !== slugify(tag))
+	.slice(0, 8);
+---
+
+<BaseLayout locale={locale} title={`#${tag} · ${t.site.name}`} description={`${t.tags.posts(posts.length)} · ${tag}`} alternates={{ [locale === 'en' ? 'pt' : 'en']: localePath(locale === 'en' ? 'pt' : 'en', '/tags') }}>
+	<div class="container page page--narrow">
+		<a class="btn btn--small back" href={localePath(locale, '/blog')}><Icon name="arrow-left" />{t.common.allPosts}</a>
+		<div class="title">
+			<h1 class="page-title">#{tag}</h1>
+			<span class="badge badge--primary">{t.tags.posts(posts.length)}</span>
+		</div>
+		<div class="layout">
+			<div class="row-list">
+				{posts.map((post) => <PostRow {post} {locale} />)}
+			</div>
+			{
+				related.length > 0 && (
+					<aside class="card related">
+						<span class="related__title">{t.tags.related}</span>
+						<div class="chips">
+							{related.map((x) => (
+								<a class="chip" href={localePath(locale, `/tags/${x.slug}`)}>{x.tag}</a>
+							))}
+						</div>
+					</aside>
+				)
+			}
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.back {
+		align-self: flex-start;
+	}
+	.title {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		flex-wrap: wrap;
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 280px;
+		gap: 48px;
+		align-items: start;
+	}
+	.related {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 16px;
+	}
+	.related__title {
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	@media (max-width: 1279px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

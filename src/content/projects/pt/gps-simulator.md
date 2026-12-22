@@ -1,0 +1,166 @@
+---
+title: "GPS Simulator"
+order: 1
+featured: true
+category: "Mobile"
+icon: "navigation"
+description: "Um app Android que faz o celular acreditar que está percorrendo uma rota de verdade, para testar apps de localização: rotas reais, ruído de GPS, túneis e altitude a partir do mapa, um painel flutuante com joystick sobre o app testado e um widget com o mapa ao vivo."
+year: 2026
+type: "Projeto pessoal"
+stack: ["Flutter","Kotlin","BLoC","Clean Architecture","flutter_foreground_task","Google Maps","flutter_map","OpenStreetMap","Valhalla","sembast","home_widget"]
+previewScreens: ["/images/projects/gps-simulator/screens/route.webp","/images/projects/gps-simulator/screens/floating-panel.webp","/images/projects/gps-simulator/screens/widget-map.webp"]
+series: "GPS Simulator"
+cover: "/images/covers/project-gps-simulator-pt.webp"
+---
+
+## Visão geral
+
+Um app Android que faz o celular **acreditar** que está percorrendo uma rota de verdade. Ele publica posições simuladas pelos provedores de teste do próprio Android, então qualquer outro app do aparelho que pedir a localização recebe essas posições. Serve para testar apps que dependem de localização sem sair andando ou dirigindo com o celular, e pode ser controlado por cima do app que está sendo testado.
+
+**Em resumo**
+
+- **Plataforma:** Android 12 ou mais novo, feito em Flutter com uma camada nativa em Kotlin.
+- **Rotas:** OSRM, GraphHopper, servidor próprio ou linha reta; importa GPX, KML e GeoJSON e exporta GPX e KML.
+- **Realismo:** perfis de ruído de GPS, variação de velocidade, freada nas curvas, e altitude e túneis a partir do mapa real.
+- **Fora do app:** painel flutuante com joystick, quatro widgets para a tela inicial e uma notificação com controles.
+- **Idiomas e temas:** cinco idiomas com variantes regionais, e tema claro, escuro ou do sistema.
+- **Qualidade:** 758 testes automatizados, incluindo as telas principais em todos os idiomas e nos dois temas.
+
+## O problema
+
+Testar rastreamento em segundo plano, chegada a um ponto, cerca virtual ou cálculo de velocidade exige uma de duas coisas: ir para a rua com o celular, ou usar um app de localização falsa que teleporta o aparelho de um ponto a outro. O primeiro é lento. O segundo não se parece com um GPS real, e os bugs de localização costumam aparecer justamente nos detalhes: o ruído, a velocidade, a perda de sinal e a tela desligada.
+
+A meta era uma ferramenta que se comportasse como um GPS real nesses detalhes, continuasse funcionando com a tela desligada e ficasse ao alcance da mão enquanto outro app está na tela.
+
+## Como funciona
+
+Você marca pontos no mapa, escolhe o veículo e o modo, gera a rota e inicia. Daí em diante o app publica uma posição pelos provedores de teste de GPS e de rede, num serviço em primeiro plano que continua com a tela desligada (uma por segundo por padrão, ajustável). Parar remove os provedores e o aparelho volta ao GPS de verdade.
+
+![Permissões](/images/projects/gps-simulator/screens/permissions.webp)
+![App de local fictício](/images/projects/gps-simulator/screens/mock-app.webp)
+![Mapa e barra inferior](/images/projects/gps-simulator/screens/map.webp)
+![Veículo e velocidade](/images/projects/gps-simulator/screens/vehicle.webp)
+![Rota com altitude e túneis](/images/projects/gps-simulator/screens/route.webp)
+![Simulando](/images/projects/gps-simulator/screens/simulating.webp)
+
+## O que ele faz
+
+### Rotas
+
+- **Ruas ou linha reta:** a rota segue as ruas pelo OSRM, pelo GraphHopper ou por um servidor próprio, ou liga os pontos em linha reta, o que funciona offline.
+- **Só ida, ida e volta ou em loop**, com a volta roteirizada pelo sentido das ruas na ida e volta.
+- **Seis veículos**, cada um com sua velocidade padrão: carro, moto, ônibus, caminhão, bicicleta e a pé.
+- **Edição ponto a ponto:** mover um ponto para antes ou depois, adicionar um por perto ou removê-lo. A rota fica marcada como desatualizada até ser gerada de novo.
+- **Rotas salvas que funcionam offline:** a geometria é guardada com os pontos, o veículo, a velocidade e o modo. Cada rota pode ser aberta, simulada na hora, renomeada, duplicada, exportada em GPX ou compartilhada em GPX ou KML.
+- **Busca de endereços**, lugares favoritos e teletransporte para qualquer um deles.
+
+![Pontos vindos da busca](/images/projects/gps-simulator/screens/points.webp)
+![Modo de viagem](/images/projects/gps-simulator/screens/mode.webp)
+![Salvar a rota](/images/projects/gps-simulator/screens/save-route.webp)
+![Rotas salvas](/images/projects/gps-simulator/screens/saved-routes.webp)
+![Detalhes da rota salva](/images/projects/gps-simulator/screens/saved-route-open.webp)
+![Opções da rota](/images/projects/gps-simulator/screens/route-menu.webp)
+![Ajustes de um ponto](/images/projects/gps-simulator/screens/point.webp)
+![Lugares favoritos](/images/projects/gps-simulator/screens/favorites.webp)
+
+Em detalhes: [Parte 2: rotas pelas ruas ou em linha reta](/pt/blog/gps-simulator-2-routes-streets-or-straight-lines).
+
+### Um GPS que parece de verdade
+
+- **Perfis de precisão** (Cidade, Rodovia e Área coberta) ou ruído, variação de velocidade e curvas ajustados à mão.
+- **Um ponto parado oscila** como um celular parado de verdade, em vez de ficar cravado numa coordenada.
+- **Freada nas curvas**, antes de mudar de direção.
+- **Cenário de cerca virtual**, para simular a entrada, a espera e a saída de uma área.
+- **Segundo plano:** a simulação continua com a tela desligada, com uma notificação de progresso e botões de pausar e parar.
+
+![Intervalo entre posições](/images/projects/gps-simulator/screens/tick-interval.webp)
+![Perfil de precisão](/images/projects/gps-simulator/screens/accuracy-profile.webp)
+![Ruído na posição](/images/projects/gps-simulator/screens/position-noise.webp)
+![Velocidades padrão](/images/projects/gps-simulator/screens/default-speeds.webp)
+![Pausada](/images/projects/gps-simulator/screens/paused.webp)
+![Notificação](/images/projects/gps-simulator/screens/notification.webp)
+
+Em detalhes: [Parte 3: um GPS que se comporta como o de verdade](/pt/blog/gps-simulator-3-a-gps-that-behaves-like-a-real-one).
+
+### Altitude e túneis do mapa real
+
+- **Túneis silenciam o GPS**, como num celular de verdade, e o sinal volta na saída. Uma área coberta só piora a precisão.
+- **Altitude do terreno real**, com pontes e túneis interpolados entre as pontas, ou a do arquivo importado quando ele já traz.
+- **Sem dados, sem altitude:** offline ou com o servidor fora do ar, a posição sai sem altitude, em vez de com um número inventado.
+- **Servidor de terreno configurável**, com teste de conexão, limite de uma requisição por segundo e os créditos exigidos na tela.
+
+![Rota com altitude e túneis](/images/projects/gps-simulator/screens/route.webp)
+![Servidor de terreno](/images/projects/gps-simulator/screens/terrain-server.webp)
+![Serviço de rotas](/images/projects/gps-simulator/screens/routing-service.webp)
+![Configurações: mapa](/images/projects/gps-simulator/screens/settings-map.webp)
+
+Em detalhes: [Parte 4: altitude e túneis do mapa real](/pt/blog/gps-simulator-4-altitude-and-tunnels-from-real-map-data).
+
+### Painel flutuante por cima de qualquer app
+
+- **Controles sobre o app testado:** estado, pausar, retomar e parar, velocidade de 5 em 5 km/h, **joystick** para andar à mão e **salto** para os lugares favoritos.
+- **Ele recolhe numa bolha** e some quando o próprio simulador está na tela.
+
+![Painel flutuante sobre o Google Maps](/images/projects/gps-simulator/screens/floating-panel.webp)
+![Joystick em uso](/images/projects/gps-simulator/screens/joystick.webp)
+![Painel recolhido](/images/projects/gps-simulator/screens/panel-bubble.webp)
+![Por que pede a sobreposição](/images/projects/gps-simulator/screens/overlay-dialog.webp)
+
+Em detalhes: [Parte 5: painel flutuante por cima de qualquer app](/pt/blog/gps-simulator-5-floating-panel-over-any-app).
+
+### Widgets na tela inicial
+
+- **Quatro widgets:** uma linha com o estado, um controle rápido, um painel com velocidade, distância e tempo, e um **mapa ao vivo** com a rota e a posição andando.
+- **Pausar, retomar e parar** funcionam sem abrir o app.
+
+![Widgets da tela inicial](/images/projects/gps-simulator/screens/widgets.webp)
+![Widget do mapa ao vivo](/images/projects/gps-simulator/screens/widget-map.webp)
+![Escolhendo um widget](/images/projects/gps-simulator/screens/widget-picker.webp)
+
+Em detalhes: [Parte 6: widgets na tela inicial e o mapa ao vivo](/pt/blog/gps-simulator-6-live-map-widgets-on-the-home-screen).
+
+### Configuração, preferências e ajuda
+
+- **Configuração guiada:** cada permissão (localização, notificações, bateria e sobreposição a outros apps) tem um diálogo que explica o porquê antes de levar à tela do Android, e o app mostra como escolher o simulador como app de local fictício.
+- **Google Maps** (comum, satélite, híbrido ou relevo, com trânsito e ícones de lugares) ou **OpenStreetMap**, sem chave.
+- **Cinco idiomas** (português, inglês, espanhol, francês e italiano), com variantes do México, do Canadá e do Québec, e unidades em quilômetros ou milhas.
+- **Tema claro, escuro ou do sistema.** Toda galeria desta página tem um alternador Claro/Escuro.
+- **Ajuda no app:** perguntas frequentes com busca, política de privacidade e termos de uso.
+
+![Por que pede a localização](/images/projects/gps-simulator/screens/location-dialog.webp)
+![Por que pede notificações](/images/projects/gps-simulator/screens/notifications-dialog.webp)
+![Por que pede a bateria](/images/projects/gps-simulator/screens/battery-dialog.webp)
+![Tudo concedido](/images/projects/gps-simulator/screens/permissions-granted.webp)
+![Configurações: tema e ajuda](/images/projects/gps-simulator/screens/settings-about.webp)
+![Idioma](/images/projects/gps-simulator/screens/language.webp)
+![Perguntas frequentes](/images/projects/gps-simulator/screens/faq.webp)
+![Busca nas perguntas](/images/projects/gps-simulator/screens/faq-search.webp)
+![Política de privacidade](/images/projects/gps-simulator/screens/privacy.webp)
+
+Em detalhes: [Parte 1: como o Android aceita posições falsas](/pt/blog/gps-simulator-1-how-android-accepts-fake-locations).
+
+## Destaques técnicos
+
+- **Plugin próprio em Kotlin** (`mock_location`) para registrar provedores de teste de GPS e de rede e publicar posições neles, já que o Flutter não expõe essa API.
+- **Nenhum dado inventado:** altitude e túneis vêm de um servidor Valhalla, a partir do OpenStreetMap. Sem dados, a posição sai sem altitude, em vez de com um número falso.
+- **Altitude como a de um GPS real:** no Android 14 ou mais novo, o app converte a altura acima do nível do mar para a altura acima do elipsoide WGS84, que é o que um chip de GPS informa.
+- **Uma simulação que não depende do Flutter:** o motor calcula cada posição como função do tempo, na camada de domínio, e roda no isolate próprio do serviço em primeiro plano, então sobrevive à tela desligada.
+- **Painel flutuante nativo:** uma janela de sobreposição em Kotlin que conversa com a simulação pelo mesmo broadcast dos botões da notificação, sem um segundo motor Flutter. O joystick e o salto para um lugar são calculados pelo mesmo motor da simulação.
+- **Mapa ao vivo num widget:** como um widget não roda um mapa, o app desenha a rota e a posição sobre pedaços do OpenStreetMap a cada passo, guarda os pedaços por 7 dias e respeita a política de uso do servidor.
+- **Uso responsável de servidores públicos:** no máximo uma requisição por segundo ao servidor de terreno, endereço configurável e os créditos exigidos na tela.
+
+## Arquitetura e qualidade
+
+- **Clean Architecture por feature,** com `domain`, `data`, `application` e `presentation`. A camada de domínio importa só o SDK do Dart e alguns arquivos puros do `core`, e nenhuma feature importa outra.
+- **BLoC é o único gerenciador de estado,** com `get_it` para injeção de dependências, `go_router` para navegação e um `Result` nos casos de uso em vez de exceções.
+- **Regras conferidas por scripts:** as fronteiras entre camadas e as regras de ouro do projeto são verificadas por scripts em Python antes de entregar o trabalho.
+- **758 testes** cobrem casos de uso, BLoCs, o motor da simulação, o serviço em segundo plano e as telas em todos os idiomas e nos dois temas. Um teste também falha se algum texto for cortado.
+- **Traduções cobradas pelo compilador:** cada idioma implementa a classe de textos em português, então uma tradução esquecida não compila.
+- **Regras de interface por escrito,** num documento do projeto com o motivo de cada uma: um botão principal por grupo, ação destrutiva em vermelho só dentro da confirmação e velocidade sempre com unidade.
+
+## Bom saber
+
+- **Só Android,** a partir do Android 12. As Opções do desenvolvedor precisam estar ativas, com o simulador escolhido como app de local fictício.
+- **O Google Maps precisa de uma chave de API;** o OpenStreetMap, que não precisa, está a uma configuração de distância.
+- **Servidores públicos têm limites:** o servidor de terreno e os pedaços do OpenStreetMap servem para uso moderado, e o app respeita isso.
+- **Sem a conversão do geoide** (Android 13 ou mais antigo) o app publica a altura acima do nível do mar, e a Parte 4 explica a diferença.

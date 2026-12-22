@@ -1,0 +1,220 @@
+{
+  "items": [
+    {
+      "en": "Dart",
+      "pt": "Dart",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Flutter",
+      "pt": "Flutter",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Android",
+      "pt": "Android",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "iOS",
+      "pt": "iOS",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Clean Architecture",
+      "pt": "Clean Architecture",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Feature-Based Architecture",
+      "pt": "Feature-Based Architecture",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "REST APIs",
+      "pt": "REST APIs",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "BLoC",
+      "pt": "BLoC",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Git",
+      "pt": "Git",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Sentry",
+      "pt": "Sentry",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Figma",
+      "pt": "Figma",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "GitHub",
+      "pt": "GitHub",
+      "group": {
+        "en": "Advanced",
+        "pt": "Avançado"
+      }
+    },
+    {
+      "en": "Graylog",
+      "pt": "Graylog",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Scrum",
+      "pt": "Scrum",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Agile",
+      "pt": "Agile",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "WebSockets",
+      "pt": "WebSockets",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Offline-First",
+      "pt": "Offline-First",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "SOLID",
+      "pt": "SOLID",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "Jira",
+      "pt": "Jira",
+      "group": {
+        "en": "Intermediate",
+        "pt": "Intermediário"
+      }
+    },
+    {
+      "en": "CI/CD (GitHub Actions)",
+      "pt": "CI/CD (GitHub Actions)",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "Kotlin",
+      "pt": "Kotlin",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "Swift",
+      "pt": "Swift",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "SQLite",
+      "pt": "SQLite",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "Domain-Driven Design (DDD)",
+      "pt": "Domain-Driven Design (DDD)",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "Test-Driven Development (TDD)",
+      "pt": "Test-Driven Development (TDD)",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "Java",
+      "pt": "Java",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    },
+    {
+      "en": "Docker",
+      "pt": "Docker",
+      "group": {
+        "en": "Beginner",
+        "pt": "Iniciante"
+      }
+    }
+  ]
+}

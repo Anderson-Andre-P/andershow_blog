@@ -1,0 +1,58 @@
+---
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { ui } from '../../../i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getProjects, localeParams } from '../../../lib/content';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const projects = await getProjects(locale);
+const categories = [...new Set(projects.map((p) => p.data.category))];
+const [first, ...rest] = projects;
+---
+
+<BaseLayout locale={locale} title={`${t.projects.title} · ${t.site.name}`} description={t.projects.intro}>
+	<div class="container page page--narrow">
+		<div class="heading">
+			<span class="overline">{t.projects.overline}</span>
+			<h1 class="page-title">{t.projects.title}</h1>
+			<p class="page-lead">{t.projects.intro}</p>
+		</div>
+		<div class="chips" role="group" data-filters>
+			<button class="chip chip--active" type="button" data-filter="">{t.projects.all}</button>
+			{categories.map((category) => <button class="chip" type="button" data-filter={category}>{category}</button>)}
+		</div>
+		<h2 class="sr-only">{t.nav.projects}</h2>
+		<div class="grid-3" data-grid>
+			{first && <ProjectCard project={first} {locale} wide priority />}
+			{rest.map((project, i) => <ProjectCard {project} {locale} priority={i < 3} />)}
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	// Filters the project cards by category without reloading the page.
+	const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-grid] > article'));
+	const categories = cards.map((card) => card.querySelector('.badge')?.textContent ?? '');
+	buttons.forEach((button) => {
+		button.addEventListener('click', () => {
+			const value = button.dataset.filter!;
+			buttons.forEach((b) => b.classList.toggle('chip--active', b === button));
+			cards.forEach((card, i) => (card.hidden = !!value && categories[i] !== value));
+		});
+	});
+</script>
+
+<style>
+	button.chip {
+		cursor: pointer;
+		font-family: inherit;
+	}
+	:global([data-grid] > [hidden]) {
+		display: none;
+	}
+</style>

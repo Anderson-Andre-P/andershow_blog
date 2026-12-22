@@ -1,0 +1,110 @@
+---
+interface Props {
+	items: { slug: string; text: string; depth: number }[];
+	title: string;
+	/** Renders a collapsible card (small screens) instead of an always-open one. */
+	collapsible?: boolean;
+}
+const { items, title, collapsible = false } = Astro.props;
+---
+
+{
+	collapsible ? (
+		<details class="card toc toc--collapsible">
+			<summary>
+				<span class="toc__title">{title}</span>
+				<svg class="toc__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="m6 9 6 6 6-6" />
+				</svg>
+			</summary>
+			<ul>
+				{items.map((h) => (
+					<li class:list={{ 'is-sub': h.depth === 3 }}>
+						<a href={`#${h.slug}`} data-toc-link>{h.text}</a>
+					</li>
+				))}
+			</ul>
+		</details>
+	) : (
+		<nav class="card toc" aria-label={title}>
+			<span class="toc__title">{title}</span>
+			<ul>
+				{items.map((h) => (
+					<li class:list={{ 'is-sub': h.depth === 3 }}>
+						<a href={`#${h.slug}`} data-toc-link>{h.text}</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}
+
+<style>
+	.toc {
+		padding: 16px;
+	}
+	.toc__title {
+		display: block;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.toc ul {
+		list-style: none;
+		margin: 8px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		max-height: 55vh;
+		overflow: auto;
+	}
+	.toc a {
+		display: block;
+		padding: 6px 10px;
+		border-left: 2px solid var(--border);
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+		font-size: 11px;
+		color: var(--muted);
+	}
+	.toc .is-sub a {
+		padding-left: 22px;
+	}
+	.toc a:hover {
+		color: var(--primary);
+	}
+	.toc a.is-active {
+		background: var(--primary);
+		border-left-color: var(--primary);
+		color: var(--on-primary);
+		font-weight: 600;
+	}
+	.toc--collapsible summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		cursor: pointer;
+		list-style: none;
+	}
+	.toc--collapsible summary::-webkit-details-marker {
+		display: none;
+	}
+	.toc--collapsible .toc__title {
+		font-size: 11px;
+	}
+	.toc__chevron {
+		width: 18px;
+		height: 18px;
+		color: var(--muted);
+		transition: transform 0.2s;
+	}
+	.toc--collapsible[open] .toc__chevron {
+		transform: rotate(180deg);
+	}
+	.toc--collapsible ul {
+		max-height: 50vh;
+	}
+</style>
