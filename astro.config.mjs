@@ -11,8 +11,14 @@ const isDev = process.argv.includes('dev');
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://anderson-andre.netlify.app',
-	integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-BR' } } }), ...(isDev ? [react(), keystatic()] : [])],
+	// Canonical URLs, the sitemap and structured data are built from this. Set SITE_URL when the domain changes.
+	site: process.env.SITE_URL ?? 'https://anderson-andre.netlify.app',
+	integrations: [sitemap({
+			i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-BR' } },
+			// The search page is noindex, so it stays out of the sitemap.
+			filter: (page) => !/\/search\/?$/.test(page),
+			lastmod: new Date(),
+		}), ...(isDev ? [react(), keystatic()] : [])],
 	i18n: {
 		defaultLocale: 'en',
 		locales: ['en', 'pt'],
