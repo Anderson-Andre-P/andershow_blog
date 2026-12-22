@@ -50,5 +50,22 @@ const t = ui[locale];
 		<Header {locale} {alternates} {section} />
 		<main id="main"><slot /></main>
 		<Footer {locale} />
+		<script>
+			// Ctrl/Cmd+K, or "/" outside a field, jumps to the search box (or to the search page).
+			document.addEventListener('keydown', (event) => {
+				const typing = (event.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
+				const key = event.key.toLowerCase();
+				const shortcut = (key === 'k' && (event.metaKey || event.ctrlKey)) || (key === '/' && !typing && !event.metaKey && !event.ctrlKey);
+				if (!shortcut) return;
+				event.preventDefault();
+				const field = document.querySelector<HTMLInputElement>('input[type="search"]');
+				if (field) {
+					field.focus();
+					field.select();
+				} else {
+					document.querySelector<HTMLAnchorElement>('[data-search-link]')?.click();
+				}
+			});
+		</script>
 	</body>
 </html>

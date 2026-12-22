@@ -95,6 +95,7 @@ const en = {
 		noResultsTitle: 'No posts found',
 		noResultsText: (q: string) => `Nothing matches “${q}”. Try another keyword or browse by tag.`,
 		popularTags: 'Popular tags',
+		filters: 'Filter the results',
 		prompt: 'Type a keyword to search the blog.',
 	},
 	about: {
@@ -263,6 +264,7 @@ const pt: Dictionary = {
 		noResultsTitle: 'Nenhum post encontrado',
 		noResultsText: (q) => `Nada corresponde a “${q}”. Tente outra palavra ou navegue pelas tags.`,
 		popularTags: 'Tags populares',
+		filters: 'Filtrar os resultados',
 		prompt: 'Digite uma palavra para buscar no blog.',
 	},
 	about: {

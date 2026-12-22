@@ -22,6 +22,9 @@ const indexUrl = localePath(locale, '/search-index.json');
 		data-count-one={t.search.results(1)}
 		data-count-many={t.search.results(2)}
 		data-no-text={t.search.noResultsText('{q}')}
+		data-label-all={t.blog.all}
+		data-label-post={t.nav.blog}
+		data-label-project={t.nav.projects}
 	>
 		<div class="heading">
 			<span class="overline">{t.search.overline}</span>
@@ -35,6 +38,7 @@ const indexUrl = localePath(locale, '/search-index.json');
 		</form>
 
 		<p class="note" data-prompt>{t.search.prompt}</p>
+		<div class="chips" data-filters aria-label={t.search.filters} hidden></div>
 		<div class="row-list" data-results hidden></div>
 
 		<div class="empty" data-empty hidden>
@@ -62,46 +66,111 @@ const indexUrl = localePath(locale, '/search-index.json');
 	}
 	const root = document.querySelector<HTMLElement>('[data-search]')!;
 	const input = root.querySelector<HTMLInputElement>('#q')!;
+	const form = input.closest('form')!;
 	const results = root.querySelector<HTMLElement>('[data-results]')!;
 	const empty = root.querySelector<HTMLElement>('[data-empty]')!;
 	const popular = root.querySelector<HTMLElement>('[data-popular]')!;
 	const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
 	const title = root.querySelector<HTMLElement>('[data-title]')!;
+	const filters = root.querySelector<HTMLElement>('[data-filters]')!;
 	const defaultTitle = title.textContent!;
+	const labels = { all: root.dataset.labelAll!, post: root.dataset.labelPost!, project: root.dataset.labelProject! };
 
-	const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+	// Lowercase, no accents, same length as the original so match positions line up for highlighting.
+	const fold = (s: string) => Array.from(s, (c) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()[0] ?? c).join('');
 	const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+	function highlight(text: string, words: string[]): string {
+		const folded = fold(text);
+		const marks = new Array<boolean>(text.length).fill(false);
+		for (const word of words) {
+			let at = folded.indexOf(word);
+			while (at !== -1) {
+				for (let i = at; i < at + word.length; i++) marks[i] = true;
+				at = folded.indexOf(word, at + word.length);
+			}
+		}
+		let html = '';
+		let open = false;
+		Array.from(text).forEach((char, i) => {
+			if (marks[i] && !open) html += '<mark>';
+			if (!marks[i] && open) html += '</mark>';
+			open = marks[i];
+			html += escapeHtml(char);
+		});
+		return html + (open ? '</mark>' : '');
+	}
+
 	let index: Item[] | undefined;
+	let type: 'all' | 'post' | 'project' = 'all';
+	let tag = '';
 
 	async function run(query: string) {
 		const q = query.trim();
-		results.hidden = empty.hidden = popular.hidden = true;
+		results.hidden = empty.hidden = popular.hidden = filters.hidden = true;
 		prompt.hidden = !!q;
 		title.textContent = q ? root.dataset.resultsFor!.replace('{q}', q) : defaultTitle;
 		if (!q) return;
 		index ??= (await (await fetch(root.dataset.index!)).json()) as Item[];
-		const words = normalize(q).split(/\s+/).filter(Boolean);
-		const found = index.filter((item) => {
-			const haystack = normalize([item.title, item.summary, ...item.tags].join(' '));
+		const words = fold(q).split(/\s+/).filter(Boolean);
+		const matches = index.filter((item) => {
+			const haystack = fold([item.title, item.summary, ...item.tags].join(' '));
 			return words.every((w) => haystack.includes(w));
 		});
-		if (found.length === 0) {
+		if (matches.length === 0) {
 			empty.querySelector('[data-empty-text]')!.textContent = root.dataset.noText!.replace('{q}', q);
 			empty.hidden = popular.hidden = false;
 			return;
 		}
+		const byType = matches.filter((item) => type === 'all' || item.type === type);
+		const found = byType.filter((item) => !tag || item.tags.includes(tag));
+
+		// Filters: content type, then the tags that appear in the results.
+		const counts = new Map<string, number>();
+		byType.forEach((item) => item.tags.forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1)));
+		const topTags = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+		const chip = (kind: string, value: string, label: string, active: boolean) =>
+			`<button type="button" class="chip${active ? ' chip--active' : ''}" data-kind="${kind}" data-value="${escapeHtml(value)}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
+		filters.innerHTML =
+			chip('type', 'all', labels.all, type === 'all') +
+			chip('type', 'post', labels.post, type === 'post') +
+			chip('type', 'project', labels.project, type === 'project') +
+			topTags.map(([name]) => chip('tag', name, name, tag === name)).join('');
+		filters.hidden = false;
+
 		results.innerHTML = found
-			.map(
-				(item) =>
-					`<a class="row" href="${item.url}"><span class="row__body"><span class="row__title">${escapeHtml(item.title)}</span><span class="meta"><span>${escapeHtml(item.summary.slice(0, 110))}…</span></span></span></a>`,
-			)
+			.map((item) => {
+				const summary = item.summary.length > 140 ? `${item.summary.slice(0, 140)}…` : item.summary;
+				return `<a class="row" href="${item.url}"><span class="row__body"><span class="row__title">${highlight(item.title, words)}</span><span class="meta"><span class="badge">${labels[item.type]}</span><span>${highlight(summary, words)}</span></span></span></a>`;
+			})
 			.join('');
 		results.hidden = false;
 	}
 
+	filters.addEventListener('click', (event) => {
+		const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+		if (!button) return;
+		if (button.dataset.kind === 'type') type = button.dataset.value as typeof type;
+		else tag = tag === button.dataset.value ? '' : button.dataset.value!;
+		run(input.value);
+	});
+
+	// Search while typing, and keep the address in sync so a result page can be shared.
+	let timer: number | undefined;
+	input.addEventListener('input', () => {
+		clearTimeout(timer);
+		timer = window.setTimeout(() => {
+			tag = '';
+			const q = input.value.trim();
+			history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+			run(q);
+		}, 150);
+	});
+	form.addEventListener('submit', (event) => event.preventDefault());
+
 	const initial = new URLSearchParams(location.search).get('q') ?? '';
 	input.value = initial;
 	run(initial);
+	input.focus();
 </script>
 
 <style>
@@ -130,6 +199,18 @@ const indexUrl = localePath(locale, '/search-index.json');
 		font: 400 13.5px/1 var(--font-sans);
 		color: var(--ink);
 		outline: none;
+	}
+	:global(mark) {
+		background: var(--primary);
+		color: var(--on-primary);
+		border-radius: 3px;
+		padding: 0 2px;
+	}
+	[data-filters] {
+		margin-top: -8px;
+	}
+	[data-filters][hidden] {
+		display: none;
 	}
 	.note {
 		color: var(--muted);
