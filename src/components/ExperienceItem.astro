@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n';
+
+interface Props {
+	entry: CollectionEntry<'experience'>;
+	locale: Locale;
+	/** How many highlight bullets to show (all when omitted). */
+	limit?: number;
+}
+const { entry, locale, limit } = Astro.props;
+const { data } = entry;
+const highlights = data.highlights[locale].slice(0, limit);
+const level = data.level[locale];
+---
+
+<article class="card item">
+	<span class="item__logo" aria-hidden="true">{data.company.charAt(0)}</span>
+	<div class="item__body">
+		<div class="item__head">
+			<h3>{data.role[locale]}{level && level !== data.role[locale] ? ` · ${level}` : ''}</h3>
+			<span class="badge badge--primary">{data.period[locale]}</span>
+		</div>
+		<p class="item__company">
+			{data.href ? <a href={data.href} rel="noopener" target="_blank">{data.company}</a> : data.company}
+		</p>
+		{highlights.length > 0 && <ul>{highlights.map((text) => <li>{text}</li>)}</ul>}
+	</div>
+</article>
+
+<style>
+	.item {
+		display: flex;
+		gap: 16px;
+		padding: 20px;
+	}
+	.item__logo {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-sm);
+		background: var(--primary-tint);
+		color: var(--link);
+		font-weight: 700;
+	}
+	.item__body {
+		flex: 1;
+		min-width: 0;
+	}
+	.item__head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	h3 {
+		font-size: 14.5px;
+		font-weight: 700;
+		letter-spacing: 0;
+	}
+	.item__company {
+		font-size: 12px;
+		color: var(--muted);
+		margin-top: 2px;
+	}
+	.item__company a {
+		color: inherit;
+	}
+	.item__company a:hover {
+		color: var(--link);
+	}
+	ul {
+		margin: 12px 0 0;
+		padding-left: 1.1em;
+		font-size: 12px;
+		line-height: 1.6;
+		color: var(--body);
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	@media (max-width: 767px) {
+		.item {
+			padding: 16px;
+		}
+		.item__head {
+			flex-direction: column;
+			gap: 6px;
+		}
+	}
+</style>
