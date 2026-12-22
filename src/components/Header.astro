@@ -240,11 +240,13 @@ const themes = [
 	.menu-wrap {
 		position: relative;
 	}
-	.theme-icon--dark,
-	:global(:root[data-theme='dark']) .theme-icon--light {
+	:global(.theme-icon--dark) {
 		display: none;
 	}
-	:global(:root[data-theme='dark']) .theme-icon--dark {
+	:global(:root[data-theme='dark'] .theme-icon--light) {
+		display: none;
+	}
+	:global(:root[data-theme='dark'] .theme-icon--dark) {
 		display: block;
 	}
 	.lang-pill {
@@ -314,13 +316,13 @@ const themes = [
 	.mobile-nav {
 		display: none;
 	}
-	.burger__close {
+	:global(.burger__close) {
 		display: none;
 	}
-	.is-open .burger__close {
+	:global(.is-open .burger__close) {
 		display: block;
 	}
-	.is-open .burger__open {
+	:global(.is-open .burger__open) {
 		display: none;
 	}
 
