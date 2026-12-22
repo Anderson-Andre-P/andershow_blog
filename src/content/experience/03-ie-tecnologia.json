@@ -5,29 +5,25 @@
   "logo": "/images/logos/ie_tecnologia_logo.png",
   "startYear": 2023,
   "role": {
-    "en": "Mobile Developer",
-    "pt": "Desenvolvedor Mobile"
+    "en": "Junior Flutter Developer",
+    "pt": "Desenvolvedor Flutter Júnior"
   },
   "level": {
-    "en": "Junior",
-    "pt": "Júnior"
+    "en": "",
+    "pt": ""
   },
   "period": {
-    "en": "Apr 2023 — Nov 2023",
-    "pt": "abr. 2023 — nov. 2023"
+    "en": "Mar 2023 — Nov 2023",
+    "pt": "mar. 2023 — nov. 2023"
   },
   "highlights": {
     "en": [
-      "Changed the API query architecture, reducing latency by 92% and developing data download functionality in CSV format to mitigate server overload.",
-      "Implemented loading functionality with async data cache, cutting latency from 15s to 3s on incremental loads.",
-      "Created new features to improve the panel, increasing user intuitiveness.",
-      "Guided professionals with different experience levels, ensuring technical excellence and promoting collaborative learning."
+      "Cut the loading time of a building's water-consumption report in a Flutter app from ~15 s to ~3 s (~80%) by replacing 800 sequential API calls to IIoT meters with parallel requests.",
+      "Expanded IIoT data visualization from web-only to mobile by delivering Flutter management and monitoring dashboards for field and remote teams."
     ],
     "pt": [
-      "Mudei a arquitetura de consultas à API, reduzindo a latência em 92%, e desenvolvi o download de dados em CSV para diminuir a sobrecarga do servidor.",
-      "Implementei carregamento com cache assíncrono de dados, reduzindo a latência de 15 s para 3 s nos carregamentos incrementais.",
-      "Criei novas funcionalidades para o painel, tornando-o mais intuitivo para os usuários.",
-      "Orientei profissionais de diferentes níveis de experiência, garantindo qualidade técnica e promovendo o aprendizado colaborativo."
+      "Reduzi o tempo de carregamento do relatório de consumo de água de um prédio em um app Flutter de ~15 s para ~3 s (~80%), trocando 800 chamadas de API sequenciais a medidores IIoT por requisições em paralelo.",
+      "Levei a visualização de dados IIoT, antes só na web, para o mobile, entregando dashboards Flutter de gestão e monitoramento para equipes em campo e remotas."
     ]
   },
   "description": {

@@ -5,29 +5,31 @@
   "logo": "/images/logos/foursys_logo.png",
   "startYear": 2022,
   "role": {
-    "en": "Mobile Developer",
-    "pt": "Desenvolvedor Mobile"
+    "en": "Flutter Developer Trainee",
+    "pt": "Trainee de Desenvolvimento Flutter"
   },
   "level": {
-    "en": "Junior",
-    "pt": "Júnior"
+    "en": "",
+    "pt": ""
   },
   "period": {
-    "en": "Oct 2022 — Feb 2023",
-    "pt": "out. 2022 — fev. 2023"
+    "en": "Apr 2022 — Feb 2023",
+    "pt": "abr. 2022 — fev. 2023"
   },
   "highlights": {
     "en": [
-      "Gained experience in teamwork and communication, applying Scrum methodology.",
-      "Refactored codebases, improving performance and stability.",
-      "Resolved ~85% of reported bugs and introduced new features, boosting engagement.",
-      "Integrated software with APIs, improving data accessibility and functionality."
+      "Moved from Flutter Developer Intern to Flutter Developer Trainee in Oct 2022.",
+      "As a trainee, resolved 85% of the bugs reported in Jira, refactoring UI and business logic layers to improve stability across Android, iOS and Web.",
+      "As a trainee, delivered new features for a cross-platform Flutter app and integrated external APIs.",
+      "As an intern, contributed to the UI design of a Flutter e-commerce app for a mobile retailer, using Design Thinking to improve the customer experience.",
+      "As an intern, implemented features in a cross-platform Flutter app (Android, iOS and Web) in an agile team using Scrum."
     ],
     "pt": [
-      "Ganhei experiência em trabalho em equipe e comunicação, aplicando a metodologia Scrum.",
-      "Refatorei bases de código, melhorando desempenho e estabilidade.",
-      "Resolvi cerca de 85% dos bugs reportados e entreguei novas funcionalidades, aumentando o engajamento.",
-      "Integrei o software a APIs, melhorando o acesso aos dados e as funcionalidades."
+      "Passei de estagiário a trainee de desenvolvimento Flutter em out. 2022.",
+      "Como trainee, resolvi 85% dos bugs reportados no Jira, refatorando as camadas de UI e de lógica de negócio para melhorar a estabilidade em Android, iOS e Web.",
+      "Como trainee, entreguei novas funcionalidades em um app Flutter multiplataforma e integrei APIs externas.",
+      "Como estagiário, contribuí para o design de UI de um app Flutter de e-commerce para uma varejista de celulares, usando Design Thinking para melhorar a experiência do cliente.",
+      "Como estagiário, implementei funcionalidades em um app Flutter multiplataforma (Android, iOS e Web) em um time ágil usando Scrum."
     ]
   },
   "description": {

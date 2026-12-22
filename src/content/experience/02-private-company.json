@@ -1,16 +1,16 @@
 {
   "order": 2,
-  "company": "Freelance",
+  "company": "Private Company",
   "href": "",
   "logo": "",
   "startYear": 2024,
   "role": {
-    "en": "Freelance Developer",
-    "pt": "Desenvolvedor Freelancer"
+    "en": "Software Developer",
+    "pt": "Desenvolvedor de Software"
   },
   "level": {
-    "en": "Freelance",
-    "pt": "Freelance"
+    "en": "",
+    "pt": ""
   },
   "period": {
     "en": "Feb 2024 — Apr 2024",
@@ -18,12 +18,14 @@
   },
   "highlights": {
     "en": [
-      "Built a Flutter conversational AI app where users chat with AI personas, integrated with a Dockerized proprietary LLM API.",
-      "Delivered a conversion-focused WordPress site (landing, upsell, and quiz flows) with Cloudflare for performance and security."
+      "Built a Flutter conversational AI app where users chat with AI personas of public figures, integrating the company's proprietary LLM API (running in Docker).",
+      "Implemented user sign-up and login with Firebase Authentication.",
+      "Built the product's WordPress website, with landing pages, email capture and a quiz to convert visitors."
     ],
     "pt": [
-      "Desenvolvi um app de IA conversacional em Flutter no qual os usuários conversam com personas de IA, integrado a uma API proprietária de LLM em Docker.",
-      "Entreguei um site WordPress focado em conversão (fluxos de landing page, upsell e quiz), com Cloudflare para desempenho e segurança."
+      "Desenvolvi um app de IA conversacional em Flutter no qual os usuários conversam com personas de IA de figuras públicas, integrando a API proprietária de LLM da empresa (rodando em Docker).",
+      "Implementei cadastro e login de usuários com Firebase Authentication.",
+      "Construí o site WordPress do produto, com landing pages, captura de e-mail e um quiz para converter visitantes."
     ]
   },
   "description": {
