@@ -4,6 +4,7 @@ date: "2023-02-28"
 summary: "Neste post discutiremos como funciona e como implementar uma estruturas de dados chamada \"Fila de Prioridades\"."
 tags: ["C/C++","Estruturas de Dados"]
 draft: false
+cover: "/images/covers/priority-queue-pt.webp"
 ---
 
 # Introdução

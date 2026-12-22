@@ -4,6 +4,7 @@ date: "2023-07-11"
 summary: "Neste artigo, vamos explorar uma introdução ao Redux no contexto do desenvolvimento React."
 tags: ["React","Redux","Front-end"]
 draft: false
+cover: "/images/covers/redux-react-pt.webp"
 ---
 
 # Introdução

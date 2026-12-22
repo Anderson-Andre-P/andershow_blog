@@ -5,6 +5,7 @@ summary: "Um app Flutter usado em campo dependia de um plugin de localização e
 tags: ["Flutter","Dependências","Geolocalização","Arquitetura","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/replacing-an-unmaintained-background-location-plugin-pt.webp"
 ---
 
 ## O contexto

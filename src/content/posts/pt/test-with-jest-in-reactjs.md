@@ -4,6 +4,7 @@ date: "2023-07-02"
 summary: "Nesse post exploramos o uso do Jest para testes no ReactJS, abordando a instalação, exemplos de testes para componentes básicos, com estado e propriedades, e chamadas assíncronas. O Jest simplifica o processo de teste, garantindo a correta funcionalidade do código."
 tags: ["React","Testes","Front-end"]
 draft: false
+cover: "/images/covers/test-with-jest-in-reactjs-pt.webp"
 ---
 
 # Introdução

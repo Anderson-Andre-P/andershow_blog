@@ -4,6 +4,7 @@ date: "2023-07-10"
 summary: "Neste post, exploramos exemplos práticos de uso dos Hooks useState, useEffect e useContext para o gerenciamento de estado, efeitos colaterais e contexto, respectivamente. "
 tags: ["React","Hooks","Front-end"]
 draft: false
+cover: "/images/covers/react-hooks-pt.webp"
 ---
 
 # Introdução

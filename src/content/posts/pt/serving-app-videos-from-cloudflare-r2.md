@@ -5,6 +5,7 @@ summary: "Um app B2C em Flutter mostrava centenas de vídeos curtos, e a mídia 
 tags: ["Flutter","Cloudflare R2","Cache","Desempenho","Desenvolvimento Mobile"]
 draft: false
 updated: "2026-11-25"
+cover: "/images/covers/serving-app-videos-from-cloudflare-r2-pt.webp"
 ---
 
 ## O problema
