@@ -25,9 +25,10 @@ const [first, ...rest] = projects;
 			<button class="chip chip--active" type="button" data-filter="">{t.projects.all}</button>
 			{categories.map((category) => <button class="chip" type="button" data-filter={category}>{category}</button>)}
 		</div>
+		<h2 class="sr-only">{t.nav.projects}</h2>
 		<div class="grid-3" data-grid>
-			{first && <ProjectCard project={first} {locale} wide />}
-			{rest.map((project) => <ProjectCard {project} {locale} />)}
+			{first && <ProjectCard project={first} {locale} wide priority />}
+			{rest.map((project, i) => <ProjectCard {project} {locale} priority={i < 3} />)}
 		</div>
 	</div>
 </BaseLayout>

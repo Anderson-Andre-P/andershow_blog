@@ -27,19 +27,22 @@ const pageHref = (n: number) => localePath(locale, n === 1 ? '/blog' : `/blog/pa
 			<p class="page-lead">{t.blog.intro}</p>
 		</div>
 		<SearchBox {locale} />
-		<div class="chips" role="list">
-			<span class="chip chip--active" role="listitem">{t.blog.all}</span>
+		<ul class="chips" aria-label={t.tags.allTags}>
+			<li><span class="chip chip--active" aria-current="true">{t.blog.all}</span></li>
 			{
 				topTags.map((tag) => (
-					<a class="chip" role="listitem" href={localePath(locale, `/tags/${tag.slug}`)}>
-						{tag.tag}
-					</a>
+					<li>
+						<a class="chip" href={localePath(locale, `/tags/${tag.slug}`)}>
+							{tag.tag}
+						</a>
+					</li>
 				))
 			}
-			<a class="chip" href={localePath(locale, '/tags')}>{t.tags.allTags}</a>
-		</div>
+			<li><a class="chip" href={localePath(locale, '/tags')}>{t.tags.allTags}</a></li>
+		</ul>
+		<h2 class="sr-only">{t.nav.blog}</h2>
 		<div class="grid-3">
-			{visible.map((post) => <PostCard {post} {locale} />)}
+			{visible.map((post, i) => <PostCard {post} {locale} priority={i < 3} />)}
 		</div>
 		<Pagination {locale} {page} {totalPages} href={pageHref} />
 	</div>

@@ -7,15 +7,17 @@ import Icon from './Icon.astro';
 interface Props {
 	post: Post;
 	locale: Locale;
+	/** Above the fold: load the cover right away. */
+	priority?: boolean;
 }
-const { post, locale } = Astro.props;
+const { post, locale, priority = false } = Astro.props;
 const t = ui[locale];
 const href = localePath(locale, `/blog/${post.slug}`);
 ---
 
 <article class="card post-card">
 	<div class="cover">
-		{post.data.cover ? <img src={post.data.cover} alt="" loading="lazy" width="322" height="168" /> : <Icon name={postIcon(post.data.tags)} />}
+		{post.data.cover ? <img src={post.data.cover} alt="" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" width="322" height="168" /> : <Icon name={postIcon(post.data.tags)} />}
 	</div>
 	{
 		post.data.tags.length > 0 && (

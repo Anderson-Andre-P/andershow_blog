@@ -8,8 +8,10 @@ interface Props {
 	locale: Locale;
 	/** Wide card used for the highlighted project. */
 	wide?: boolean;
+	/** Above the fold: load the cover right away. */
+	priority?: boolean;
 }
-const { project, locale, wide = false } = Astro.props;
+const { project, locale, wide = false, priority = false } = Astro.props;
 const t = ui[locale];
 const { data } = project;
 const href = localePath(locale, `/projects/${project.slug}`);
@@ -18,7 +20,7 @@ const preview = data.cover ?? data.previewScreens[0];
 
 <article class:list={['card', 'project-card', { 'project-card--wide': wide }]}>
 	<div class="cover">
-		{preview ? <img src={preview} alt="" loading="lazy" /> : <Icon name={data.icon as any} />}
+		{preview ? <img src={preview} alt="" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" /> : <Icon name={data.icon as any} />}
 	</div>
 	<div class="project-card__body">
 		<span class="badge">{data.category}</span>
