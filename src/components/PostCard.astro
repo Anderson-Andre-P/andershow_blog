@@ -1,6 +1,7 @@
 ---
 import { formatDate, localePath, ui, type Locale } from '../i18n';
 import type { Post } from '../lib/content';
+import { postIcon } from '../lib/post-icon';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -14,7 +15,7 @@ const href = localePath(locale, `/blog/${post.slug}`);
 
 <article class="card post-card">
 	<div class="cover">
-		{post.data.cover ? <img src={post.data.cover} alt="" loading="lazy" width="322" height="168" /> : <Icon name="pin" />}
+		{post.data.cover ? <img src={post.data.cover} alt="" loading="lazy" width="322" height="168" /> : <Icon name={postIcon(post.data.tags)} />}
 	</div>
 	{
 		post.data.tags.length > 0 && (
