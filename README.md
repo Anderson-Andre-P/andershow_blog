@@ -1,63 +1,64 @@
-# Astro Starter Kit: Blog
+# Andershow
 
-```sh
-npm create astro@latest -- --template blog
+Personal site and blog of Anderson Eleutério: portfolio, case studies, posts, about and contact, in English and Portuguese, with light and dark themes. Built with [Astro](https://astro.build) and managed with the [Keystatic](https://keystatic.com) CMS.
+
+The design lives in the `Style&Guide.figcraft` file (pages `Blog · …`).
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:4321, CMS at http://localhost:4321/keystatic
+npm run build      # static site in dist/
+npm run preview    # serve dist/ locally
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Node 22.23.4 or newer is required. Fonts (Inter and JetBrains Mono) are downloaded from Fontsource the first time you run the dev server or a build, then cached.
 
-Features:
+## Languages
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+English is the default and lives at `/`; Portuguese lives under `/pt/`. The language menu in the header links to the same page in the other language (to the blog index when a post has no translation). Interface text is in `src/i18n/ui.ts`.
 
-## 🚀 Project Structure
+## Editing content (Keystatic)
 
-Inside of your Astro project, you'll see the following folders and files:
+Start `npm run dev` and open `/keystatic`. The CMS edits plain files in `src/content/`, so every change is a file in git: review it with `git diff`, commit it and deploy.
+
+| In the CMS | Files | Notes |
+|---|---|---|
+| Posts (English / Português) | `src/content/posts/<locale>/<slug>.md` | Title, date, summary, tags, cover, draft. Give every part of a series the same **Series** name and a **Part number** |
+| Projects (English / Português) | `src/content/projects/<locale>/<slug>.md` | Case studies. Put the series name in **Blog series** to link a project to its posts |
+| Experience, Education, Recommendations | `src/content/<name>/*.json` | One file per entry; **Order** 1 is shown first. English and Portuguese texts side by side |
+| Site settings, Skills | `src/content/settings/*.json` | Email, social links, resume path, home page numbers |
+| About (English / Português) | `src/content/pages/about-<locale>.md` | Name, role, bio |
+
+A new post needs a file in each language folder to appear in both languages. Posts with `draft` ticked are not published. Images uploaded in the editor go to `public/images/`.
+
+### Screenshot strips
+
+A paragraph made only of images whose path contains `/screens/` becomes a horizontal strip. If `/screens/dark/<same file>` exists in `public/`, that image is used in the dark theme.
+
+## Search, contact and theme
+
+- **Search** is client-side: `/search-index.json` is generated at build time from posts and projects, no service needed.
+- **Contact** validates in the browser and opens the visitor's email app with the message filled in (`mailto:`). There is no backend.
+- **Theme** is light, dark or system (header menu), saved in `localStorage`.
+
+## Deploy
+
+`npm run build` produces a fully static `dist/` folder: upload it to any static host (the site was planned for Netlify).
+
+The CMS is a development tool: `/keystatic` is only enabled in `astro dev` (see `astro.config.mjs`), so the production build needs no adapter. If you later want to edit in production, Keystatic needs an adapter, server rendering for its routes and GitHub storage (`storage: { kind: 'github' }` in `keystatic.config.ts`); that is a separate setup and adds a dependency.
+
+## Project layout
 
 ```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+keystatic.config.ts      CMS schema
+src/content.config.ts    how Astro reads the same files
+src/content/             posts, projects, profile data (edited by the CMS)
+src/i18n/                locales, interface text, path helpers
+src/lib/                 content helpers, rehype plugin for screenshot strips
+src/layouts, components  base layout, header, footer, cards
+src/views/               shared page bodies
+src/pages/[...locale]/   every page, once for both languages
+public/                  images, favicons, resume
 ```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
