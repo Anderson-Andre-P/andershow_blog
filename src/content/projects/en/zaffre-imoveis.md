@@ -26,7 +26,10 @@ Zaffre Imóveis is a real estate app for finding and managing properties. It was
 - **Profile page.**
 - **Push notifications** with Firebase Cloud Messaging.
 
-<div class="screens"><img class="screen" src="/images/projects/zaffre-imoveis/screens/onboarding.webp" alt="Onboarding" width="540" height="1028" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/sign-in.webp" alt="Sign in" width="540" height="1028" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/home.webp" alt="Home" width="540" height="1172" loading="lazy"><img class="screen" src="/images/projects/zaffre-imoveis/screens/home-dark.webp" alt="Home, dark theme" width="540" height="1172" loading="lazy"></div>
+![Onboarding](/images/projects/zaffre-imoveis/screens/onboarding.webp)
+![Sign in](/images/projects/zaffre-imoveis/screens/sign-in.webp)
+![Home](/images/projects/zaffre-imoveis/screens/home.webp)
+![Home, dark theme](/images/projects/zaffre-imoveis/screens/home-dark.webp)
 
 ## Technical decisions
 

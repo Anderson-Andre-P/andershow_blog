@@ -24,7 +24,8 @@ A small app that shows, in a friendly way, whether a password is strong or weak,
   - password requirements;
   - clear error messages.
 
-<div class="screens"><img class="screen" src="/images/projects/strong-password/screens/weak.webp" alt="Weak password" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/strong-password/screens/strong.webp" alt="Strong password" width="540" height="1170" loading="lazy"></div>
+![Weak password](/images/projects/strong-password/screens/weak.webp)
+![Strong password](/images/projects/strong-password/screens/strong.webp)
 
 ## Technical decisions
 

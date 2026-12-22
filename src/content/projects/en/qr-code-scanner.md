@@ -24,7 +24,10 @@ A QR code app that reads and generates codes. It reads codes on labels, flyers a
 - **Saving** codes to the gallery.
 - **Light and dark themes**, with no ads.
 
-<div class="screens"><img class="screen" src="/images/projects/qr-code-scanner/screens/home.webp" alt="Home" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/qr-code-scanner/screens/scan.webp" alt="Reading a QR code" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/qr-code-scanner/screens/generated.webp" alt="Generated QR code" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/qr-code-scanner/screens/theme.webp" alt="Theme settings" width="540" height="1170" loading="lazy"></div>
+![Home](/images/projects/qr-code-scanner/screens/home.webp)
+![Reading a QR code](/images/projects/qr-code-scanner/screens/scan.webp)
+![Generated QR code](/images/projects/qr-code-scanner/screens/generated.webp)
+![Theme settings](/images/projects/qr-code-scanner/screens/theme.webp)
 
 ## Technical decisions
 

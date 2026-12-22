@@ -25,7 +25,9 @@ A Flutter app focused on the first minutes of a user's experience: an onboarding
   - password requirements;
   - clear error messages pointing to what needs fixing.
 
-<div class="screens"><img class="screen" src="/images/projects/onboarding-and-sign-in/screens/onboarding.webp" alt="Onboarding" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/onboarding-and-sign-in/screens/sign-in.webp" alt="Sign in" width="540" height="1170" loading="lazy"><img class="screen" src="/images/projects/onboarding-and-sign-in/screens/sign-in-validation.webp" alt="Sign in with validation" width="540" height="1170" loading="lazy"></div>
+![Onboarding](/images/projects/onboarding-and-sign-in/screens/onboarding.webp)
+![Sign in](/images/projects/onboarding-and-sign-in/screens/sign-in.webp)
+![Sign in with validation](/images/projects/onboarding-and-sign-in/screens/sign-in-validation.webp)
 
 ## Technical decisions
 
