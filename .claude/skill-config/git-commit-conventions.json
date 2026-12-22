@@ -1,0 +1,10 @@
+{
+  "language": "en",
+  "types": ["feat", "fix", "chore", "docs", "refactor", "perf", "test", "build", "style"],
+  "forbiddenTrailers": ["Co-Authored-By", "Generated with"],
+  "localOnly": true,
+  "prAllowedBases": [],
+  "commitSpecsAfterApproval": true,
+  "roadmapInClosingCommit": false,
+  "analyze": "npm run build"
+}
