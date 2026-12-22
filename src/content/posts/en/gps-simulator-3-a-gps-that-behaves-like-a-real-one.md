@@ -71,7 +71,8 @@ The published bearing is the bearing of the segment, so it changes instantly at 
 
 The basic unit is the _tick_: one published position, carrying latitude, longitude, speed, bearing, accuracy and time. The default interval is **1 s**, and you can choose 0.5 s, 1 s, 2 s or 5 s in the settings.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Simulation settings" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Simulation settings" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/tick-interval.webp" alt="Tick interval" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/tick-interval.webp" alt="Tick interval" width="540" height="1200" loading="lazy"></div>
+![Simulation settings](/images/projects/gps-simulator/screens/settings-simulation.webp)
+![Tick interval](/images/projects/gps-simulator/screens/tick-interval.webp)
 
 The interval is handed to the foreground service as a repeating event (`ForegroundTaskEventAction.repeat(plan.tickMillis)`), and the handler that runs on every event is short enough to quote in full:
 
@@ -124,7 +125,8 @@ The tests pin this down: changing one switch of the City profile makes it `custo
 
 These settings are choices **made by the person**, not read from the map. That fits the rule of this series: what looks real and comes from the map (altitude, tunnels) only uses real data, and what is equipment imperfection is configured explicitly.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/accuracy-profile.webp" alt="Accuracy profile" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/accuracy-profile.webp" alt="Accuracy profile" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/position-noise.webp" alt="Position noise" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/position-noise.webp" alt="Position noise" width="540" height="1200" loading="lazy"></div>
+![Accuracy profile](/images/projects/gps-simulator/screens/accuracy-profile.webp)
+![Position noise](/images/projects/gps-simulator/screens/position-noise.webp)
 
 ## Position noise
 
@@ -197,7 +199,9 @@ test('slows before a right-angle turn', () {
 
 Each of the six vehicles has a default speed: car and motorcycle 40 km/h, truck 35, bus 30, bicycle 15 and on foot 5. You can change each one on the default speeds screen, and a button restores the original values. When you pick the vehicle on the map, the speed comes from that value, clamped to 0–140 km/h, and you can adjust it freely from there, even during the simulation. A speed of 0 doesn't stop the run: the vehicle stays where it is while the clock keeps going, and a test covers that case.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/default-speeds.webp" alt="Default speeds" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/default-speeds.webp" alt="Default speeds" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Paused" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Paused" width="540" height="1200" loading="lazy"></div>
+![Default speeds](/images/projects/gps-simulator/screens/default-speeds.webp)
+![Simulating](/images/projects/gps-simulator/screens/simulating.webp)
+![Paused](/images/projects/gps-simulator/screens/paused.webp)
 
 ## The parked point that drifts
 
@@ -224,7 +228,8 @@ The speed and bearing published in that case are those of the last displacement,
 
 The tests describe the behavior I wanted: over 600 ticks at medium noise the fix never goes beyond 8 m from the center, the median distance between two consecutive fixes is under 2 m, the speed matches the displacement, and two runs with the same noise produce the same sequence of points. One more test is the reason the offset is part of the saved state: after serializing the progress and restoring it, the next fix is within a centimeter of the one the uninterrupted run would have produced, so a service restart doesn't make a parked phone teleport back to the center.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/teleport.webp" alt="Teleport" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/teleport.webp" alt="Teleport" width="540" height="1200" loading="lazy"></div>
+![Favorite places](/images/projects/gps-simulator/screens/favorites.webp)
+![Teleport](/images/projects/gps-simulator/screens/teleport.webp)
 
 ## Geofence scenario
 
@@ -269,7 +274,7 @@ Two limits to be aware of. The line is always a straight west-to-east crossing t
 
 Background location bugs show up exactly when the screen turns off. That's why the simulation doesn't run on the UI isolate: it lives in a **foreground service of type `location`**, with its own isolate and a wake lock, which keeps going with the screen off and even with the app closed. The service handler loads the plan and the saved progress from the plugin's storage when it starts, so it doesn't depend on the app being alive. The notification shows the progress and has pause and stop buttons.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notification" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notification" width="540" height="1200" loading="lazy"></div>
+![Notification](/images/projects/gps-simulator/screens/notification.webp)
 
 When paused, the engine only increments the tick counter, and the service **keeps publishing the last position**, with speed 0, as a stationary phone would, instead of going silent. That keeps the app under test from reading the pause as a loss of signal. The same goes for a finished run: it keeps publishing its last position until it's stopped. Because the noise of a moving fix depends on the tick, a paused vehicle still jitters around its point, the way a real receiver does.
 

@@ -62,7 +62,7 @@ As duas propriedades que dependem do provedor são as que fazem cada um parecer 
 
 Os dois provedores podem ser ligados e desligados separadamente nas configurações (o plano carrega uma opção `gps` e outra `network`, e só os ativados são registrados). Isso ajuda a testar um app que confia só no GPS, ou um que recorre à rede quando o GPS some.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Provedores de GPS e de rede nas configurações" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Provedores de GPS e de rede nas configurações" width="540" height="1200" loading="lazy"></div>
+![Provedores de GPS e de rede nas configurações](/images/projects/gps-simulator/screens/settings-simulation.webp)
 
 ### Publicando uma posição
 
@@ -163,7 +163,10 @@ Esse último ponto tem uma utilidade. Se o Android encerra o serviço por qualqu
 
 O serviço também desenha a **notificação** que o Android exige. Usei a exigência como recurso: ela mostra o estado, o nome da rota, o tempo decorrido, a distância e a velocidade, com um botão de pausar (ou retomar) e um de parar. Os botões passam pelo mesmo caminho de comandos do app, então funcionam com a tela desligada.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulando" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulando" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Pausada" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Pausada" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notificação" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notificação" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/stop-dialog.webp" alt="Confirmar a parada" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/stop-dialog.webp" alt="Confirmar a parada" width="540" height="1200" loading="lazy"></div>
+![Simulando](/images/projects/gps-simulator/screens/simulating.webp)
+![Pausada](/images/projects/gps-simulator/screens/paused.webp)
+![Notificação](/images/projects/gps-simulator/screens/notification.webp)
+![Confirmar a parada](/images/projects/gps-simulator/screens/stop-dialog.webp)
 
 Quando o comando de parar chega, o handler desliga os provedores no `onDestroy`. Como rede de segurança, o `stop()` do lado do app espera algumas vezes o serviço terminar sozinho e, se ele ainda estiver rodando, encerra o serviço e desativa os provedores por conta própria, para que um serviço travado não deixe posições falsas para trás.
 
@@ -177,7 +180,11 @@ Aqui tomei uma decisão que virou regra para todas as permissões: antes de leva
 - **Notificações** mantêm na tela os botões de pausar e parar.
 - **Bateria** evita que o sistema corte a simulação em segundo plano.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/permissions.webp" alt="Permissões" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/permissions.webp" alt="Permissões" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/location-dialog.webp" alt="Por que pede a localização" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/location-dialog.webp" alt="Por que pede a localização" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notifications-dialog.webp" alt="Por que pede notificações" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notifications-dialog.webp" alt="Por que pede notificações" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/battery-dialog.webp" alt="Por que pede a bateria" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/battery-dialog.webp" alt="Por que pede a bateria" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/permissions-granted.webp" alt="Tudo concedido" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/permissions-granted.webp" alt="Tudo concedido" width="540" height="1200" loading="lazy"></div>
+![Permissões](/images/projects/gps-simulator/screens/permissions.webp)
+![Por que pede a localização](/images/projects/gps-simulator/screens/location-dialog.webp)
+![Por que pede notificações](/images/projects/gps-simulator/screens/notifications-dialog.webp)
+![Por que pede a bateria](/images/projects/gps-simulator/screens/battery-dialog.webp)
+![Tudo concedido](/images/projects/gps-simulator/screens/permissions-granted.webp)
 
 Quando uma permissão é pedida e não concedida, a tela marca aquele item em vermelho, para a pessoa ver qual está faltando em vez de um erro genérico. A permissão de localização que peço é a "durante o uso", porque o app só precisa da posição real na tela.
 
@@ -191,7 +198,9 @@ A segunda etapa é a que o app não consegue fazer pela pessoa: não existe API 
 
 O plugin ajuda nos dois primeiros. O `isDeveloperOptionsEnabled` lê o `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED`. O botão de abrir é um só, com dois comportamentos: enquanto as Opções do desenvolvedor estão desligadas, ele abre a tela "Sobre o telefone", onde fica o número da versão, e, depois de ligadas, abre as Opções do desenvolvedor direto. Se o aparelho não tem essa tela (uma `ActivityNotFoundException`), a chamada devolve `false` e o app mostra uma mensagem em vez de não fazer nada. Um botão de conferir lê o estado real pela verificação do `AppOpsManager` mostrada antes e responde com sucesso, ou com "Ainda não detectamos o Simulador de GPS como app de local fictício. Confira o passo 3."
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/mock-app.webp" alt="App de local fictício" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/mock-app.webp" alt="App de local fictício" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/ready.webp" alt="Tudo pronto" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/ready.webp" alt="Tudo pronto" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/map.webp" alt="Mapa e barra inferior" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/map.webp" alt="Mapa e barra inferior" width="540" height="1200" loading="lazy"></div>
+![App de local fictício](/images/projects/gps-simulator/screens/mock-app.webp)
+![Tudo pronto](/images/projects/gps-simulator/screens/ready.webp)
+![Mapa e barra inferior](/images/projects/gps-simulator/screens/map.webp)
 
 ### Teste você mesmo
 

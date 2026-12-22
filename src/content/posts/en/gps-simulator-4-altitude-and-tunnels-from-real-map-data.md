@@ -141,7 +141,8 @@ if (msl != null) applyAltitude(location, msl, vertical)
 
 The terrain profile is saved with the route, in compact parallel arrays (`d` distances, `h` heights, `env` environments) plus the source and a flag that says whether the tunnels were read for the whole line. So the server is queried once per route, not on every simulation, and a saved route keeps working offline with the altitude it already had. A round trip with its own return geometry gets its own profile for the way back; without one, the way back reads the outbound profile backwards. On the route screen the summary shows the result: where the altitude came from (terrain or file) and how many tunnels the line crosses.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-route-open.webp" alt="Saved route details" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-route-open.webp" alt="Saved route details" width="540" height="1200" loading="lazy"></div>
+![Route with altitude and tunnels](/images/projects/gps-simulator/screens/route.webp)
+![Saved route details](/images/projects/gps-simulator/screens/saved-route-open.webp)
 
 ## The geoid detail
 
@@ -197,7 +198,8 @@ By default, terrain comes from the public Valhalla server run by the FOSSGIS com
 - **The address is a setting.** The "Terrain server" screen lets you change the URL, and it has a **test connection** button that asks the height of a point in São Paulo, and the required credit ("Valhalla · data © OpenStreetMap") is shown on the screen. Next to the field, a note says that the public server doesn't guarantee availability and that a large team should use its own.
 - **It can be turned off.** With "Map altitude and tunnels" disabled, routes are created without any terrain query, and the fixes go out without altitude.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/terrain-server.webp" alt="Terrain server" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/terrain-server.webp" alt="Terrain server" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Settings: simulation" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Settings: simulation" width="540" height="1200" loading="lazy"></div>
+![Terrain server](/images/projects/gps-simulator/screens/terrain-server.webp)
+![Settings: simulation](/images/projects/gps-simulator/screens/settings-simulation.webp)
 
 If your team has many testers, running a Valhalla instance is the sensible path. The app only needs the two endpoints above, and the "test connection" button tells you whether the address answers.
 
@@ -207,7 +209,7 @@ The same care applies to the map that draws the route. The history is short: Ope
 
 For Google Maps to work, I had to set up a key in the [Google Cloud Console](https://console.cloud.google.com/): create a project, enable the **Maps SDK for Android** and generate an API key, restricted to the app package and to the SHA-1 of the debug and release signing keys. The key stays out of git, in `android/local.properties` (`MAPS_API_KEY=...`) or in an environment variable of the same name. Without it, the SDK draws only an empty background and logs an authorization error (`Authorization failure`). It's a simple setup, but easy to forget when running the app on a new machine, which is exactly why the key-free OpenStreetMap option is useful.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-map.webp" alt="Settings: map" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-map.webp" alt="Settings: map" width="540" height="1200" loading="lazy"></div>
+![Settings: map](/images/projects/gps-simulator/screens/settings-map.webp)
 
 ## Checking it yourself
 
@@ -220,7 +222,7 @@ You shouldn't take my word for any of this. Here is a way to verify the pipeline
 5. **Cross a tunnel.** While the route is inside a tunnel, the status chip says "No signal · tunnel" and the app under test stops receiving fixes. At the exit, they come back.
 6. **Break it on purpose.** In the settings, point the terrain server to an address that doesn't exist and build a new route. You should see "Altitude and tunnels unavailable" with a retry button, and the live screen should show the altitude as "Unavailable". That is the rule working: no data, no number.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"></div>
+![Simulating](/images/projects/gps-simulator/screens/simulating.webp)
 
 ## What I learned
 

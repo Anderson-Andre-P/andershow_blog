@@ -28,7 +28,9 @@ The home screen widget became four, each for a different use:
 
 All four declare `resizeMode="horizontal|vertical"` and `updatePeriodMillis="0"`, and each has a description for the picker and a `previewLayout`, so the picker shows the real layout instead of a blank card. The line and the quick control stretch only up to 120dp tall; the panel and the map can grow much more. All of them use the app's colors and font.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widget-picker.webp" alt="Widget picker" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widget-picker.webp" alt="Widget picker" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widgets.webp" alt="Simulation, quick control and panel" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widgets.webp" alt="Simulation, quick control and panel" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widget-map.webp" alt="Live map" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widget-map.webp" alt="Live map" width="540" height="1200" loading="lazy"></div>
+![Widget picker](/images/projects/gps-simulator/screens/widget-picker.webp)
+![Simulation, quick control and panel](/images/projects/gps-simulator/screens/widgets.webp)
+![Live map](/images/projects/gps-simulator/screens/widget-map.webp)
 
 The widgets also change with the state. With nothing running, the panel shows the last route and offers to start it again. In a teleport, which has no route to fill, the progress bar goes away and the figures become speed, time and position. When a run has no saved name, the state becomes the title instead of being repeated above it. These are small decisions, but they're what keeps a 4x1 strip readable.
 
@@ -66,7 +68,9 @@ Writing happens in two rhythms:
 
 The same `idle` view is written when the app opens with no run active and when a run ends, which is why the widgets go back to "last route" by themselves. With `updatePeriodMillis="0"` there is no system refresh at all: if nobody writes, nothing changes. The periodic refresh Android offers is far too slow for a simulation tick anyway, so the app pushes updates itself while the run lasts.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="The run in the app" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="The run in the app" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Paused, in the app" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Paused, in the app" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notification, same lines as the widgets" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notification, same lines as the widgets" width="540" height="1200" loading="lazy"></div>
+![The run in the app](/images/projects/gps-simulator/screens/simulating.webp)
+![Paused, in the app](/images/projects/gps-simulator/screens/paused.webp)
+![Notification, same lines as the widgets](/images/projects/gps-simulator/screens/notification.webp)
 
 ## Buttons that don't open the app
 
@@ -157,7 +161,8 @@ return null
 
 Using OpenStreetMap here also has a privacy side. The widget asks for tiles around the route even when the app is using Google Maps, so the privacy policy inside the app says it: the tiles around the route and the simulated position, kept on the phone for up to 7 days.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-map.webp" alt="Map settings" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-map.webp" alt="Map settings" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/privacy-sections.webp" alt="The widget in the privacy policy" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/privacy-sections.webp" alt="The widget in the privacy policy" width="540" height="1200" loading="lazy"></div>
+![Map settings](/images/projects/gps-simulator/screens/settings-map.webp)
+![The widget in the privacy policy](/images/projects/gps-simulator/screens/privacy-sections.webp)
 
 ## Fitting through a binder, and staying current
 

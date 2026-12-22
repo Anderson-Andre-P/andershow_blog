@@ -24,7 +24,9 @@ The notification has pause and stop, and the home screen widgets (the subject of
 - the favorite places, to **jump** to one of them with a tap;
 - a button to open the simulator and another to collapse the panel into a bubble.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/floating-panel.webp" alt="Floating panel over Google Maps" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/floating-panel.webp" alt="Floating panel over Google Maps" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/joystick.webp" alt="Joystick in use" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/joystick.webp" alt="Joystick in use" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/panel-bubble.webp" alt="Panel collapsed" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/panel-bubble.webp" alt="Panel collapsed" width="540" height="1200" loading="lazy"></div>
+![Floating panel over Google Maps](/images/projects/gps-simulator/screens/floating-panel.webp)
+![Joystick in use](/images/projects/gps-simulator/screens/joystick.webp)
+![Panel collapsed](/images/projects/gps-simulator/screens/panel-bubble.webp)
 
 ## When it shows up
 
@@ -225,7 +227,8 @@ SimulationProgress jumpTo(SimulationProgress p, GeoPoint point) =>
 
 There is no route between the two points: the position is simply somewhere else on the next tick, and from there it drifts like a parked phone. For a test, that is the fastest way to see what an app does when the position changes suddenly, like a person who lands in another city or a GPS that recovers after a long time without signal. When there are no favorites yet, the panel shows a short text pointing to the app instead of an empty row.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/teleport.webp" alt="Teleport" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/teleport.webp" alt="Teleport" width="540" height="1200" loading="lazy"></div>
+![Favorite places](/images/projects/gps-simulator/screens/favorites.webp)
+![Teleport](/images/projects/gps-simulator/screens/teleport.webp)
 
 ## Dragging, the bubble and staying inside the screen
 
@@ -251,7 +254,8 @@ The panel needs the "Display over other apps" permission, which lives on an Andr
 2. If it isn't, the simulator opens a dialog explaining what it's for, in the app's language, before sending the person to Android.
 3. When the person confirms, the app requests the permission. If it is granted, the switch turns on by itself. If not, a second dialog says the panel is off and what to do to turn it on later.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Settings: simulation" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Settings: simulation" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/overlay-dialog.webp" alt="Why it asks for the overlay" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/overlay-dialog.webp" alt="Why it asks for the overlay" width="540" height="1200" loading="lazy"></div>
+![Settings: simulation](/images/projects/gps-simulator/screens/settings-simulation.webp)
+![Why it asks for the overlay](/images/projects/gps-simulator/screens/overlay-dialog.webp)
 
 That became a rule for every permission in the app: location, notifications, battery and overlay, each with its own dialog before the system screen opens. If the person says no, the app keeps working, just without the panel. And since the permission can change while the app is closed, the panel checks it again before every render, as seen above, and removes the window inside a `try` in case it goes away between the check and the moment the window is added.
 

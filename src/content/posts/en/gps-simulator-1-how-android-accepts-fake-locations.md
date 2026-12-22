@@ -62,7 +62,7 @@ The two flags that depend on the provider are the ones that make each one look l
 
 The two providers can be switched on and off separately in the settings (the plan carries a `gps` and a `network` flag, and only the enabled ones are registered). That helps when testing an app that trusts only the GPS, or one that falls back to the network when the GPS is gone.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="GPS and network providers in the settings" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="GPS and network providers in the settings" width="540" height="1200" loading="lazy"></div>
+![GPS and network providers in the settings](/images/projects/gps-simulator/screens/settings-simulation.webp)
 
 ### Publishing one position
 
@@ -163,7 +163,10 @@ That last point has a use. If Android kills the service for any reason that isn'
 
 The service also draws the **notification** that Android requires. I used that requirement as a feature: it shows the state, the name of the route, the elapsed time, the distance and the speed, with a pause (or resume) button and a stop button. The buttons go through the same command path as the app, so they work with the screen off.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulating" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Paused" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Paused" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notification" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notification" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/stop-dialog.webp" alt="Stop confirmation" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/stop-dialog.webp" alt="Stop confirmation" width="540" height="1200" loading="lazy"></div>
+![Simulating](/images/projects/gps-simulator/screens/simulating.webp)
+![Paused](/images/projects/gps-simulator/screens/paused.webp)
+![Notification](/images/projects/gps-simulator/screens/notification.webp)
+![Stop confirmation](/images/projects/gps-simulator/screens/stop-dialog.webp)
 
 When the stop command arrives, the handler turns the providers off in `onDestroy`. As a safety net, the app-side `stop()` waits a few times for the service to finish on its own, and if it is still running it stops the service and disables the providers itself, so a stuck service can't leave fake positions behind.
 
@@ -177,7 +180,11 @@ Here I made a decision that became a rule for every permission: before taking th
 - **Notifications** keep the pause and stop buttons on screen.
 - **Battery** keeps the system from cutting the simulation off in the background.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/permissions.webp" alt="Permissions" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/permissions.webp" alt="Permissions" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/location-dialog.webp" alt="Why it asks for location" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/location-dialog.webp" alt="Why it asks for location" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notifications-dialog.webp" alt="Why it asks for notifications" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notifications-dialog.webp" alt="Why it asks for notifications" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/battery-dialog.webp" alt="Why it asks about the battery" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/battery-dialog.webp" alt="Why it asks about the battery" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/permissions-granted.webp" alt="All granted" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/permissions-granted.webp" alt="All granted" width="540" height="1200" loading="lazy"></div>
+![Permissions](/images/projects/gps-simulator/screens/permissions.webp)
+![Why it asks for location](/images/projects/gps-simulator/screens/location-dialog.webp)
+![Why it asks for notifications](/images/projects/gps-simulator/screens/notifications-dialog.webp)
+![Why it asks about the battery](/images/projects/gps-simulator/screens/battery-dialog.webp)
+![All granted](/images/projects/gps-simulator/screens/permissions-granted.webp)
 
 When a permission is asked for and not granted, the screen marks that item in red, so the person sees which one is missing instead of a generic failure. The location permission I ask for is the "while in use" one, because the app only needs the real position on screen.
 
@@ -191,7 +198,9 @@ The second step is the one the app can't do for the person: there is no API for 
 
 The plugin helps with the first two. `isDeveloperOptionsEnabled` reads `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED`. The "open" button is one button with two behaviors: while Developer options are off it opens the "About phone" screen, where the build number is, and once they're on it opens Developer options directly. If the device has no such screen (an `ActivityNotFoundException`), the call returns `false` and the app shows a message instead of doing nothing. A "check" button reads the real state through the `AppOpsManager` check shown before and answers with success, or with "GPS Simulator is not the mock location app yet. Check step 3."
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/mock-app.webp" alt="Mock location app" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/mock-app.webp" alt="Mock location app" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/ready.webp" alt="All set" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/ready.webp" alt="All set" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/map.webp" alt="Map and bottom bar" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/map.webp" alt="Map and bottom bar" width="540" height="1200" loading="lazy"></div>
+![Mock location app](/images/projects/gps-simulator/screens/mock-app.webp)
+![All set](/images/projects/gps-simulator/screens/ready.webp)
+![Map and bottom bar](/images/projects/gps-simulator/screens/map.webp)
 
 ### Try it yourself
 

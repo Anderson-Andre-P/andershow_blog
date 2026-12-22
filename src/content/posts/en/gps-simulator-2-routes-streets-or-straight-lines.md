@@ -21,7 +21,8 @@ There are shortcuts around the map. A button centers the map on the device's rea
 
 You can also **search for an address**. The search uses OpenStreetMap's Nominatim, which is free and needs no key, and its usage policy shapes how the feature behaves: it asks for an identifying `User-Agent`, and for no automatic searches while the person types. So the app only searches when you confirm on the keyboard, sends `GpsSimulator/1.0 (Android)` as the user agent and asks for at most six results. Place names come back in the app's language, because the request carries `accept-language` built from the current language and country (`en-US`, `es-MX`...). Each result has three actions: tapping the row just moves the map there, the star saves it as a favorite, and the pin with a plus adds it as a point.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/map.webp" alt="Map and bottom bar" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/map.webp" alt="Map and bottom bar" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/points.webp" alt="Points from the search" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/points.webp" alt="Points from the search" width="540" height="1200" loading="lazy"></div>
+![Map and bottom bar](/images/projects/gps-simulator/screens/map.webp)
+![Points from the search](/images/projects/gps-simulator/screens/points.webp)
 
 ## Points are not the route
 
@@ -86,7 +87,9 @@ static bool isClosedLine(List<GeoPoint> line) =>
 
 So a loop only restarts from A when the route has more than two points and ends within 50 meters of where it began. Mark A, B, C and tap again near A, and you have a ring. Mark only A and B, and the vehicle goes back and forth between them.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/vehicle.webp" alt="Vehicle and speed" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/vehicle.webp" alt="Vehicle and speed" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/mode.webp" alt="Travel mode" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/mode.webp" alt="Travel mode" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/default-speeds.webp" alt="Default speeds" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/default-speeds.webp" alt="Default speeds" width="540" height="1200" loading="lazy"></div>
+![Vehicle and speed](/images/projects/gps-simulator/screens/vehicle.webp)
+![Travel mode](/images/projects/gps-simulator/screens/mode.webp)
+![Default speeds](/images/projects/gps-simulator/screens/default-speeds.webp)
 
 ## Along the streets or in a straight line
 
@@ -180,7 +183,8 @@ List<GeoPoint> decodePolyline(String encoded) {
 
 Failures are typed: a socket error or a timeout (15 seconds) becomes a `NetworkException`, and a bad status, an unreadable body or a response without a route becomes a `ServerException`. In the settings, a button to **test the connection** just asks for a route between two nearby points in São Paulo and shows whether it worked.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/routing-service.webp" alt="Routing service" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/routing-service.webp" alt="Routing service" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route.webp" alt="Route with altitude and tunnels" width="540" height="1200" loading="lazy"></div>
+![Routing service](/images/projects/gps-simulator/screens/routing-service.webp)
+![Route with altitude and tunnels](/images/projects/gps-simulator/screens/route.webp)
 
 ### The way back is a route too
 
@@ -236,7 +240,8 @@ A route rarely comes out right on the first try. Tapping a marker opens a sheet 
 
 To change _where_ a point is, you drag the marker on the map, and the planner records which one you moved to say it in the warning: "You moved B. Build the route again to update it." Clearing all the points also asks for confirmation, and it never touches the saved routes.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/point.webp" alt="Point options" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/point.webp" alt="Point options" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/clear-dialog.webp" alt="Clear points" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/clear-dialog.webp" alt="Clear points" width="540" height="1200" loading="lazy"></div>
+![Point options](/images/projects/gps-simulator/screens/point.webp)
+![Clear points](/images/projects/gps-simulator/screens/clear-dialog.webp)
 
 ## Saved routes that work offline
 
@@ -259,7 +264,10 @@ Enums are saved by name and read with a default, and the terrain goes in paralle
 
 The list is sorted by save date, newest first, and the search filters by name. Opening a route shows the distance and time of each direction, whether it has a stretch with altitude and tunnels, and the choices made. A route's menu has eight actions: **open on the map**, **simulate now** from point A, rename, duplicate, **export GPX**, share GPX, share KML and delete. Delete asks first and, once confirmed, shows a toast with "Undo" that puts the route back.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/save-route.webp" alt="Save route" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/save-route.webp" alt="Save route" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-routes.webp" alt="Saved routes" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-routes.webp" alt="Saved routes" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-route-open.webp" alt="Saved route details" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-route-open.webp" alt="Saved route details" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route-menu.webp" alt="Route options" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route-menu.webp" alt="Route options" width="540" height="1200" loading="lazy"></div>
+![Save route](/images/projects/gps-simulator/screens/save-route.webp)
+![Saved routes](/images/projects/gps-simulator/screens/saved-routes.webp)
+![Saved route details](/images/projects/gps-simulator/screens/saved-route-open.webp)
+![Route options](/images/projects/gps-simulator/screens/route-menu.webp)
 
 ## GPX, KML and GeoJSON
 
@@ -291,7 +299,8 @@ Not every test needs a route. A **favorite place** is a point with a name, saved
 
 The teleport does two extra things that I did not expect to need. If the point has no height yet, the app reads the real terrain height there, so the published position has altitude like the rest. And it asks Nominatim for the **address of the point** (the reverse search) and shows it on the panel, so you know where you put the phone. Favorites also go to the Android side whenever they change, because the floating panel from [part 5](/blog/gps-simulator-5-floating-panel-over-any-app) lists them and jumps to one with a tap.
 
-<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/favorites.webp" alt="Favorite places" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/teleport.webp" alt="Teleport" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/teleport.webp" alt="Teleport" width="540" height="1200" loading="lazy"></div>
+![Favorite places](/images/projects/gps-simulator/screens/favorites.webp)
+![Teleport](/images/projects/gps-simulator/screens/teleport.webp)
 
 ## Try it yourself
 
