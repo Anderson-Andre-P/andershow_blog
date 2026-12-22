@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
+import { person, website } from '../../lib/seo';
 import ExperienceItem from '../../components/ExperienceItem.astro';
 import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
@@ -29,9 +30,11 @@ const initials = profile.name
 	.map((w) => w[0])
 	.slice(0, 2)
 	.join('');
+const personData = person({ ...profile, email: site.email, sameAs: [site.github, site.linkedin] }, Astro.site!);
+const jsonLd = [website(t.site.name, t.home.intro, locale, Astro.site!), { '@context': 'https://schema.org', ...personData }];
 ---
 
-<BaseLayout locale={locale} title={`${t.site.owner} · ${t.home.tagline}`} description={t.home.intro}>
+<BaseLayout locale={locale} title={`${t.site.owner} · ${t.home.tagline}`} description={t.home.intro} {jsonLd}>
 	<div class="container page">
 		<section class="hero">
 			<div class="hero__intro">

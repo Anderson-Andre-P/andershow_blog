@@ -8,6 +8,7 @@ import { localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
+import { breadcrumbs, project as projectSchema } from '../../../lib/seo';
 
 export async function getStaticPaths() {
 	const paths = [];
@@ -32,6 +33,21 @@ const partTitle = (title: string) => {
 	const text = title.replace(/^[^:]*:\s*/, '');
 	return text.charAt(0).toUpperCase() + text.slice(1);
 };
+const projectPath = localePath(locale, `/projects/${project.slug}`);
+const jsonLd = [
+	projectSchema(
+		{ title: data.title, description: data.description, url: projectPath, image: data.cover ?? screens[0], year: data.year, stack: data.stack, repository: data.linkGithub, locale },
+		Astro.site!,
+	),
+	breadcrumbs(
+		[
+			{ name: t.nav.home, path: localePath(locale, '/') },
+			{ name: t.nav.projects, path: localePath(locale, '/projects') },
+			{ name: data.title, path: projectPath },
+		],
+		Astro.site!,
+	),
+];
 const links = [
 	{ href: data.linkGithub, label: t.projects.viewGithub, primary: true },
 	{ href: data.linkPlayStore, label: t.projects.viewPlayStore },
@@ -40,7 +56,7 @@ const links = [
 ].filter((l) => l.href);
 ---
 
-<BaseLayout locale={locale} title={`${data.title} · ${t.site.name}`} description={data.description} image={data.cover}>
+<BaseLayout locale={locale} title={`${data.title} · ${t.site.name}`} description={data.description} image={data.cover ?? screens[0]} imageAlt={data.title} {jsonLd}>
 	<div class="container page page--narrow">
 		<a class="back-link" href={localePath(locale, '/projects')}><span class="back-link__icon"><Icon name="arrow-left" /></span>{t.common.allProjects}</a>
 

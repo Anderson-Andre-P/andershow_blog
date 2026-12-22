@@ -8,7 +8,9 @@ import RelatedPostCard from '../../../components/RelatedPostCard.astro';
 import { formatDate, localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import site from '../../../content/settings/site.json';
 import { getPosts, getProjects, seriesPosts, slugify } from '../../../lib/content';
+import { blogPosting, breadcrumbs } from '../../../lib/seo';
 
 export async function getStaticPaths() {
 	const paths = [];
@@ -42,9 +44,48 @@ const hasOther = !!(await getEntry('posts', `${other}/${post.slug}`));
 const alternates = { [other]: hasOther ? localePath(other, `/blog/${post.slug}`) : localePath(other, '/blog') };
 const author = (await getEntry('pages', `about-${locale}`))!.data;
 const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+const postPath = localePath(locale, `/blog/${post.slug}`);
+const jsonLd = [
+	blogPosting(
+		{
+			title: post.data.title,
+			description: post.data.summary,
+			url: postPath,
+			image: post.data.cover,
+			published: post.data.date,
+			modified: post.data.updated,
+			tags: post.data.tags,
+			locale,
+			author: { ...author, email: site.email, sameAs: [site.github, site.linkedin] },
+		},
+		Astro.site!,
+	),
+	breadcrumbs(
+		[
+			{ name: t.nav.home, path: localePath(locale, '/') },
+			{ name: t.nav.blog, path: localePath(locale, '/blog') },
+			{ name: post.data.title, path: postPath },
+		],
+		Astro.site!,
+	),
+];
 ---
 
-<BaseLayout locale={locale} title={`${post.data.title} · ${t.site.name}`} description={post.data.summary} image={post.data.cover} type="article" {alternates}>
+<BaseLayout
+	locale={locale}
+	title={`${post.data.title} · ${t.site.name}`}
+	description={post.data.summary}
+	image={post.data.cover}
+	imageAlt={post.data.title}
+	type="article"
+	published={post.data.date}
+	modified={post.data.updated}
+	tags={post.data.tags}
+	author={author.name}
+	translated={hasOther ? [...locales] : [locale]}
+	{alternates}
+	{jsonLd}
+>
 	<div class="container page page--narrow">
 		<a class="back-link" href={localePath(locale, '/blog')}><span class="back-link__icon"><Icon name="arrow-left" /></span>{t.common.backToBlog}</a>
 

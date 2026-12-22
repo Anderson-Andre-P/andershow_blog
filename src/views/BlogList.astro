@@ -19,7 +19,7 @@ const topTags = tagCounts(posts).slice(0, 6);
 const pageHref = (n: number) => localePath(locale, n === 1 ? '/blog' : `/blog/page/${n}`);
 ---
 
-<BaseLayout locale={locale} title={`${t.blog.title} · ${t.site.name}`} description={t.blog.intro}>
+<BaseLayout locale={locale} title={page > 1 ? `${t.blog.title} · ${t.blog.page(page, totalPages)} · ${t.site.name}` : `${t.blog.title} · ${t.site.name}`} description={t.blog.intro}>
 	<div class="container page page--narrow">
 		<div class="heading">
 			<span class="overline">{t.blog.overline}</span>

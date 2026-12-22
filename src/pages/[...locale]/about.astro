@@ -10,6 +10,7 @@ import skills from '../../content/settings/skills.json';
 import { localePath, ui } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { byOrder, localeParams } from '../../lib/content';
+import { breadcrumbs, person } from '../../lib/seo';
 
 export function getStaticPaths() {
 	return localeParams;
@@ -28,9 +29,14 @@ const skillGroups = [...new Set(skills.items.map((skill) => skill.group.en))].ma
 	return { icon: groupIcons[i % groupIcons.length], title: items[0].group[locale], items: items.map((skill) => skill[locale]) };
 });
 const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+const personData = person({ ...profile, email: site.email, sameAs: [site.github, site.linkedin] }, Astro.site!);
+const jsonLd = [
+	{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personData },
+	breadcrumbs([{ name: t.nav.home, path: localePath(locale, '/') }, { name: t.nav.about, path: localePath(locale, '/about') }], Astro.site!),
+];
 ---
 
-<BaseLayout locale={locale} title={`${t.nav.about} · ${t.site.name}`} description={`${profile.name}, ${profile.occupation} · ${profile.company}`}>
+<BaseLayout locale={locale} title={`${t.nav.about} · ${t.site.name}`} description={`${profile.name}, ${profile.occupation} · ${profile.company}`} {jsonLd}>
 	<div class="container page">
 		<section class="intro">
 			{profile.avatar ? (
