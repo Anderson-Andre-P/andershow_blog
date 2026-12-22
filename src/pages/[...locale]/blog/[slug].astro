@@ -133,7 +133,11 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 					)
 				}
 				<a class="card author" href={localePath(locale, '/about')}>
+					{author.avatar ? (
+					<img class="author__avatar" src={author.avatar} alt={author.name} width="36" height="36" />
+				) : (
 					<span class="author__avatar" aria-hidden="true">{initials}</span>
+				)}
 					<span class="author__text"><strong>{author.name}</strong><small>{author.occupation} · Flutter</small></span>
 					<Icon name="external" />
 				</a>
@@ -308,6 +312,7 @@ const initials = author.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 		color: var(--ink);
 	}
 	.author__avatar {
+		object-fit: cover;
 		display: grid;
 		place-items: center;
 		width: 36px;

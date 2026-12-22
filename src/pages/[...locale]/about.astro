@@ -28,7 +28,11 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 <BaseLayout locale={locale} title={`${t.nav.about} · ${t.site.name}`} description={`${profile.name}, ${profile.occupation} · ${profile.company}`}>
 	<div class="container page">
 		<section class="intro">
-			<span class="intro__avatar" aria-hidden="true">{initials}</span>
+			{profile.avatar ? (
+					<img class="intro__avatar" src={profile.avatar} alt={profile.name} width="112" height="112" />
+				) : (
+					<span class="intro__avatar" aria-hidden="true">{initials}</span>
+				)}
 			<div class="intro__text">
 				<h1 class="page-title">{profile.name}</h1>
 				<p class="intro__role">{profile.occupation} · {profile.company}</p>
@@ -85,6 +89,7 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 		gap: 32px;
 	}
 	.intro__avatar {
+		object-fit: cover;
 		display: grid;
 		place-items: center;
 		flex: none;

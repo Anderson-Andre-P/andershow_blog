@@ -53,7 +53,11 @@ const initials = profile.name
 				</div>
 			</div>
 			<aside class="card profile">
-				<span class="profile__avatar" aria-hidden="true">{initials}</span>
+				{profile.avatar ? (
+					<img class="profile__avatar" src={profile.avatar} alt={profile.name} width="112" height="112" />
+				) : (
+					<span class="profile__avatar" aria-hidden="true">{initials}</span>
+				)}
 				<div class="profile__name">
 					<strong>{profile.name}</strong>
 					<span>{profile.occupation}</span>
@@ -185,6 +189,7 @@ const initials = profile.name
 		gap: 20px;
 	}
 	.profile__avatar {
+		object-fit: cover;
 		display: grid;
 		place-items: center;
 		width: 112px;
