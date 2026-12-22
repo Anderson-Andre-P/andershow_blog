@@ -7,7 +7,7 @@ import RecommendationCard from '../../components/RecommendationCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import site from '../../content/settings/site.json';
 import skills from '../../content/settings/skills.json';
-import { ui } from '../../i18n';
+import { localePath, ui } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { byOrder, localeParams } from '../../lib/content';
 
@@ -43,7 +43,7 @@ const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 				<p class="intro__role">{profile.occupation} · {profile.company}</p>
 				<div class="intro__actions">
 					<a class="btn btn--primary" href={site.resume} download><Icon name="download" />{t.common.downloadResume}</a>
-					<a class="btn btn--secondary" href={`mailto:${site.email}`}><Icon name="mail" />{t.common.emailMe}</a>
+					<a class="btn btn--secondary" href={localePath(locale, '/contact')}><Icon name="mail" />{t.common.emailMe}</a>
 				</div>
 			</div>
 		</section>

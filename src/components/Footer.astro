@@ -1,6 +1,6 @@
 ---
 import site from '../content/settings/site.json';
-import { ui, type Locale } from '../i18n';
+import { localePath, ui, type Locale } from '../i18n';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -14,7 +14,7 @@ const t = ui[locale];
 	<div class="container site-footer__bar">
 		<small>{t.common.copyright(new Date().getFullYear())}</small>
 		<nav class="links" aria-label="Social">
-			<a class="btn btn--small" href={`mailto:${site.email}`}><Icon name="mail" />{t.common.email}</a>
+			<a class="btn btn--small" href={localePath(locale, '/contact')}><Icon name="mail" />{t.common.email}</a>
 			<a class="btn btn--small" href={site.github} rel="noopener" target="_blank"><Icon name="external" />{t.common.github}</a>
 			<a class="btn btn--small" href={site.linkedin} rel="noopener" target="_blank"><Icon name="external" />{t.common.linkedin}</a>
 		</nav>
