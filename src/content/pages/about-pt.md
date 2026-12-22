@@ -1,27 +1,26 @@
 ---
 name: "Anderson Eleutério"
-occupation: "Engenheiro Mobile"
+occupation: "Engenheiro de Software Mobile"
 company: "DDMX"
 avatar: "/images/profile-photo.jpg"
 ---
 
-Sou um engenheiro mobile que se importa com o que acontece depois que o app é publicado: como ele é usado em campo, onde quebra e como pode fazer uma operação funcionar melhor.
+Engenheiro de Software Mobile especializado em Flutter, com mais de 4 anos de experiência criando, modernizando e mantendo apps Android e iOS em produção. Atuo em arquitetura mobile, modernização de apps Android legados, sistemas em tempo real, apps offline-first e entrega de ponta a ponta.
 
-Tenho mais de 4 anos de experiência. Na DDMX, mantenho e evoluo sete apps B2B em produção no Google Play e na App Store, da arquitetura e novas funcionalidades a testes, builds e publicações.
+Na DDMX, rearquitetei apps legados com Clean Architecture e BLoC, construí o rastreamento de veículos em tempo real usado em cinco apps em produção e cuido das publicações na App Store e na Play Store. Também arquitetei do zero um novo app B2C em Flutter e liderei o design de UI/UX no Figma.
 
 ## No que eu trabalho
 
-A maior parte do meu trabalho é em logística e IoT industrial:
+- **Arquitetura:** Clean Architecture, módulos por funcionalidade e BLoC, em apps novos e em apps legados.
+- **Modernização de legado:** migração de apps Android nativos (Java) para Flutter.
+- **Tempo real e offline-first:** WebSockets, persistência em SQLite e sincronização remota.
+- **Integrações nativas:** SDKs em Kotlin e Swift via MethodChannels e PlatformViews.
+- **Entrega:** CI com GitHub Actions, Sentry para erros e publicações nas lojas, do teste interno à produção. Escrevi sobre [observabilidade offline-first em um app legado](/pt/blog/offline-first-observability-legacy-java-app).
 
-- **Funcionalidades em tempo real** com WebSockets.
-- **Integrações nativas:** SDKs em Kotlin e Swift integrados a apps Flutter.
-- **Modernização de código legado:** apps Android migrados para Clean Architecture e BLoC.
-- **Observabilidade:** Sentry, Graylog e Elasticsearch para entender o que acontece em campo. Escrevi sobre [observabilidade offline-first em um app legado](/pt/blog/offline-first-observability-legacy-java-app).
+## Estudos
 
-## Fora do trabalho
+Faço mestrado em Ciência da Computação na Universidade Federal de Itajubá, pesquisando visão computacional em condições adversas.
 
-Ando de bicicleta, fotografo, escuto muita música e planejo a próxima viagem.
-
-## Contato
+## Fale comigo
 
 Estou disponível para vagas remotas internacionais de Senior Mobile Engineer (Flutter). Fale comigo em [eleu.ander@gmail.com](mailto:eleu.ander@gmail.com).

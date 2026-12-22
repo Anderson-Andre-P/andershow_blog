@@ -1,26 +1,25 @@
 ---
 name: "Anderson Eleutério"
-occupation: "Mobile Engineer"
+occupation: "Mobile Software Engineer"
 company: "DDMX"
 avatar: "/images/profile-photo.jpg"
 ---
 
-I'm a mobile engineer who cares about what happens after the app ships: how it's used in the field, where it breaks, and how it can make an operation run better.
+Mobile Software Engineer specializing in Flutter, with 4+ years of experience building, modernizing and maintaining production Android and iOS apps. I work across mobile architecture, legacy Android modernization, real-time systems, offline-first apps and end-to-end delivery.
 
-I have 4+ years of experience. At DDMX, I maintain and evolve seven B2B apps in production on Google Play and the App Store, from architecture and new features to testing, builds, and releases.
+At DDMX, I re-architected legacy apps with Clean Architecture and BLoC, built real-time vehicle tracking used across five production apps, and own the App Store and Play Store releases. I also architected a new B2C Flutter app from scratch and led its UI/UX design in Figma.
 
 ## What I work on
 
-Most of my work has been in logistics and industrial IoT:
+- **Architecture:** Clean Architecture, feature-based modules and BLoC, in new apps and in legacy ones.
+- **Legacy modernization:** moving native Android (Java) apps to Flutter.
+- **Real time and offline-first:** WebSockets, SQLite persistence and remote sync.
+- **Native integrations:** Kotlin and Swift SDKs through MethodChannels and PlatformViews.
+- **Delivery:** GitHub Actions CI, Sentry for errors, and store releases from internal testing to production. I wrote about [offline-first observability in a legacy app](/blog/offline-first-observability-legacy-java-app).
 
-- **Real-time features** with WebSockets.
-- **Native integrations:** Kotlin and Swift SDKs integrated into Flutter apps.
-- **Modernizing legacy code:** Android apps moved to Clean Architecture and BLoC.
-- **Observability:** Sentry, Graylog and Elasticsearch to understand what happens in the field. I wrote about [offline-first observability in a legacy app](/blog/offline-first-observability-legacy-java-app).
+## Studies
 
-## Outside of work
-
-I ride my bike, take photos, listen to a lot of music, and plan the next trip.
+I'm pursuing an M.Sc. in Computer Science at the Federal University of Itajubá, researching computer vision under adverse conditions.
 
 ## Get in touch
 
