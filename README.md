@@ -40,7 +40,7 @@ A paragraph made only of images whose path contains `/screens/` is shown as a ho
 ## Search, contact and theme
 
 - **Search** is client-side: `/search-index.json` is generated at build time from posts and projects, no service needed.
-- **Contact** validates in the browser and opens the visitor's email app with the message filled in (`mailto:`). There is no backend.
+- **Contact** validates in the browser and posts to **Netlify Forms** (the form is detected at deploy time; turn on email notifications in Netlify under Forms > Form notifications). Outside Netlify, for example in `npm run dev`, it falls back to opening the visitor's email app (`mailto:`). A hidden honeypot field catches most bots.
 - **Theme** is light, dark or system (header menu), saved in `localStorage`.
 
 ## Cover images

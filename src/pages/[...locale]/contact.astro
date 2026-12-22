@@ -29,11 +29,18 @@ const links = [
 			<div>
 				<form
 					class="card form"
+					name="contact"
+					method="POST"
+					action={localePath(locale, '/contact')}
+					data-netlify="true"
+					netlify-honeypot="bot-field"
 					novalidate
 					data-form
 					data-email={site.email}
 					data-subject={t.contact.subject('{name}')}
 				>
+					<input type="hidden" name="form-name" value="contact" />
+					<p hidden><label>Do not fill this in: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 					<div class="field">
 						<label for="name">{t.contact.name}</label>
 						<input id="name" name="name" type="text" placeholder={t.contact.namePlaceholder} autocomplete="name" required aria-describedby="name-error" />
@@ -58,8 +65,9 @@ const links = [
 				<div class="card sent" data-sent hidden role="status">
 					<span class="sent__icon"><Icon name="check" /></span>
 					<h2>{t.contact.sentTitle}</h2>
-					<p>{t.contact.sentText}</p>
-					<small>{t.contact.sentHint} <a href={`mailto:${site.email}`}>{site.email}</a></small>
+					<p data-sent-text>{t.contact.sentText}</p>
+					<p data-sent-fallback hidden>{t.contact.sentMailText}</p>
+					<small data-sent-fallback hidden>{t.contact.sentHint} <a href={`mailto:${site.email}`}>{site.email}</a></small>
 					<div class="sent__actions">
 						<a class="btn btn--secondary" href={localePath(locale)}><Icon name="home" />{t.common.backToHome}</a>
 						<a class="btn btn--primary" href={localePath(locale, '/blog')}><Icon name="arrow-right" />{t.errors.browseBlog}</a>
@@ -100,7 +108,7 @@ const links = [
 		return ok;
 	}
 
-	const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
+	const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).filter((field) => field.name in rules);
 	fields.forEach((field) => field.addEventListener('blur', () => field.value && validate(field)));
 	fields.forEach((field) =>
 		field.addEventListener('input', () => {
@@ -108,18 +116,38 @@ const links = [
 		}),
 	);
 
-	form.addEventListener('submit', (event) => {
+	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		const results = fields.map(validate);
 		if (results.includes(false)) {
 			fields[results.indexOf(false)].focus();
 			return;
 		}
-		const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-		const subject = form.dataset.subject!.replace('{name}', data.name.trim());
-		const body = `${data.message.trim()}\n\n— ${data.name.trim()} <${data.email.trim()}>`;
-		// No backend: the message is handed to the visitor's email app.
-		location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+		const formData = new FormData(form);
+		const data = Object.fromEntries(formData) as Record<string, string>;
+		const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+		button.disabled = true;
+		let delivered = false;
+		try {
+			// Netlify Forms receives the message and emails it to the site owner.
+			const response = await fetch(form.getAttribute('action')!, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams(data as Record<string, string>).toString(),
+			});
+			delivered = response.ok;
+		} catch {
+			delivered = false;
+		}
+		if (!delivered) {
+			// Not on Netlify (local development) or offline: fall back to the visitor's email app.
+			const subject = form.dataset.subject!.replace('{name}', data.name.trim());
+			const body = `${data.message.trim()}\n\n— ${data.name.trim()} <${data.email.trim()}>`;
+			location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+			sent.querySelector('[data-sent-text]')!.setAttribute('hidden', '');
+			sent.querySelectorAll('[data-sent-fallback]').forEach((el) => el.removeAttribute('hidden'));
+		}
+		button.disabled = false;
 		form.hidden = true;
 		sent.hidden = false;
 		sent.scrollIntoView({ block: 'center' });
