@@ -1,0 +1,11 @@
+---
+import ErrorView from '../../components/ErrorView.astro';
+import { localeParams } from '../../lib/content';
+
+export function getStaticPaths() {
+	return localeParams;
+}
+const { locale } = Astro.props;
+---
+
+<ErrorView {locale} code="500" />
