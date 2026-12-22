@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Icon from '../../../components/Icon.astro';
 import ReadingProgress from '../../../components/ReadingProgress.astro';
 import ScreenshotTheme from '../../../components/ScreenshotTheme.astro';
-import PostRow from '../../../components/PostRow.astro';
+import RelatedPostCard from '../../../components/RelatedPostCard.astro';
 import { localePath, ui } from '../../../i18n';
 import { locales } from '../../../i18n/ui';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -41,13 +41,28 @@ const links = [
 		<a class="btn btn--small back" href={localePath(locale, '/projects')}><Icon name="arrow-left" />{t.common.allProjects}</a>
 
 		<header class="head">
-			<div class="chips"><span class="badge badge--primary">{data.category}</span><span class="badge">{data.year}</span></div>
+			<span class="badge badge--primary">{data.category}</span>
 			<h1 class="page-title">{data.title}</h1>
 			<p class="page-lead">{data.description}</p>
-			<dl class="facts">
-				<div class="card"><dt>{t.projects.type}</dt><dd>{data.type}</dd></div>
-				<div class="card"><dt>{t.projects.year}</dt><dd>{data.year}</dd></div>
-				<div class="card facts__stack"><dt>{t.projects.stack}</dt><dd>{data.stack.slice(0, 4).join(' · ')}</dd></div>
+			<dl class="facts card">
+				<div class="facts__item">
+					<span class="facts__icon"><Icon name="info" /></span>
+					<div><dt>{t.projects.type}</dt><dd>{data.type}</dd></div>
+				</div>
+				<div class="facts__item">
+					<span class="facts__icon"><Icon name="calendar" /></span>
+					<div><dt>{t.projects.year}</dt><dd>{data.year}</dd></div>
+				</div>
+				<div class="facts__item facts__item--stack">
+					<span class="facts__icon"><Icon name="layers" /></span>
+					<div>
+						<dt>{t.projects.stack}</dt>
+						<dd class="facts__stack">
+							{data.stack.slice(0, 4).map((item) => <span class="chip">{item}</span>)}
+							{data.stack.length > 4 && <span class="facts__more">+{data.stack.length - 4}</span>}
+						</dd>
+					</div>
+				</div>
 			</dl>
 			<div class="actions">
 				{
@@ -57,8 +72,19 @@ const links = [
 						</a>
 					))
 				}
-				{series.length > 0 && <a class="btn btn--secondary" href={localePath(locale, `/series/${slugify(data.series!)}`)}><Icon name="list" />{t.projects.seeSeries}</a>}
 			</div>
+			{
+				series.length > 0 && (
+					<a class="series-cta" href={localePath(locale, `/series/${slugify(data.series!)}`)}>
+						<span class="series-cta__icon"><Icon name="list" /></span>
+						<span class="series-cta__text">
+							<strong>{t.projects.seeSeries}</strong>
+							<small>{data.series} · {t.projects.seriesPosts(series.length)}</small>
+						</span>
+						<Icon name="arrow-right" />
+					</a>
+				)
+			}
 		</header>
 
 		<div class="showcase" aria-hidden={screens.length === 0}>
@@ -85,8 +111,8 @@ const links = [
 							<Icon name="arrow-right" />{t.projects.seeSeries}
 						</a>
 					</div>
-					<div class="row-list">
-						{series.slice(-3).map((post) => <PostRow {post} {locale} number={post.data.seriesOrder} />)}
+					<div class="related-grid">
+						{series.slice(-3).map((post) => <RelatedPostCard {post} {locale} number={post.data.seriesOrder} />)}
 					</div>
 				</section>
 			)
@@ -95,11 +121,15 @@ const links = [
 		{
 			next && next.id !== project.id && (
 				<a class="card next" href={localePath(locale, `/projects/${next.slug}`)}>
-					<span>
+					<span class="next__thumb">
+						{(next.data.cover ?? next.data.previewScreens[0]) ? <img src={next.data.cover ?? next.data.previewScreens[0]} alt="" loading="lazy" /> : <Icon name={next.data.icon as any} />}
+					</span>
+					<span class="next__text">
 						<small class="overline">{t.projects.nextProject}</small>
 						<strong>{next.data.title}</strong>
+						<span class="next__meta">{next.data.category} · {next.data.year}</span>
 					</span>
-					<span class="btn btn--small"><Icon name="arrow-right" />{t.projects.readCaseStudy}</span>
+					<span class="next__arrow"><Icon name="arrow-right" /></span>
 				</a>
 			)
 		}
@@ -118,18 +148,46 @@ const links = [
 		align-items: flex-start;
 		gap: 16px;
 	}
+	.head .page-lead {
+		max-width: none;
+	}
 	.facts {
 		display: grid;
 		grid-template-columns: 1fr 1fr 2fr;
-		gap: 12px;
 		width: 100%;
 		margin: 8px 0 0;
+		padding: 0;
+		overflow: hidden;
 	}
-	.facts .card {
-		padding: 14px 16px;
+	.facts__item {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 18px 20px;
+		min-width: 0;
+	}
+	.facts__item + .facts__item {
+		border-left: 1px solid var(--border);
+	}
+	.facts__icon {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.facts__icon :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.facts__item > div {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 6px;
+		min-width: 0;
 	}
 	dt {
 		font-size: 10px;
@@ -140,9 +198,64 @@ const links = [
 	}
 	dd {
 		margin: 0;
-		font-size: 13px;
-		font-weight: 600;
+		font-size: 14px;
+		font-weight: 700;
 		color: var(--ink);
+	}
+	.facts__stack {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+	.facts__more {
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.series-cta {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		padding: 16px 20px;
+		border-radius: var(--radius-lg);
+		background: var(--primary);
+		color: var(--on-primary);
+		transition: background 0.15s;
+	}
+	.series-cta:hover {
+		background: var(--primary-hover);
+		color: var(--on-primary);
+	}
+	.series-cta__icon {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		background: rgb(255 255 255 / 0.18);
+	}
+	.series-cta__text {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.series-cta__text strong {
+		font-size: 15px;
+	}
+	.series-cta__text small {
+		font-size: 12px;
+		opacity: 0.85;
+	}
+	.series-cta :global(.icon) {
+		width: 20px;
+		height: 20px;
+		flex: none;
+	}
+	.series-cta:hover > :global(.icon:last-child) {
+		transform: translateX(3px);
 	}
 	.actions {
 		display: flex;
@@ -190,24 +303,87 @@ const links = [
 	.next {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 18px 20px;
+		gap: 20px;
+		padding: 16px 20px 16px 16px;
 		color: var(--ink);
+		transition: border-color 0.15s, box-shadow 0.15s;
 	}
 	.next:hover {
 		border-color: var(--primary);
+		box-shadow: var(--shadow);
 	}
-	.next strong {
-		display: block;
-		font-size: 15px;
+	.next__thumb {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 120px;
+		height: 72px;
+		border-radius: var(--radius-md);
+		background: var(--primary);
+		color: var(--on-primary);
+		overflow: hidden;
+	}
+	.next__thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+	}
+	.next__thumb :global(.icon) {
+		width: 28px;
+		height: 28px;
+	}
+	.next__text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.next__text strong {
+		font-size: 18px;
+		line-height: 1.25;
+	}
+	.next__meta {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.next:hover .next__text strong {
+		color: var(--primary);
+	}
+	.next__arrow {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		transition: background 0.15s, border-color 0.15s, color 0.15s;
+	}
+	.next__arrow :global(.icon) {
+		width: 18px;
+		height: 18px;
+	}
+	.next:hover .next__arrow {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
 	}
 	@media (max-width: 767px) {
 		.facts {
-			grid-template-columns: 1fr 1fr;
+			grid-template-columns: 1fr;
 		}
-		.facts__stack {
-			grid-column: 1 / -1;
+		.facts__item + .facts__item {
+			border-left: 0;
+			border-top: 1px solid var(--border);
+		}
+		.next__thumb {
+			width: 72px;
+			height: 56px;
+		}
+		.next__text strong {
+			font-size: 16px;
 		}
 		.showcase {
 			padding: 16px;
