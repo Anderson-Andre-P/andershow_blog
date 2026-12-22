@@ -141,22 +141,7 @@ if (msl != null) applyAltitude(location, msl, vertical)
 
 O perfil de terreno é salvo junto com a rota, em vetores paralelos compactos (`d` com as distâncias, `h` com as alturas, `env` com os ambientes), mais a origem e um indicador de se os túneis foram lidos para a linha inteira. Assim o servidor é consultado uma vez por rota, e não a cada simulação, e uma rota salva continua funcionando offline com a altitude que já tinha. Uma ida e volta com geometria de volta própria ganha um perfil próprio para a volta; sem ela, a volta lê o perfil da ida de trás para a frente. Na tela da rota, o resumo mostra o resultado: de onde veio a altitude (terreno ou arquivo) e quantos túneis a linha atravessa.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/route.webp',
-      alt: 'Rota com altitude e túneis',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/saved-route-open.webp',
-      alt: 'Detalhes da rota salva',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/route.webp" alt="Rota com altitude e túneis" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/route.webp" alt="Rota com altitude e túneis" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/saved-route-open.webp" alt="Detalhes da rota salva" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/saved-route-open.webp" alt="Detalhes da rota salva" width="540" height="1200" loading="lazy"></div>
 
 ## O detalhe do geoide
 
@@ -212,22 +197,7 @@ Por padrão, o terreno vem do servidor público do Valhalla mantido pela comunid
 - **O endereço é uma configuração.** A tela "Servidor de terreno" permite trocar a URL e tem um botão de **testar a conexão**, que pede a altura de um ponto em São Paulo, e o crédito exigido ("Valhalla · dados © OpenStreetMap") aparece na tela. Ao lado do campo, uma nota diz que o servidor público não garante disponibilidade e que um time grande deve usar o seu próprio.
 - **Dá para desligar.** Com "Altitude e túneis do mapa" desativado, as rotas são criadas sem nenhuma consulta de terreno, e as posições saem sem altitude.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/terrain-server.webp',
-      alt: 'Servidor de terreno',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/settings-simulation.webp',
-      alt: 'Configurações: simulação',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/terrain-server.webp" alt="Servidor de terreno" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/terrain-server.webp" alt="Servidor de terreno" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-simulation.webp" alt="Configurações: simulação" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-simulation.webp" alt="Configurações: simulação" width="540" height="1200" loading="lazy"></div>
 
 Se o seu time tem muitos testadores, rodar uma instância própria do Valhalla é o caminho sensato. O app só precisa dos dois endpoints acima, e o botão de testar a conexão diz se o endereço responde.
 
@@ -237,16 +207,7 @@ O mesmo cuidado vale para o mapa que desenha a rota. A história é curta: o Ope
 
 Para o Google Maps funcionar, precisei configurar uma chave no [Google Cloud Console](https://console.cloud.google.com/): criar um projeto, ativar o **Maps SDK for Android** e gerar uma chave de API, restrita ao pacote do app e ao SHA-1 das chaves de assinatura de debug e de release. A chave fica fora do git, em `android/local.properties` (`MAPS_API_KEY=...`) ou numa variável de ambiente com o mesmo nome. Sem ela, o SDK desenha só um fundo vazio e registra no log um erro de autorização (`Authorization failure`). É uma configuração simples, mas fácil de esquecer ao rodar o app numa máquina nova, e é justamente por isso que a opção do OpenStreetMap, sem chave, é útil.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/settings-map.webp',
-      alt: 'Configurações: mapa',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-map.webp" alt="Configurações: mapa" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-map.webp" alt="Configurações: mapa" width="540" height="1200" loading="lazy"></div>
 
 ## Conferindo você mesmo
 
@@ -259,16 +220,7 @@ Você não precisa acreditar na minha palavra. Este é um jeito de verificar o c
 5. **Atravesse um túnel.** Enquanto a rota está dentro de um túnel, o indicador de estado diz "Sem sinal · túnel" e o app em teste deixa de receber posições. Na saída, elas voltam.
 6. **Quebre de propósito.** Nas configurações, aponte o servidor de terreno para um endereço que não existe e monte uma rota nova. Você deve ver "Altitude e túneis indisponíveis" com um botão para tentar de novo, e a tela ao vivo deve mostrar a altitude como "Indisponível". É a regra funcionando: sem dado, sem número.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/simulating.webp',
-      alt: 'Simulando',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="Simulando" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="Simulando" width="540" height="1200" loading="lazy"></div>
 
 ## O que eu aprendi
 

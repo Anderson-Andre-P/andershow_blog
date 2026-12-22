@@ -28,28 +28,7 @@ O widget da tela inicial virou quatro, cada um para um uso:
 
 Os quatro declaram `resizeMode="horizontal|vertical"` e `updatePeriodMillis="0"`, e cada um tem uma descrição para o seletor e um `previewLayout`, então o seletor mostra o layout de verdade em vez de um cartão em branco. A linha e o controle rápido só esticam até 120dp de altura; o painel e o mapa podem crescer bem mais. Todos usam as cores e a fonte do app.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/widget-picker.webp',
-      alt: 'Escolhendo um widget',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/widgets.webp',
-      alt: 'Simulação, controle rápido e painel',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/widget-map.webp',
-      alt: 'Mapa ao vivo',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widget-picker.webp" alt="Escolhendo um widget" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widget-picker.webp" alt="Escolhendo um widget" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widgets.webp" alt="Simulação, controle rápido e painel" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widgets.webp" alt="Simulação, controle rápido e painel" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/widget-map.webp" alt="Mapa ao vivo" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/widget-map.webp" alt="Mapa ao vivo" width="540" height="1200" loading="lazy"></div>
 
 Os widgets também mudam conforme o estado. Sem nada rodando, o painel mostra a última rota e oferece iniciá-la de novo. Num teletransporte, que não tem rota para preencher, a barra de progresso some e os números viram velocidade, tempo e posição. Quando uma corrida não tem nome salvo, o estado vira o título em vez de aparecer repetido acima. São decisões pequenas, mas é o que mantém uma faixa 4x1 legível.
 
@@ -87,28 +66,7 @@ A gravação acontece em dois ritmos:
 
 O mesmo estado `idle` é gravado quando o app abre sem corrida ativa e quando uma corrida termina, por isso os widgets voltam sozinhos para "última rota". Com `updatePeriodMillis="0"` não existe atualização periódica do sistema: se ninguém grava, nada muda. A atualização periódica que o Android oferece é lenta demais para um passo da simulação, então o app empurra as atualizações enquanto a corrida dura.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/simulating.webp',
-      alt: 'A corrida no app',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/paused.webp',
-      alt: 'Pausada, no app',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/notification.webp',
-      alt: 'Notificação, com as mesmas linhas dos widgets',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/simulating.webp" alt="A corrida no app" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/simulating.webp" alt="A corrida no app" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/paused.webp" alt="Pausada, no app" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/paused.webp" alt="Pausada, no app" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/notification.webp" alt="Notificação, com as mesmas linhas dos widgets" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/notification.webp" alt="Notificação, com as mesmas linhas dos widgets" width="540" height="1200" loading="lazy"></div>
 
 ## Botões que não abrem o app
 
@@ -199,22 +157,7 @@ return null
 
 Usar o OpenStreetMap aqui também tem um lado de privacidade. O widget pede pedaços ao redor da rota mesmo quando o app usa o Google Maps, e por isso a política de privacidade dentro do app diz: os pedaços ao redor da rota e a posição simulada, guardados no celular por até 7 dias.
 
-<Screenshots
-  images={[
-    {
-      src: '/images/projects/gps-simulator/screens/settings-map.webp',
-      alt: 'Configurações do mapa',
-      width: 540,
-      height: 1200,
-    },
-    {
-      src: '/images/projects/gps-simulator/screens/privacy-sections.webp',
-      alt: 'O widget na política de privacidade',
-      width: 540,
-      height: 1200,
-    },
-  ]}
-/>
+<div class="screens"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/settings-map.webp" alt="Configurações do mapa" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/settings-map.webp" alt="Configurações do mapa" width="540" height="1200" loading="lazy"><img class="screen screen--light" src="/images/projects/gps-simulator/screens/privacy-sections.webp" alt="O widget na política de privacidade" width="540" height="1200" loading="lazy"><img class="screen screen--dark" src="/images/projects/gps-simulator/screens/dark/privacy-sections.webp" alt="O widget na política de privacidade" width="540" height="1200" loading="lazy"></div>
 
 ## Cabendo num binder e se mantendo atual
 
