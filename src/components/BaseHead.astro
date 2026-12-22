@@ -37,8 +37,15 @@ const {
 	author,
 	jsonLd = [],
 } = Astro.props;
-const defaultImage = !image;
-const ogImage = new URL(image ?? '/images/banner-card.png', Astro.site);
+// Social networks do not all render WebP, so previews use the JPEG copies in /images/og: one per
+// cover, and one per main page (home, about, blog, projects, contact, tags) for pages without a cover.
+const bare = Astro.url.pathname.replace(/^\/pt(?=\/|$)/, '').replace(/\/$/, '') || '/';
+const section = bare === '/' ? 'home' : (['about', 'blog', 'projects', 'contact', 'tags'].find((name) => bare === `/${name}` || bare.startsWith(`/${name}/`)) ?? 'home');
+const suffix = locale === 'pt' ? '-pt' : '';
+const fromCover = image?.startsWith('/images/covers/') && image.endsWith('.webp') && !image.endsWith('-dark.webp');
+const ogPath = fromCover ? image!.replace('/images/covers/', '/images/og/').replace(/\.webp$/, '.jpg') : (image ?? `/images/og/page-${section}${suffix}.jpg`);
+const knownSize = fromCover || !image;
+const ogImage = new URL(ogPath, Astro.site);
 const siteName = ui[locale].site.name;
 const ogLocale = { en: 'en_US', pt: 'pt_BR' } as const;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -71,8 +78,8 @@ const altUrl = (code: Locale) => new URL(alternates[code] ?? switchLocalePath(As
 <meta property="og:locale" content={ogLocale[locale]} />
 {translated.filter((code) => code !== locale).map((code) => <meta property="og:locale:alternate" content={ogLocale[code]} />)}
 <meta property="og:image" content={ogImage} />
-{defaultImage && <meta property="og:image:width" content="1200" />}
-{defaultImage && <meta property="og:image:height" content="600" />}
+{knownSize && <meta property="og:image:width" content="1200" />}
+{knownSize && <meta property="og:image:height" content="630" />}
 <meta property="og:image:alt" content={imageAlt ?? title} />
 {type === 'article' && published && <meta property="article:published_time" content={published.toISOString()} />}
 {type === 'article' && (modified ?? published) && <meta property="article:modified_time" content={(modified ?? published)!.toISOString()} />}
