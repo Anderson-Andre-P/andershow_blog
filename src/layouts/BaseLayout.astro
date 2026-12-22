@@ -14,9 +14,11 @@ interface Props {
 	type?: 'website' | 'article';
 	alternates?: Partial<Record<Locale, string>>;
 	noindex?: boolean;
+	/** Nav path to highlight, for pages that live outside the section's URL. */
+	section?: string;
 }
 
-const { locale, title, description, image, type, alternates, noindex } = Astro.props;
+const { locale, title, description, image, type, alternates, noindex, section } = Astro.props;
 const t = ui[locale];
 ---
 
@@ -38,7 +40,7 @@ const t = ui[locale];
 	</head>
 	<body>
 		<a class="skip-link" href="#main">{t.common.skipToContent}</a>
-		<Header {locale} {alternates} />
+		<Header {locale} {alternates} {section} />
 		<main id="main"><slot /></main>
 		<Footer {locale} />
 	</body>

@@ -8,9 +8,11 @@ interface Props {
 	locale: Locale;
 	/** Same page in each locale, when it differs from the default path swap. */
 	alternates?: Partial<Record<Locale, string>>;
+	/** Nav item to highlight when the page belongs to a section its URL does not show (e.g. '/projects'). */
+	section?: string;
 }
 
-const { locale, alternates = {} } = Astro.props;
+const { locale, alternates = {}, section } = Astro.props;
 const t = ui[locale];
 const pathname = Astro.url.pathname;
 
@@ -21,7 +23,7 @@ const nav = [
 	{ key: 'about', label: t.nav.about, path: '/about' },
 ];
 
-const bare = pathname.replace(/^\/pt(?=\/|$)/, '').replace(/\/$/, '') || '/';
+const bare = section ?? (pathname.replace(/^\/pt(?=\/|$)/, '').replace(/\/$/, '') || '/');
 const isActive = (path: string) => (path === '/' ? bare === '/' : bare === path || bare.startsWith(`${path}/`));
 const altFor = (target: Locale) => alternates[target] ?? switchLocalePath(pathname, target);
 const themes = [
