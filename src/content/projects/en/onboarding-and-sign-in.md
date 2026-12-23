@@ -1,7 +1,7 @@
 ---
 title: "Onboarding and Sign In"
 order: 7
-featured: true
+featured: false
 category: "Mobile"
 icon: "lock"
 description: "An onboarding flow followed by a sign-in screen, with email and password validation and clear error messages."

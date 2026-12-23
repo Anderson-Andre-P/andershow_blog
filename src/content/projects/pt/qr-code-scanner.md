@@ -1,7 +1,7 @@
 ---
 title: "QR Code Scanner"
 order: 9
-featured: true
+featured: false
 category: "Mobile"
 icon: "camera"
 description: "Lê QR codes com a câmera e cria códigos personalizados para links, contatos, localizações e Wi-Fi, prontos para compartilhar ou salvar."

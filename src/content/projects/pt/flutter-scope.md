@@ -1,7 +1,7 @@
 ---
 title: "Flutter Scope"
 order: 3
-featured: false
+featured: true
 category: "Mobile"
 icon: "signal"
 description: "Um app Android que olha dentro dos apps instalados no celular e diz quais foram feitos com Flutter, com qual versão de Dart e Flutter e quais evidências provam isso, tudo lido dos arquivos APK do próprio aparelho."

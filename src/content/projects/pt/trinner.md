@@ -1,7 +1,7 @@
 ---
 title: "Trinner"
 order: 2
-featured: false
+featured: true
 category: "Mobile"
 icon: "pin"
 description: "Um app Flutter de planejamento de viagens: você escolhe os lugares e ele monta um roteiro dia a dia agrupado por bairro, com rotas reais pelas ruas, horários de funcionamento e um modo viagem ao vivo que acompanha você durante o passeio."

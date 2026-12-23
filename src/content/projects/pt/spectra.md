@@ -1,7 +1,7 @@
 ---
 title: "SPECTRA"
 order: 1
-featured: false
+featured: true
 category: "Mobile"
 icon: "signal"
 description: "Um app Android que mostra o que há dentro do seu celular: leituras reais de hardware e sistema vindas do Android, desenhadas como gráficos ao vivo, mais uma suíte de testes interativos de hardware. Sem conta e sem backend."

@@ -1,7 +1,7 @@
 ---
 title: "Zaffre Imóveis"
 order: 11
-featured: true
+featured: false
 category: "Web"
 icon: "home"
 description: "A real estate app to search properties with filters, publish listings, save favorites and receive push notifications."

@@ -1,7 +1,7 @@
 ---
 title: "Trinner"
 order: 2
-featured: false
+featured: true
 category: "Mobile"
 icon: "pin"
 description: "A Flutter trip-planning app: pick the places, and it builds a day-by-day itinerary grouped by neighbourhood, with real street routes, opening hours and a live trip mode that follows you during the trip."

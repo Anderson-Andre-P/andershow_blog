@@ -1,7 +1,7 @@
 ---
 title: "Vibraguard"
 order: 6
-featured: true
+featured: false
 category: "IoT"
 icon: "signal"
 description: "Asset and work order management for maintenance teams. Link devices by QR code, monitor their status and track maintenance work in one app."

@@ -1,7 +1,7 @@
 ---
 title: "Onboarding and Sign In"
 order: 7
-featured: true
+featured: false
 category: "Mobile"
 icon: "lock"
 description: "Um fluxo de onboarding seguido de uma tela de login, com validação de e-mail e senha e mensagens de erro claras."

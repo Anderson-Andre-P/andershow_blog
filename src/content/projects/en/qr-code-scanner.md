@@ -1,7 +1,7 @@
 ---
 title: "QR Code Scanner"
 order: 9
-featured: true
+featured: false
 category: "Mobile"
 icon: "camera"
 description: "Reads QR codes with the camera and creates custom ones for links, contacts, locations and Wi-Fi, ready to share or save."

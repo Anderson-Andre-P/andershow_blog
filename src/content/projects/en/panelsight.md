@@ -1,7 +1,7 @@
 ---
 title: "PanelSight"
 order: 5
-featured: false
+featured: true
 category: "Mobile"
 icon: "camera"
 description: "A Flutter prototype for AI-assisted vehicle damage inspection: guided photo capture, image quality checks, human review of the AI findings and shareable reports."

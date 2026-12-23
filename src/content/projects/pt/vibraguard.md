@@ -1,7 +1,7 @@
 ---
 title: "Vibraguard"
 order: 6
-featured: true
+featured: false
 category: "IoT"
 icon: "signal"
 description: "Gestão de ativos e ordens de serviço para equipes de manutenção. Vincula dispositivos por QR code, monitora o status deles e acompanha a manutenção em um só app."
