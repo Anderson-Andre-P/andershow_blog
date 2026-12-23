@@ -1,6 +1,7 @@
 ---
 // Draws ```mermaid code blocks as diagrams. The Mermaid library is only downloaded on pages that
 // have one, the colours follow the site theme, and a diagram that fails to parse stays as code.
+// Every diagram can be zoomed (buttons, pinch, Ctrl/Cmd + wheel, keys) and dragged, as on GitHub.
 ---
 
 <script>
@@ -9,11 +10,173 @@
 	if (blocks.length) {
 		const root = document.documentElement;
 		const { default: mermaid } = await import('mermaid');
-		const figures = new Map<HTMLPreElement, HTMLElement>();
+		const pt = root.lang.toLowerCase().startsWith('pt');
+		const label = pt
+			? { group: 'Controles do diagrama', zoomIn: 'Aumentar o zoom', zoomOut: 'Diminuir o zoom', reset: 'Redefinir o zoom', diagram: 'Diagrama. Use + e - para o zoom e as setas para mover.' }
+			: { group: 'Diagram controls', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset zoom', diagram: 'Diagram. Use + and - to zoom and the arrow keys to move.' };
+
+		const MIN = 1;
+		const MAX = 6;
+		const STEP = 1.4;
+
+		interface View {
+			figure: HTMLElement;
+			viewport: HTMLElement;
+			canvas: HTMLElement;
+			scale: number;
+			x: number;
+			y: number;
+		}
+		const views = new Map<HTMLPreElement, View>();
 		const sources = new Map(blocks.map((pre) => [pre, (pre.textContent ?? '').trim()]));
 		let runs = 0;
 
+		const icon = (path: string) =>
+			`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+		const ICONS = {
+			plus: icon('<path d="M12 5v14M5 12h14"/>'),
+			minus: icon('<path d="M5 12h14"/>'),
+			fit: icon('<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>'),
+		};
+
 		const token = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+
+		function clamp(v: View) {
+			v.scale = Math.min(MAX, Math.max(MIN, v.scale));
+			const w = v.viewport.clientWidth;
+			const h = v.canvas.offsetHeight;
+			// The diagram can be moved only while it is bigger than its frame, and never out of it.
+			v.x = Math.min(0, Math.max(w - w * v.scale, v.x));
+			v.y = Math.min(0, Math.max(v.viewport.clientHeight - h * v.scale, v.y));
+			if (v.scale === MIN) {
+				v.x = 0;
+				v.y = 0;
+			}
+		}
+
+		function paint(v: View) {
+			clamp(v);
+			v.canvas.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.scale})`;
+			v.figure.dataset.zoomed = v.scale > MIN ? 'true' : 'false';
+			const [zoomIn, zoomOut, reset] = Array.from(v.figure.querySelectorAll<HTMLButtonElement>('.mermaid__tools button'));
+			zoomIn.disabled = v.scale >= MAX;
+			zoomOut.disabled = v.scale <= MIN;
+			reset.disabled = v.scale === MIN;
+		}
+
+		// Zooms around a point of the frame (the centre when none is given), keeping that point still.
+		function zoomAt(v: View, factor: number, px?: number, py?: number) {
+			const next = Math.min(MAX, Math.max(MIN, v.scale * factor));
+			if (next === v.scale) return;
+			const cx = px ?? v.viewport.clientWidth / 2;
+			const cy = py ?? v.viewport.clientHeight / 2;
+			const k = next / v.scale;
+			v.x = cx - (cx - v.x) * k;
+			v.y = cy - (cy - v.y) * k;
+			v.scale = next;
+			paint(v);
+		}
+
+		function enhance(pre: HTMLPreElement): View {
+			const figure = document.createElement('figure');
+			figure.className = 'mermaid';
+			figure.innerHTML = `
+				<div class="mermaid__tools" role="group" aria-label="${label.group}">
+					<button type="button" aria-label="${label.zoomIn}" title="${label.zoomIn}">${ICONS.plus}</button>
+					<button type="button" aria-label="${label.zoomOut}" title="${label.zoomOut}">${ICONS.minus}</button>
+					<button type="button" aria-label="${label.reset}" title="${label.reset}">${ICONS.fit}</button>
+				</div>
+				<div class="mermaid__viewport" tabindex="0" role="group" aria-label="${label.diagram}"><div class="mermaid__canvas"></div></div>`;
+			pre.before(figure);
+
+			const viewport = figure.querySelector<HTMLElement>('.mermaid__viewport')!;
+			const canvas = figure.querySelector<HTMLElement>('.mermaid__canvas')!;
+			const v: View = { figure, viewport, canvas, scale: 1, x: 0, y: 0 };
+			const [zoomIn, zoomOut, reset] = Array.from(figure.querySelectorAll<HTMLButtonElement>('.mermaid__tools button'));
+			zoomIn.addEventListener('click', () => zoomAt(v, STEP));
+			zoomOut.addEventListener('click', () => zoomAt(v, 1 / STEP));
+			reset.addEventListener('click', () => {
+				v.scale = MIN;
+				paint(v);
+			});
+
+			// Ctrl/Cmd + wheel (also what a trackpad pinch sends) zooms; a plain wheel still scrolls the page.
+			viewport.addEventListener(
+				'wheel',
+				(event) => {
+					if (!event.ctrlKey && !event.metaKey) return;
+					event.preventDefault();
+					const rect = viewport.getBoundingClientRect();
+					zoomAt(v, Math.exp(-event.deltaY * 0.01), event.clientX - rect.left, event.clientY - rect.top);
+				},
+				{ passive: false },
+			);
+
+			// One pointer drags the diagram, two pointers pinch it.
+			const pointers = new Map<number, { x: number; y: number }>();
+			let pinch = 0;
+			viewport.addEventListener('pointerdown', (event) => {
+				pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+				viewport.setPointerCapture(event.pointerId);
+				if (pointers.size === 2) {
+					const [a, b] = [...pointers.values()];
+					pinch = Math.hypot(a.x - b.x, a.y - b.y);
+				}
+			});
+			viewport.addEventListener('pointermove', (event) => {
+				const last = pointers.get(event.pointerId);
+				if (!last) return;
+				const now = { x: event.clientX, y: event.clientY };
+				if (pointers.size === 2) {
+					pointers.set(event.pointerId, now);
+					const [a, b] = [...pointers.values()];
+					const distance = Math.hypot(a.x - b.x, a.y - b.y);
+					if (pinch > 0) {
+						const rect = viewport.getBoundingClientRect();
+						zoomAt(v, distance / pinch, (a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top);
+					}
+					pinch = distance;
+					return;
+				}
+				pointers.set(event.pointerId, now);
+				if (v.scale > MIN) {
+					v.x += now.x - last.x;
+					v.y += now.y - last.y;
+					paint(v);
+				}
+			});
+			const release = (event: PointerEvent) => {
+				pointers.delete(event.pointerId);
+				pinch = 0;
+			};
+			viewport.addEventListener('pointerup', release);
+			viewport.addEventListener('pointercancel', release);
+
+			viewport.addEventListener('keydown', (event) => {
+				const move = 40;
+				const keys: Record<string, () => void> = {
+					'+': () => zoomAt(v, STEP),
+					'=': () => zoomAt(v, STEP),
+					'-': () => zoomAt(v, 1 / STEP),
+					'0': () => {
+						v.scale = MIN;
+						paint(v);
+					},
+					ArrowLeft: () => ((v.x += move), paint(v)),
+					ArrowRight: () => ((v.x -= move), paint(v)),
+					ArrowUp: () => ((v.y += move), paint(v)),
+					ArrowDown: () => ((v.y -= move), paint(v)),
+				};
+				const run = keys[event.key];
+				// Arrow keys only move a zoomed diagram; otherwise they keep scrolling the page.
+				if (!run || (event.key.startsWith('Arrow') && v.scale === MIN)) return;
+				event.preventDefault();
+				run();
+			});
+
+			paint(v);
+			return v;
+		}
 
 		function configure() {
 			mermaid.initialize({
@@ -42,19 +205,15 @@
 			for (const pre of blocks) {
 				try {
 					const { svg } = await mermaid.render(`mermaid-${runs++}`, sources.get(pre)!);
-					let figure = figures.get(pre);
-					if (!figure) {
-						figure = document.createElement('figure');
-						figure.className = 'mermaid';
-						pre.before(figure);
-						figures.set(pre, figure);
-					}
-					figure.innerHTML = svg;
+					const v = views.get(pre) ?? enhance(pre);
+					views.set(pre, v);
+					v.canvas.innerHTML = svg;
+					paint(v);
 					pre.hidden = true;
 				} catch {
 					// Leave the code block visible so the source can still be read.
-					figures.get(pre)?.remove();
-					figures.delete(pre);
+					views.get(pre)?.figure.remove();
+					views.delete(pre);
 					pre.hidden = false;
 				}
 			}
@@ -62,5 +221,6 @@
 
 		await draw();
 		new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+		addEventListener('resize', () => views.forEach(paint));
 	}
 </script>

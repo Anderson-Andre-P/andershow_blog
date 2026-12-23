@@ -609,21 +609,82 @@ a.chip:hover {
 	height: auto;
 	border-radius: 16px;
 }
-/* Mermaid diagrams (drawn by MermaidDiagrams.astro, which hides the code block it replaces) */
+/* Mermaid diagrams (drawn by MermaidDiagrams.astro, which hides the code block it replaces).
+   The viewport clips the diagram, and the canvas inside it is scaled and moved by the zoom controls. */
 .prose figure.mermaid {
+	position: relative;
 	margin: 24px 0;
-	padding: 20px;
 	background: var(--card);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-md);
-	overflow-x: auto;
-	text-align: center;
+	overflow: hidden;
+}
+.prose figure.mermaid .mermaid__viewport {
+	overflow: hidden;
+	padding: 20px;
+	outline: none;
+	/* A page scroll still works on a diagram at its normal size; once zoomed, the finger moves the diagram. */
+	touch-action: pan-y;
+	cursor: default;
+}
+.prose figure.mermaid[data-zoomed='true'] .mermaid__viewport {
+	touch-action: none;
+	cursor: grab;
+}
+.prose figure.mermaid[data-zoomed='true'] .mermaid__viewport:active {
+	cursor: grabbing;
+}
+.prose figure.mermaid .mermaid__viewport:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--primary);
+}
+.prose figure.mermaid .mermaid__canvas {
+	transform-origin: 0 0;
+	will-change: transform;
+	user-select: none;
+	-webkit-user-select: none;
 }
 .prose figure.mermaid svg {
 	display: block;
 	margin: 0 auto;
 	max-width: 100%;
 	height: auto;
+}
+.prose figure.mermaid .mermaid__tools {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	z-index: 2;
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+.prose figure.mermaid .mermaid__tools button {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	color: var(--ink);
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	cursor: pointer;
+}
+.prose figure.mermaid .mermaid__tools button:hover:not(:disabled) {
+	background: var(--primary-tint);
+	color: var(--primary);
+}
+.prose figure.mermaid .mermaid__tools button:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 1px;
+}
+.prose figure.mermaid .mermaid__tools button:disabled {
+	opacity: 0.35;
+	cursor: default;
 }
 /* Shiki emits both themes as CSS variables */
 .astro-code,
