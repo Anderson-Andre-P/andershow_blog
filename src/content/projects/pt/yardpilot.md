@@ -24,7 +24,7 @@ O YardPilot gerencia **os veículos de um pátio**: um app de celular para os ma
 
 **Em resumo**
 
-- **Partes:** um app Flutter para Android e iOS, um painel Angular 22 para o escritório, cinco serviços Kotlin e Spring Boot, cinco bancos PostgreSQL e PostGIS, um contrato OpenAPI 3.1 e uma landing page (desenhada, ainda não construída).
+- **Partes:** um app Flutter para Android e iOS, um painel Angular para o escritório, cinco serviços Kotlin e Spring Boot, cinco bancos PostgreSQL e PostGIS, um contrato OpenAPI e uma landing page (desenhada, ainda não construída).
 - **O contrato:** 124 operações em 98 caminhos, em 19 tags, com 216 schemas. O app, o painel e o backend são construídos em cima desse mesmo arquivo.
 - **O design:** um arquivo FigCraft com o design system, o app, o painel nas larguras desktop, tablet e celular, e a landing page, tudo em claro e escuro.
 - **Offline first:** o app salva toda mudança primeiro no celular, com a hora em que aconteceu, e envia depois em lotes.
@@ -45,6 +45,7 @@ O que o produto foi desenhado para fazer (o status acima diz quais partes rodam 
 
 ### Como ler este estudo de caso
 
+- [Requisitos](#requisitos): os requisitos funcionais e não funcionais, cada um com o seu status real.
 - [Produto e arquitetura](#produto-e-arquitetura): o produto, o ciclo de vida do veículo, a arquitetura e o processo de design.
 - [O app do manobrista (Flutter)](#o-app-do-manobrista-flutter): o app Flutter, a Clean Architecture com Bloc e o outbox offline-first.
 - [O painel do escritório (Angular)](#o-painel-do-escritório-angular): o painel Angular, o cliente de API gerado, mocks contra serviços reais e o design responsivo.
@@ -52,6 +53,158 @@ O que o produto foi desenhado para fazer (o status acima diz quais partes rodam 
 - [O backend (Kotlin e Spring Boot)](#o-backend-kotlin-e-spring-boot): os cinco serviços Kotlin, o NGINX e os fluxos implementados no código.
 - [Modelo de dados e contrato da API](#modelo-de-dados-e-contrato-da-api): os bancos de dados, os diagramas ER e o contrato OpenAPI com seus modelos de dados.
 - [Como é construído e verificado](#como-é-construído-e-verificado): CI/CD, testes, convenções e uma matriz de status honesta.
+
+## Requisitos
+
+Cada requisito abaixo tem um status tirado do código: **Working** (o código faz e um teste ou uma chamada real comprova), **Mocked** (roda com dados de mock embutidos ou interceptados, ou com linhas de seed), **Planned** (escrito nos docs ou nos ADRs, ainda não construído) ou **Design only** (desenhado no arquivo de design, sem código). Onde os docs e o código divergem, a tabela segue o código.
+
+### Requisitos funcionais
+
+#### App do manobrista
+
+| ID | Requisito | Como se comporta | Status |
+|---|---|---|---|
+| FR-APP-01 | O manobrista pode entrar com o Employee ID e uma senha. | A tela e a regra de acesso (`resolveRedirect`) existem, mas o login está desligado (`signInRequired` é false) e o repositório aceita qualquer ID. O endpoint do backend é real. | Mocked |
+| FR-APP-02 | O manobrista vê o mapa do pátio com as zonas coloridas pela ocupação. | Imagem de satélite com a planta do pátio desenhada por cima. Os dados vêm de mocks embutidos. | Mocked |
+| FR-APP-03 | O manobrista pode achar um veículo no mapa pelo VIN ou pelo número de estoque. | A busca foca o mapa no carro, com zona, fila e vaga. | Mocked |
+| FR-APP-04 | O manobrista pode escanear o VIN com a câmera ou digitá-lo. | O VIN precisa ter 17 caracteres válidos. O dígito verificador é calculado, mas não é usado para rejeitar um VIN. | Working |
+| FR-APP-05 | O manobrista vê os dados do veículo decodificados a partir do VIN. | Só os VINs dos mocks embutidos são decodificados. Qualquer outro VIN é aceito sem marca e modelo. | Mocked |
+| FR-APP-06 | O manobrista é avisado quando o VIN já está no pátio. | Um estado "VIN duplicado" pergunta o que fazer. Nenhum segundo registro é criado. | Mocked |
+| FR-APP-07 | O manobrista deve tirar quatro fotos de ângulo e pode registrar avarias. | Frente, traseira, lado do motorista e lado do passageiro são obrigatórios. Cada avaria tem suas próprias fotos. | Working |
+| FR-APP-08 | O check-in termina na área de triagem, não em uma vaga. | A vaga é escolhida depois, em uma tarefa Move (ADR-0015). | Working |
+| FR-APP-09 | O manobrista vê as tarefas atribuídas a ele, ordenadas pelo prazo. | Tarefas atrasadas são sinalizadas. Filtros: To do, Moves, To exit area, Done. As tarefas vêm de mocks, porque nenhuma tarefa chega ao celular vinda de um servidor. | Mocked |
+| FR-APP-10 | O manobrista pode executar um Move: ir até o carro, pegá-lo, dirigir e estacionar. | Cada passo tem sua tela e grava sua própria mudança. Ao dirigir, a rota segue as ruas e as mãos únicas. A pé, mostra só distância e direção. | Working |
+| FR-APP-11 | O manobrista pode confirmar que está com o carro certo escaneando por perto. | Reaproveita o escaneamento do VIN. Se o carro estiver em outra vaga, o app grava `vehicle_found_elsewhere`. | Working |
+| FR-APP-12 | O manobrista pode reportar que um carro não foi encontrado. | Primeiro um diálogo de confirmação, depois `vehicle_reported_missing`. | Working |
+| FR-APP-13 | O manobrista é levado à próxima vaga livre quando a vaga de destino está ocupada. | O app grava `spot_taken` e continua a condução. | Working |
+| FR-APP-14 | O manobrista pode listar veículos com filtros e abrir um detalhe. | Filtros: all, in yard, in exit area, ready. O detalhe mostra localização, chaves e histórico. | Mocked |
+| FR-APP-15 | O manobrista pode atualizar o status de um veículo. | O app grava `vehicle_status_changed`. Os status a partir de `in_triage` só o servidor define. | Working |
+| FR-APP-16 | O manobrista vê o que espera envio, o que falhou e o que foi enviado. | A aba Sync mostra o estado, a fila e a versão do mapa guardada no celular. | Working |
+| FR-APP-17 | Toda mudança deve ser salva no celular antes de a tela confirmá-la. | A linha do outbox é gravada com a hora em que a mudança aconteceu. A tela só diz "Saved on this phone" depois que a linha está em disco. | Working |
+| FR-APP-18 | O app deve continuar funcionando sem sinal. | As leituras usam dados embutidos e as escritas vão para o outbox. Nada se perde offline. | Working |
+| FR-APP-19 | Mudanças não enviadas devem ficar no celular até o servidor confirmá-las. | O syncer remove só o que o servidor confirmou. A regra dos docs de guardar 7 dias após o envio ainda não tem código. | Working |
+| FR-APP-20 | O app deve enviar o outbox quando a conexão voltar. | Um temporizador em primeiro plano dispara a cada 10 segundos e ao reconectar. O remetente é um substituto que aceita tudo. | Mocked |
+| FR-APP-21 | O manobrista pode abrir perfil, configurações, ajuda e páginas legais. | Configurações: notificações, idioma, unidades de distância, visão do mapa, modo de tema. Ajuda e páginas legais abrem sem sessão. | Mocked |
+| FR-APP-22 | O manobrista pode sair e é avisado sobre mudanças pendentes. | O aviso aparece quando o outbox não está vazio. | Working |
+| FR-APP-23 | O manobrista recebe uma notificação push de nova tarefa. | Não há push no celular nem no servidor. | Planned |
+| FR-APP-24 | O celular envia sua posição em lotes. | Decidido nos docs (amostra a cada segundo, envio a cada 5 minutos, retenção de 30 dias). O servidor tem um endpoint de heartbeat, o celular não envia. | Planned |
+
+#### Painel do escritório
+
+| ID | Requisito | Como se comporta | Status |
+|---|---|---|---|
+| FR-WEB-01 | Um usuário do escritório pode entrar com e-mail e senha. | Cinco erros bloqueiam a conta por 15 minutos (configuração do pátio). Os estados bloqueado, offline e sessão expirada têm telas próprias. Chamada real ao `identity`, mock por padrão. | Working |
+| FR-WEB-02 | Um usuário do escritório pode entrar com SSO da empresa. | O fluxo existe, mas o servidor aceita qualquer e-mail em base64 como asserção. | Mocked |
+| FR-WEB-03 | O painel deve mostrar só o que o papel permite. | Papéis: yard manager, dispatcher, viewer, admin. O viewer só lê. As páginas de equipe e segurança são do manager e do admin. O painel esconde por mapa de capacidades. O servidor faz valer a regra. | Working |
+| FR-WEB-04 | O admin pode abrir qualquer pátio pelo seletor de pátio. | O seletor existe. O backend funciona para um pátio (`yrd_0412`). | Mocked |
+| FR-WEB-05 | O usuário vê o mapa ao vivo do pátio com ocupação, manobristas e tarefas. | Imagem de satélite sob a planta. Sem chave do Google, a planta é desenhada em um fundo liso. Camadas, visões do mapa, painel de zona e de vaga a partir do zoom 20. | Working |
+| FR-WEB-06 | O dispatcher pode criar uma tarefa Move para uma vaga, uma área de saída, a oficina ou o leilão. | Um veículo com tarefa aberta não recebe uma segunda (409). Um veículo removido é recusado. | Working |
+| FR-WEB-07 | O dispatcher pode atribuir uma tarefa arrastando, em lote ou ao manobrista mais próximo. | "Nearest" é o manobrista online com menos carga. Manobristas offline ou com 5 tarefas abertas são recusados (422). | Working |
+| FR-WEB-08 | O dispatcher pode reatribuir, editar, cancelar e ver uma tarefa. | Uma tarefa fechada ou em andamento não pode ser atribuída. Cancelar pede um motivo. | Working |
+| FR-WEB-09 | O usuário vê as tarefas em quadro, tabela ou por etapa do veículo. | O quadro tem Pending, Assigned, In progress, Done e uma coluna de manobristas. | Working |
+| FR-WEB-10 | O usuário pode buscar e filtrar veículos no inventário. | Um AG Grid com chips de status, filtros, seletor de colunas e colunas salvas. | Working |
+| FR-WEB-11 | O usuário pode adicionar, editar e remover um veículo. | O VIN é decodificado para preencher o formulário (o servidor preenche só o ano). Remover cancela a tarefa aberta. | Working |
+| FR-WEB-12 | O usuário pode mudar o status de vários veículos de uma vez. | A mudança de status em lote é o único caminho para mudar status no painel. | Working |
+| FR-WEB-13 | O usuário pode exportar o inventário em CSV. | As abas de Insights também exportam CSV. | Working |
+| FR-WEB-14 | O usuário pode imprimir uma etiqueta de VIN. | O backend devolve um SVG com o código da etiqueta e o VIN em texto. | Mocked |
+| FR-WEB-15 | O usuário vê os alertas e decide sobre eles. | Marcar como encontrado, resolver, resolver VIN duplicado, "Ask porter to check" (monta a mensagem, não envia nada). | Working |
+| FR-WEB-16 | O usuário vê insights por aba e período. | Abas Yard, Tasks, Porters. Períodos Today, 7 days, 30 days. Filtro de zona e gráficos. O servidor devolve valores de seed. | Mocked |
+| FR-WEB-17 | O usuário do editor de mapa pode editar um rascunho do mapa do pátio. | Zonas, fileiras, vagas, ruas, portões, obstáculos, no-parking, áreas e áreas de saída. Desfazer, refazer e autosave. Só desktop e tablet na horizontal. | Working |
+| FR-WEB-18 | O usuário pode validar um rascunho, ver o diff contra o mapa publicado e publicar. | A validação confere sobreposições e fileiras dentro das zonas. Publicar grava uma linha de outbox que ninguém lê ainda, então nenhum celular recebe o mapa. | Working |
+| FR-WEB-19 | Presets, tipos de área próprios e parâmetros de bloco podem ser compartilhados pela equipe. | Vivem no navegador (`localStorage`). Não há endpoint. | Planned |
+| FR-WEB-20 | O usuário pode listar manobristas, ver o status e gerenciá-los. | Adicionar, editar, remover (devolve as tarefas dele para Pending) e redefinir senha (senha temporária de 12 caracteres). | Working |
+| FR-WEB-21 | O usuário vê os dispositivos e a versão do mapa em cada celular. | O endpoint existe e devolve dados de seed. | Mocked |
+| FR-WEB-22 | O usuário lê as notificações e os contadores da barra lateral. | O sino lê linhas de seed. O servidor não cria nenhuma. | Mocked |
+| FR-WEB-23 | O painel deve se atualizar ao vivo por WebSocket. | Reconecta com backoff e recarrega o snapshot após uma lacuna. Em desenvolvimento, um arquivo reproduzido faz o papel do servidor. O hub do servidor não tem publicador. | Mocked |
+| FR-WEB-24 | O yard manager pode alterar as configurações de pátio, tarefas e alertas, notificações, equipe e segurança. | Uma barra de rascunho salva ou descarta. Equipe e segurança são do manager e do admin. | Working |
+| FR-WEB-25 | O usuário pode abrir Meu perfil, Ajuda e Atalhos de teclado, e trocar entre tema claro e escuro. | A escolha de tema fica no armazenamento local. | Working |
+| FR-WEB-26 | Uma pessoa sem sessão pode pedir ajuda pela tela de login. | O pedido é guardado em `support_request`. Nenhum e-mail é enviado e não há caixa de entrada. | Working |
+| FR-WEB-27 | O painel deve mostrar páginas claras para 403, 500, manutenção, offline e 404. | O 404 mantém a navegação quando há sessão. | Working |
+
+#### Backend e contrato
+
+| ID | Requisito | Como se comporta | Status |
+|---|---|---|---|
+| FR-API-01 | O sistema deve expor todas as operações do contrato. | 124 operações, divididas entre `identity`, `yard`, `operations`, `notify` e `insights` atrás do NGINX. | Working |
+| FR-API-02 | O sistema deve autenticar usuários e emitir tokens. | Os tokens de acesso duram 15 minutos. Os refresh tokens rotacionam e valem uma vez. Sair revoga a sessão. Toda tentativa é registrada. | Working |
+| FR-API-03 | Um token de manobrista deve ser recusado em toda operação do escritório. | Os papéis vêm do contrato. Um viewer só lê. Um caminho com `{yardId}` precisa ser o pátio de quem chama. | Working |
+| FR-API-04 | Um manobrista pode entrar com Employee ID e PIN. | O endpoint é real. O celular ainda não o chama. | Working |
+| FR-API-05 | O sistema deve aplicar de uma vez um lote de mudanças do celular. | Até 100 mudanças. Cada uma tem seu resultado, então uma mudança ruim não derruba o lote. | Working |
+| FR-API-06 | Aplicar a mesma mudança duas vezes não deve ter efeito extra. | Um `clientChangeId` repetido devolve o primeiro resultado. | Working |
+| FR-API-07 | O sistema deve aceitar mudanças atrasadas. | A mudança é aplicada com o `occurredAt` original. | Working |
+| FR-API-08 | O sistema deve tratar 12 tipos de mudança. | `check_in` cria o veículo em triagem com o código de etiqueta `YP-<vin>` e sem vaga. `vehicle_parked` define `parked` ou `staged`, fecha a tarefa e grava o histórico. | Working |
+| FR-API-09 | Um relato de campo deve abrir um alerta. | Só `vehicle_reported_missing`, `vehicle_found_elsewhere` e `spot_taken` abrem. | Working |
+| FR-API-10 | O sistema deve gerar alertas de tarefa atrasada, celular offline e zona cheia. | Existem só como linhas de seed. Não há temporizador nem regra. | Planned |
+| FR-API-11 | Um lote deve ser aplicado em uma única transação de banco. | Cada escrita é sua própria transação. | Planned |
+| FR-API-12 | Quando o manobrista tocou em um registro, os dados do celular devem prevalecer. | Não implementado. Uma mudança sobrescreve os campos que cita. | Planned |
+| FR-API-13 | Um celular pode puxar suas tarefas abertas. | `GET /v1/sync/pull` devolve todas as tarefas abertas e seus veículos. Não há delta. | Working |
+| FR-API-14 | O sistema deve sugerir a vaga livre mais próxima de uma área de saída. | O PostGIS acha as vagas livres mais próximas, em metros. A lista de vagas livres é um snapshot de seed. | Working |
+| FR-API-15 | O sistema deve dizer em que zona um manobrista está. | A posição do heartbeat é comparada com as zonas pelo PostGIS. Fora de todas as zonas, é null. | Working |
+| FR-API-16 | A ocupação deve acompanhar estacionamentos e movimentos. | Os números são um snapshot de seed e não mudam quando um carro é estacionado. | Mocked |
+| FR-API-17 | O sistema deve manter uma tarefa aberta por veículo e um limite por manobrista. | O limite é 5. A configuração `maxOpenTasksPerPorter` não é lida. | Working |
+| FR-API-18 | O sistema deve decodificar um VIN com a NHTSA. | Não é chamada. O ano vem do décimo caractere. | Planned |
+| FR-API-19 | O sistema deve guardar fotos. | A URL de envio é inventada e nenhum armazenamento roda. | Planned |
+| FR-API-20 | O sistema deve enviar eventos entre serviços e push aos celulares. | Não há cliente de broker, relay do outbox nem push. | Planned |
+| FR-API-21 | O sistema deve publicar eventos ao vivo para o painel. | O hub é real e testado. Nada publica nele. | Planned |
+| FR-API-22 | O sistema deve suportar vários pátios. | `yrd_0412` está escrito em vários lugares do `operations`. | Planned |
+| FR-API-23 | Os erros devem ter um único formato. | `application/problem+json` com os códigos do contrato. | Working |
+
+#### Landing page
+
+| ID | Requisito | Como se comporta | Status |
+|---|---|---|---|
+| FR-LND-01 | O visitante pode ler o que o YardPilot faz. | A home: hero, três perguntas do pátio, um tour pelo produto, um dia no pátio, offline, comparação com rádios e pranchetas, papéis, FAQ. | Design only |
+| FR-LND-02 | O visitante pode ver os planos, as soluções e as páginas de funcionalidades. | Pricing tem três planos e nenhum preço ("Talk to us"). Páginas de funcionalidades: mapa ao vivo, app do manobrista, quadro de despacho. | Design only |
+| FR-LND-03 | O visitante pode pedir uma demo. | O formulário pede nome, e-mail de trabalho, nome do pátio e veículos por dia, e depois mostra uma confirmação. Precisa de `POST /v1/public/demo-requests`, que não está no contrato. | Design only |
+| FR-LND-04 | A página deve funcionar em desktop, tablet e celular. | Desktop a partir de 1024, uma coluna abaixo disso. As páginas mobile e um rascunho de tablet estão desenhados. | Design only |
+
+### Requisitos não funcionais
+
+| ID | Qualidade | Requisito | Como é atendido | Status |
+|---|---|---|---|---|
+| NFR-REL-01 | Confiabilidade e offline | Uma mudança deve sobreviver ao fechamento do app, a uma queda ou à falta de sinal. | Toda escrita vai primeiro para um outbox em banco local. | Working |
+| NFR-REL-02 | Confiabilidade e offline | Um envio que falha deve ser repetido sem inundar o servidor. | Backoff exponencial de 5 segundos até 5 minutos, mais até 1 segundo de jitter, guardado por entrada. | Working |
+| NFR-REL-03 | Confiabilidade e offline | Só mudanças que o servidor confirmou podem sair do outbox. | Resultados: tudo aceito, aceito em parte, repetível, permanente. | Working |
+| NFR-REL-04 | Confiabilidade e offline | Uma repetição deve ser segura. | O id da mudança é criado no celular e serve de chave de idempotência no servidor. | Working |
+| NFR-REL-05 | Confiabilidade e offline | O painel deve se recuperar de uma conexão ao vivo perdida. | Reconecta com backoff e recarrega o snapshot REST. | Working |
+| NFR-REL-06 | Confiabilidade e offline | O outbox deve manter a ordem das mudanças. | O syncer esvazia um tipo por vez, então tipos misturados podem sair fora de ordem. | Planned |
+| NFR-SEC-01 | Segurança | Senhas nunca devem ser guardadas em texto puro. | Hashes BCrypt. | Working |
+| NFR-SEC-02 | Segurança | O login deve resistir a tentativas de adivinhação. | Bloqueio por tentativas e minutos das configurações de segurança do pátio, com `attemptsLeft` e `lockedUntil` na resposta. | Working |
+| NFR-SEC-03 | Segurança | Os tokens devem ser curtos e revogáveis. | Tokens de acesso assinados de 15 minutos. Refresh tokens guardados como hash, com rotação. | Working |
+| NFR-SEC-04 | Segurança | O acesso deve seguir o papel e o pátio. | Um interceptador lê os papéis do texto do contrato. Nenhuma checagem de papel em controller. | Working |
+| NFR-SEC-05 | Segurança | Cada serviço deve verificar o token por conta própria. | O NGINX não checa tokens. Os serviços buscam as chaves públicas no `identity`. | Working |
+| NFR-SEC-06 | Segurança | Um serviço não deve ler os dados de outro. | Um banco e um usuário por serviço. | Working |
+| NFR-SEC-07 | Segurança | Nenhum segredo pode estar no repositório. | As senhas de desenvolvimento são padrões locais. Segredos reais vêm de variáveis de ambiente. | Working |
+| NFR-SEC-08 | Segurança | O SSO deve verificar a asserção do provedor de identidade. | A asserção não é verificada hoje. | Planned |
+| NFR-SEC-09 | Segurança | A sessão do painel não deve ser legível por scripts. | Os tokens ficam no session storage hoje. Um cookie que scripts não leem está planejado (ADR 0048). | Planned |
+| NFR-PERF-01 | Desempenho | O build do painel deve continuar pequeno. | Budgets de build: o bundle inicial avisa em 900 kB e falha em 1,5 MB. O estilo de um componente falha em 16 kB. | Working |
+| NFR-PERF-02 | Desempenho | Listas grandes devem continuar utilizáveis. | AG Grid no inventário e nas tarefas. Gráficos carregam sob demanda. Cada área é uma rota lazy. | Working |
+| NFR-PERF-03 | Desempenho | Consultas de vaga e zona devem usar índices espaciais. | Índices GiST nas zonas e nos centros das vagas. | Working |
+| NFR-PERF-04 | Desempenho | O celular deve enviar lotes pequenos. | No máximo 100 mudanças por requisição. O tamanho por tipo de rede não está definido. | Working |
+| NFR-UX-01 | Usabilidade e acessibilidade | Os apps devem ter tema claro e escuro. | Os dois estão no design. O app segue o celular e o painel guarda uma escolha. As cores vêm de tokens de design. | Working |
+| NFR-UX-02 | Usabilidade e acessibilidade | O painel deve se adaptar às larguras de desktop, tablet e celular. | Layouts responsivos. O editor de mapa é só desktop e tablet na horizontal. | Working |
+| NFR-UX-03 | Usabilidade e acessibilidade | O painel deve ser utilizável pelo teclado. | Uma página de atalhos de teclado, uma busca global e menus em overlay com scrim. | Working |
+| NFR-UX-04 | Usabilidade e acessibilidade | Cada estado de veículo deve mostrar um ícone e um rótulo. | Um ícone de status para cada estado (ADR-0026). | Working |
+| NFR-UX-05 | Usabilidade e acessibilidade | O mapa do pátio deve mostrar o detalhe conforme o zoom. | O nível de zoom decide o que o mapa mostra (ADR-0020). | Working |
+| NFR-MNT-01 | Manutenibilidade e testabilidade | O código deve ter camadas com dependências em um só sentido. | O app usa Clean Architecture com Bloc. O painel é organizado por área. Um script de verificação de camadas roda antes de cada commit e no CI. | Working |
+| NFR-MNT-02 | Manutenibilidade e testabilidade | O teste vem antes do código. | ADR-0001. Cerca de 1.630 casos no app, cerca de 1.910 no painel, 77 testes de integração em um PostGIS real. | Working |
+| NFR-MNT-03 | Manutenibilidade e testabilidade | Os testes do backend devem rodar no banco real. | Testcontainers com uma imagem PostGIS. | Working |
+| NFR-MNT-04 | Manutenibilidade e testabilidade | Uma migração que já rodou nunca pode mudar. | Checksums do Flyway mais um verificador que compara com a branch principal. | Working |
+| NFR-MNT-05 | Manutenibilidade e testabilidade | Toda tabela deve ter chave e suas relações. | O verificador aplica todas as migrações em bancos descartáveis. | Working |
+| NFR-MNT-06 | Manutenibilidade e testabilidade | Toda decisão deve ficar registrada. | Architecture decision records. | Working |
+| NFR-MNT-07 | Manutenibilidade e testabilidade | O arquivo de design deve mudar a cada mudança de UI. | ADR-0008 e ADR-0038. | Working |
+| NFR-MNT-08 | Manutenibilidade e testabilidade | O estado de tela deve ser pequeno e testável. | Signals e stores pequenos no painel. Um Bloc por tela no app. | Working |
+| NFR-CMP-01 | Compatibilidade com o contrato | Um só contrato deve guiar todos os clientes e serviços. | O contrato é escrito primeiro. O cliente do painel é gerado dele. As interfaces do backend são geradas dele. | Working |
+| NFR-CMP-02 | Compatibilidade com o contrato | Os mocks devem bater com o contrato. | Um script valida cada resposta de mock contra o contrato. Uma checagem de quebra de contrato nos pull requests está planejada. | Working |
+| NFR-CMP-03 | Compatibilidade com o contrato | Os payloads do app devem bater com o contrato. | O app grava payloads planos e `photos` em vez de `photos_added`. Nunca grava `task_started`. | Planned |
+| NFR-CMP-04 | Compatibilidade com o contrato | Os clientes devem rodar antes de o backend existir. | O app lê mocks embutidos. O painel serve mocks por um interceptador HTTP. | Working |
+| NFR-OBS-01 | Observabilidade | O sistema deve registrar logs e rastrear requisições. | O app tem um logger e um gancho de monitoramento. Traces, logs em JSON e métricas estão planejados para os serviços. | Planned |
+| NFR-DEP-01 | Portabilidade e implantação | A stack completa deve rodar localmente com um comando. | O Docker Compose sobe os bancos e o NGINX. Um script sobe os serviços. | Working |
+| NFR-DEP-02 | Portabilidade e implantação | Um pull request deve ser compilado e testado por parte. | Workflows para backend, banco, painel e testes ponta a ponta, mais um workflow de release. | Working |
+| NFR-DEP-03 | Portabilidade e implantação | O app deve rodar em Android e iOS. | Uma base de código Flutter, com ícones de launcher e splash. | Working |
+| NFR-DEP-04 | Portabilidade e implantação | Os serviços devem ser entregues como imagens e rodar em produção. | Sem Dockerfile, sem TLS, sem backups. Kubernetes e nuvem são os próximos passos. | Planned |
+
+Ainda não especificado: internacionalização (as configurações do app oferecem um idioma, mas não foram encontrados arquivos de tradução no código), metas numéricas de desempenho para o backend e o app (só o build do painel tem budgets), um padrão formal de acessibilidade e de contraste, e metas de disponibilidade ou backup.
 
 ## Produto e arquitetura
 
@@ -162,7 +315,7 @@ flowchart LR
   C -. "contrato" .-> GW
 ```
 
-O backend são cinco serviços Spring Boot em Kotlin (Spring Boot 4.2.1, Kotlin 2.5.0), um projeto Gradle com uma pasta por serviço. A divisão segue uma regra de `docs/architecture.md`: **o lote de sync de um manobrista deveria ser aplicado em uma única transação de banco**, então veículos, ocupação, tarefas, alertas e sync vivem no mesmo serviço. O código ainda não faz isso: cada mudança é confirmada sozinha.
+O backend são cinco serviços Spring Boot em Kotlin, um projeto Gradle com uma pasta por serviço. A divisão segue uma regra de `docs/architecture.md`: **o lote de sync de um manobrista deveria ser aplicado em uma única transação de banco**, então veículos, ocupação, tarefas, alertas e sync vivem no mesmo serviço. O código ainda não faz isso: cada mudança é confirmada sozinha.
 
 | Serviço | É dono de | Operações |
 |---|---|---|
@@ -220,21 +373,10 @@ O design veio primeiro. O arquivo `design/YardPilot.figcraft` (FigCraft) é decl
 
 O design system tem uma paleta compartilhada entre app e web (rosa de destaque `#E41665`, azul-marinho de texto `#093352`, cores de status), uma família tipográfica (Inter, com escala do app e uma escala web um pouco menor), escala de raios de 6 a total, espaçamento em múltiplos de 4 e componentes com estados, como Button (4 tipos por 6 estados), Input, Sidebar, Spot cell, Area tag e Reason chip. O tema escuro vem do modo Dark das variáveis de cor, e a web tem gêmeos de tablet (768) e mobile (390) das telas desktop.
 
-![Cores do design system: marca, texto, superfícies e paleta de status, com nomes de estilo e valores hex para app e web](/images/projects/yardpilot/design/design-system-colors.webp)
-
-*Página Style Guide: a paleta compartilhada. Quando o valor do app e o da web diferem, o quadrado é dividido.*
-
-![Tipografia do design system: os estilos de texto do app ao lado da escala tipográfica da web, tudo em Inter](/images/projects/yardpilot/design/design-system-typography.webp)
-
-*Página Style Guide: Inter em tudo, os estilos do app à esquerda e a escala mais densa da web à direita.*
-
-![Componentes da planta do pátio: estados e ângulos de vaga, carros em vista superior, corredores, marcadores de portão, etiquetas de fileira e seção](/images/projects/yardpilot/design/design-system-plan-components.webp)
-
-*Página Concepts: os componentes da planta do pátio (estado da vaga por ângulo, carro em vista superior, corredores, portões, etiquetas de fileira). Os títulos ainda estão em português no arquivo.*
-
-![O editor de mapa do pátio no painel web, com camadas à esquerda, ferramentas de desenho, imagem de satélite com vagas inclinadas e painel de propriedades](/images/projects/yardpilot/design/concept-plan-editor.webp)
-
-*Página Concepts, frame B8: o editor de planta, um bloco de vagas inclinadas desenhado sobre imagem de satélite. É um frame de conceito, o design que o editor do painel segue.*
+![Página Style Guide: a paleta compartilhada. Quando o valor do app e o da web diferem, o quadrado é dividido.](/images/projects/yardpilot/design/design-system-colors.webp)
+![Página Style Guide: Inter em tudo, os estilos do app à esquerda e a escala mais densa da web à direita.](/images/projects/yardpilot/design/design-system-typography.webp)
+![Página Concepts: os componentes da planta do pátio (estado da vaga por ângulo, carro em vista superior, corredores, portões, etiquetas de fileira). Os títulos ainda estão em português no arquivo.](/images/projects/yardpilot/design/design-system-plan-components.webp)
+![Página Concepts, frame B8: o editor de planta, um bloco de vagas inclinadas desenhado sobre imagem de satélite. É um frame de conceito, o design que o editor do painel segue.](/images/projects/yardpilot/design/concept-plan-editor.webp)
 
 Outros documentos em `design/` registram o processo:
 
@@ -256,13 +398,12 @@ As auditorias acharam problemas reais, por exemplo dados de exemplo que divergia
 | `design/` | O arquivo de design, telas exportadas e docs de design | FigCraft | Desenhado para app, painel e landing, claro e escuro (restam achados de auditoria) |
 | `docs/` | Visão do produto, arquitetura, 91 ADRs, perguntas abertas, docs da API | Markdown | Escrito; alguns docs ficam atrás do código (a visão do produto ainda diz "sem tema escuro") |
 | `mobile/` | App do manobrista, offline-first | Flutter, Bloc, GetIt, Drift, Google Maps | Telas, camadas Bloc e outbox construídas e testadas; roda em repositórios falsos sobre mocks embutidos, não chama o backend |
-| `web/` | Painel do escritório | Angular 22, TypeScript, AG Grid, ECharts | Toda área do design construída; mocks por padrão (`npm start`), serviços reais com `npm run start:backend`; não rodou contra eles como um todo |
+| `web/` | Painel do escritório | Angular, TypeScript, AG Grid, ECharts | Toda área do design construída; mocks por padrão (`npm start`), serviços reais com `npm run start:backend`; não rodou contra eles como um todo |
 | `backend/` | Cinco serviços e o contrato | Kotlin, Spring Boot | As 124 operações implementadas; algumas respostas preenchidas por seed ou simplificadas; sem push, sem publisher ao vivo, sem object storage |
 | `database/` | Schemas, migrações, verificador, diagramas ER | PostgreSQL, PostGIS | Cinco bancos com migrações, aplicadas pelos serviços na inicialização |
-| `learning/` | Guias de estudo escritos a partir do código | Markdown | 10 pastas, incluindo uma matriz de real versus mock versus faltando |
 | `.github/` | Pipelines | GitHub Actions | Cinco pipelines de CI, quatro workflows de comentário e um de release |
 
-O resumo, de `learning/architecture/11-working-today-versus-mocked-versus-missing.md`: **nenhum teste atravessa duas partes**, então ainda não dá para mostrar uma mudança do celular aparecendo no painel, uma tarefa aparecendo no celular ou um mapa publicado chegando ao celular. O que dá para mostrar é o painel nos mocks, o painel nos serviços reais para login, inventário, quadro de tarefas, alertas, configurações e editor de mapa, o celular nos mocks e o servidor sozinho, com seus 77 testes de integração em um PostGIS de verdade.
+O resumo: **nenhum teste atravessa duas partes**, então ainda não dá para mostrar uma mudança do celular aparecendo no painel, uma tarefa aparecendo no celular ou um mapa publicado chegando ao celular. O que dá para mostrar é o painel nos mocks, o painel nos serviços reais para login, inventário, quadro de tarefas, alertas, configurações e editor de mapa, o celular nos mocks e o servidor sozinho, com seus 77 testes de integração em um PostGIS de verdade.
 
 ## O app do manobrista (Flutter)
 
@@ -377,22 +518,16 @@ A aba Sync é onde o desenho offline-first fica visível: um card de status (tud
 
 O app segue **Clean Architecture por feature com Bloc**. Cada feature tem as mesmas quatro camadas e é conectada por uma função de registro. Os números: 464 arquivos Dart em `lib/` (cerca de 51.000 linhas, das quais 1.259 são o arquivo gerado do Drift) e 249 arquivos de teste que os espelham.
 
-```
-lib/
-  main.dart            bootstrap: config, DI, scheduler do outbox, startup, router, Sentry opcional
-  app/                 App (temas, blocs globais) e navigation/ (rotas, redirect)
-  core/                bloc, clock, config, connectivity, constants, device, di, error, location,
-                       logging, map, media, mock, monitoring, network, notifications, permissions,
-                       preferences, session, startup, storage (outbox, prefs, secure), sync, theme,
-                       usecase, utils, widgets (design system)
-  features/
-    <feature>/
-      domain/          entidades, interfaces de repositório, usecases (Dart puro)
-      data/            implementações de repositório, models com fromJson/toJson escritos à mão
-      application/     Blocs que chamam usecases
-      presentation/    páginas, widgets e <feature>_strings.dart
-      <feature>_feature.dart   void register<Feature>Feature(GetIt sl)
-```
+| Pasta | O que guarda |
+|---|---|
+| `main.dart` | bootstrap: config, DI, scheduler do outbox, startup, router, Sentry opcional |
+| `app/` | o App (temas, blocs globais) e a navegação (rotas, redirect) |
+| `core/` | serviços compartilhados: bloc, clock, config, connectivity, device, di, error, location, logging, map, media, mock, monitoring, network, notifications, permissions, preferences, session, startup, storage (outbox, prefs, secure), sync, theme, usecase, utils e widgets (o design system) |
+| `features/<feature>/domain/` | entidades, interfaces de repositório e usecases (Dart puro) |
+| `features/<feature>/data/` | implementações de repositório e models com conversão JSON escrita à mão |
+| `features/<feature>/application/` | Blocs que chamam usecases |
+| `features/<feature>/presentation/` | páginas, widgets e os textos da feature |
+| `features/<feature>/<feature>_feature.dart` | uma função que registra a feature no container de DI |
 
 As quatorze pastas de feature são `auth`, `check_in`, `home`, `legal`, `move`, `profile`, `settings`, `spot_picker`, `startup`, `support`, `sync`, `tasks`, `vehicles` e `yard_map`. Duas têm menos camadas por desenho: `home` é só presentation, e `spot_picker` é só application e presentation.
 
@@ -451,12 +586,6 @@ Os models de JSON são escritos à mão (`fromJson` / `toJson`), sem geração d
 
 **Design tokens e tema.** As cores ficam em `AppColors.light` e `AppColors.dark`, com os mesmos nomes de papel nos dois, lidas como `context.colors`. Espaçamento, raio, tamanhos e durações são tokens (`AppSpacing`, `AppRadius`, `AppSizes`, `AppDurations`), os estilos de texto estão em `AppTypography` (Inter 400, 500, 600 e 700), e os tamanhos escalam com a tela por meio do `flutter_screenutil_plus` sobre o frame de 390 x 844 do design, mas só dentro dos tokens: um widget escreve `AppSpacing.lg`, nunca `16.w`. O modo escuro difere só nas cores; nenhum widget projeta sombra, a profundidade é uma borda de 1 px. O tema segue o sistema e pode ser forçado nas Settings, e fica salvo em `shared_preferences`. `lib/core/widgets` reúne mais de 60 arquivos de widgets base (botões, cards, folhas, pills de status, a visão da câmera, o mapa do pátio, a visão de direção) com os quais toda tela é montada, e os textos para o usuário ficam em arquivos `*_strings.dart` por feature, nunca dentro de um widget.
 
-```dart
-final c = context.colors;                  // paleta do modo ativo
-Text(title, style: AppTypography.title.copyWith(color: c.textPrimary));
-SizedBox(height: AppSpacing.lg);           // um token, nunca 16.w
-```
-
 ### Offline-first em profundidade
 
 Um pátio é um campo de metal e concreto, muitas vezes com sinal fraco. Um manobrista que estaciona um carro precisa conseguir tocar em "I parked here" e seguir em frente. Por isso o celular, e não o servidor, é o primeiro lugar onde uma alteração é escrita.
@@ -465,27 +594,10 @@ Um pátio é um campo de metal e concreto, muitas vezes com sinal fraco. Um mano
 
 O banco do próprio celular é um banco Drift (SQLite), o `OutboxDatabase`, schema versão 2, aberto no DI (os testes passam um em memória). Ele tem duas tabelas:
 
-```dart
-// lib/core/storage/outbox/outbox_database.dart (resumido)
-class OutboxEntries extends Table {
-  TextColumn get id => text()();                       // criado no celular
-  TextColumn get type => text()();                     // check_in, vehicle_parked, ...
-  TextColumn get payload => text()();                  // a alteração, em JSON
-  IntColumn get createdAt => integer()();              // ms desde a época, UTC
-  IntColumn get attempts => integer().withDefault(const Constant(0))();
-  IntColumn get nextAttemptAt => integer().nullable()();
-  TextColumn get lastError => text().nullable()();
-  Set<Column<Object>> get primaryKey => {id};
-}
-
-class LocalRecords extends Table {
-  TextColumn get id => text()();
-  TextColumn get kind => text()();                     // check_in, vehicle_status, ...
-  TextColumn get payload => text()();
-  IntColumn get at => integer()();
-  Set<Column<Object>> get primaryKey => {id};
-}
-```
+| Tabela | Colunas | Significado |
+|---|---|---|
+| `OutboxEntries` | `id` (texto, criado no celular), `type` (texto, como `check_in`), `payload` (texto, a alteração em JSON), `createdAt` (inteiro, milissegundos desde a época, UTC), `attempts` (inteiro, 0 por padrão), `nextAttemptAt` (inteiro, opcional), `lastError` (texto, opcional) | as alterações que esperam para ser enviadas, com chave primária `id` |
+| `LocalRecords` | `id` (texto), `kind` (texto, como `check_in` ou `vehicle_status`), `payload` (texto), `at` (inteiro) | um registro local de cada alteração, por tipo |
 
 ```mermaid
 erDiagram
@@ -511,22 +623,7 @@ As duas tabelas têm funções diferentes. O **outbox** é a fila de alteraçõe
 
 #### Uma escrita é salva primeiro no celular, com a hora em que aconteceu
 
-Um repositório chama `Outbox.enqueue(type, payload)`, que monta um id a partir do relógio e de um número aleatório, codifica o payload em JSON e insere a linha. Ele só resolve quando a linha está no disco, e só então a tela diz "Saved on this phone". O payload carrega tudo sobre a alteração no momento em que foi feita, inclusive `at`, a hora em que aconteceu, de modo que enviá-la horas depois nunca depende do que o app sabe naquele momento. Este é o repositório de check-in real:
-
-```dart
-// lib/features/check_in/data/fake_check_in_repository.dart (resumido)
-final at = (draft.checkedInAt ?? _now()).toUtc().toIso8601String();
-final kept = await _outbox.enqueue(
-  type: 'check_in',
-  payload: {'vin': draft.vin.value, 'vehicle': vehicle,
-            'areaId': triageAreaId, 'place': 'Triage', 'at': at},
-);
-await _records.put(LocalRecord(id: kept.id, kind: 'check_in', at: DateTime.parse(at), ...));
-if (draft.photoCount > 0) {
-  await _outbox.enqueue(type: 'photos',
-      payload: {'vin': draft.vin.value, 'photoCount': draft.photoCount, 'at': at});
-}
-```
+Um repositório chama `Outbox.enqueue(type, payload)`, que monta um id a partir do relógio e de um número aleatório, codifica o payload em JSON e insere a linha. Ele só resolve quando a linha está no disco, e só então a tela diz "Saved on this phone". O payload carrega tudo sobre a alteração no momento em que foi feita, inclusive `at`, a hora em que aconteceu, de modo que enviá-la horas depois nunca depende do que o app sabe naquele momento. O repositório de check-in faz exatamente isso: pega a hora `at` (a hora do check-in, ou agora, em UTC), enfileira uma alteração `check_in` com o VIN, o veículo, a área de triagem, o lugar e `at`, grava um registro local e, quando há fotos, enfileira uma alteração `photos` com o VIN, a quantidade de fotos e `at`.
 
 Os tipos de alteração que o app escreve hoje são `check_in`, `photos`, `vehicle_parked`, `vehicle_status_changed`, `task_progress`, `vehicle_seen`, `vehicle_rechecked_in`, `spot_taken`, `vehicle_found_elsewhere` e `vehicle_reported_missing`. Duas diferenças do contrato: o app grava `photos` onde o contrato tem `photos_added`, e nunca grava `task_started` nem `task_late_reason`.
 
@@ -546,17 +643,7 @@ O handler responde com um `OutboxOutcome` selado, e o syncer tira do outbox **so
 | `RejectedRetryable(reason)` (sem rede, um 5xx ou uma exceção lançada) | Mantém o lote e agenda nova tentativa |
 | `RejectedPermanent(reason)` (um 4xx que não é sobre a sessão) | Remove o lote e registra o motivo no log |
 
-As novas tentativas usam backoff exponencial com jitter, guardado por entrada em `nextAttemptAt`, então `due()` devolve só as linhas cuja hora chegou:
-
-```dart
-// lib/core/storage/outbox/outbox_syncer.dart
-Duration backoff(int attempts) {
-  final seconds = min(5 * (1 << min(attempts, 20)), 300);
-  return Duration(seconds: seconds, milliseconds: _random.nextInt(1000));
-}
-```
-
-Ou seja, 5 s, 10 s, 20 s, até 5 minutos, mais até um segundo de jitter para que muitos celulares não batam juntos. Como o id da linha nasce no celular, ele pode servir também de chave do servidor contra duplicidade: enviar uma alteração duas vezes depois de uma resposta perdida não deve causar dano.
+As novas tentativas usam backoff exponencial com jitter, guardado por entrada em `nextAttemptAt`, então `due()` devolve só as linhas cuja hora chegou. A espera começa em 5 segundos e dobra a cada tentativa. Ou seja, 5 s, 10 s, 20 s, até 5 minutos, mais até um segundo de jitter para que muitos celulares não batam juntos. Como o id da linha nasce no celular, ele pode servir também de chave do servidor contra duplicidade: enviar uma alteração duas vezes depois de uma resposta perdida não deve causar dano.
 
 Duas coisas neste desenho não são o que o contrato descreve, e vale dizê-las com clareza. Primeiro, o syncer escoa **um tipo por vez** (um laço sobre os handlers), enquanto o contrato diz que as alterações vão "na ordem em que aconteceram". Com um servidor real, um `vehicle_parked` poderia ser enviado antes do `check_in` de que depende, porque estão em lotes diferentes; o sender real precisa enviar tipos misturados na ordem de criação. O substituto esconde isso porque aceita tudo. Segundo, os payloads são mapas planos próprios do celular (`{vin, vehicle, areaId, place, at}`), não o `Change` do contrato (`clientChangeId`, `type`, `occurredAt`, um `payload` tipado), e os bytes das fotos ficam em memória no Bloc e nunca são gravados no outbox, só a contagem. Um handler real precisa de uma camada de mapeamento por tipo.
 
@@ -613,7 +700,7 @@ Os dados de mock ficam em `assets/mocks/responses/`, 24 arquivos JSON nomeados p
 
 O que o app tem para a rede é real, mas não é usado: o `ApiClient` (`core/network`) é um cliente JSON fino sobre `package:http`, com o token bearer, timeout de 30 segundos e erros tipados (401 vira `UnauthorizedException`, outro não-2xx vira `ServerException`, socket e timeout viram `NetworkException`). Ele está registrado no DI e **nenhum repositório o usa**; tem só `get` e `post`, sem `PUT`, sem refresh de token, sem leitura de `problem+json`, e sua URL base padrão é um placeholder.
 
-Também faltam, e o README diz que faltam: push (a notificação de nova tarefa é uma notificação local, só Android, disparada por uma chegada falsa só de debug iniciada com `--dart-define=FAKE_TASK_ARRIVAL_SECONDS`), lotes de posição GPS, upload de fotos, pull de alterações do servidor e cache de dados do servidor (o "map saved 3 hours ago" da aba Sync é calculado a partir de "agora"). O offline-first está provado para **escritas**; para leituras, "os mocks estão sempre disponíveis" não é a mesma coisa que um cache. A matriz de status está em `learning/architecture/11-working-today-versus-mocked-versus-missing.md`.
+Também faltam, e o README diz que faltam: push (a notificação de nova tarefa é uma notificação local, só Android, disparada por uma chegada falsa só de debug iniciada com `--dart-define=FAKE_TASK_ARRIVAL_SECONDS`), lotes de posição GPS, upload de fotos, pull de alterações do servidor e cache de dados do servidor (o "map saved 3 hours ago" da aba Sync é calculado a partir de "agora"). O offline-first está provado para **escritas**; para leituras, "os mocks estão sempre disponíveis" não é a mesma coisa que um cache. A matriz de status está na seção [Como é construído e verificado](#como-é-construído-e-verificado).
 
 Como a arquitetura isola isso, a troca é mecânica em alguns passos e trabalho real de desenho em outros:
 
@@ -658,7 +745,7 @@ O projeto não consegue iniciar um emulador nem um aparelho a partir do seu ferr
 - **Testes.** 249 arquivos de teste, cerca de 38.000 linhas e cerca de 1.600 declarações de teste pela contagem (732 `test`, 667 `testWidgets` e 232 `blocTest`; contei declarações e não rodei a suíte). O `test/` espelha o `lib/`: entidades e objetos de valor, usecases contra repositórios falsos, models alimentados com JSON, os repositórios fake sobre os mocks embutidos, Blocs com `bloc_test` e `mocktail`, widgets nos dois temas, adapters de plugin com a plataforma simulada, o outbox em um Drift real em memória e um teste de fluxo do app com DI e router reais. O tempo é injetado em todo lugar (`now:`), então os testes o fixam; o scheduler é testado com `fake_async`, e os testes do syncer verificam o backoff e que duas passadas simultâneas rodam uma só. Um mapa e uma câmera não renderizam em um teste de widget, então os dois wrappers expõem um gancho `debugBuilder` e o teste inspeciona o objeto `GoogleMap` ou `MobileScanner` configurado. A ADR-0001 fixa a regra: escrever o teste primeiro e nunca enfraquecer um teste para fazer algo passar.
 - **Análise estática.** `flutter analyze` com `strict-casts`, `strict-inference`, `strict-raw-types` e lints extras; o `scripts/analyze.sh` também falha em arquivos sem formatação. O `scripts/test.sh` imprime um resumo por feature e mantém o exit code real da suíte.
 - **As golden rules e o verificador de camadas.** Dois scripts Python (só biblioteca padrão) rodam antes de um commit e no CI. O `check_layers.py` verifica a pureza do domain (inclusive por imports do `core`), presentation sem importar data, nenhuma importação entre features e `core` sem importar features, com `core/di` como a única exceção registrada. O `audit_rules.py` verifica o que o analyzer não pega: nada de Cubit, `provider` ou `ChangeNotifier`, nada de geração de código para JSON (Drift excetuado), plugins importados só no seu adapter, nenhum literal de texto de usuário em widgets, nenhum literal de cor, espaçamento ou raio e nenhum `double` para campos decimais. "Golden rules" aqui são regras de arquitetura, não testes de golden image: não há teste por diferença de pixels, e a fidelidade visual ao design é conferida por testes de widget e a olho.
-- **CI e commits.** Um workflow de pull request roda format, analyze, testes com cobertura, a checagem de camadas, a auditoria de regras e a validação das skills, cada um até o fim para que um único comentário relate todos os portões; um hook `commit-msg` faz cumprir o formato do commit.
+- **CI e commits.** Um workflow de pull request roda format, analyze, testes com cobertura, a checagem de camadas e a auditoria de regras, cada um até o fim para que um único comentário relate todos os portões; um hook `commit-msg` faz cumprir o formato do commit.
 
 ### Decisões-chave e trade-offs
 
@@ -678,7 +765,7 @@ O que o código mostra que deve ser corrigido primeiro: enviar o outbox na ordem
 
 ## O painel do escritório (Angular)
 
-O painel do escritório é o lado desktop do YardPilot: a tela onde despachantes, gerentes de pátio, visualizadores e um admin acompanham o pátio, enviam tarefas para os celulares dos manobristas, gerenciam o inventário de veículos e editam o mapa do pátio. Ele vive em `web/` como uma aplicação **Angular 22** (`yardpilot-office`) escrita com componentes standalone e signals.
+O painel do escritório é o lado desktop do YardPilot: a tela onde despachantes, gerentes de pátio, visualizadores e um admin acompanham o pátio, enviam tarefas para os celulares dos manobristas, gerenciam o inventário de veículos e editam o mapa do pátio. Ele vive em `web/` como uma aplicação **Angular** (`yardpilot-office`) escrita com componentes standalone e signals.
 
 O status vem primeiro. O painel está **construído**: cada área do design (W00 a W12) tem uma página, com layouts desktop, tablet e mobile web e um tema claro e um escuro. Por padrão ele roda com **dados mockados** (`npm start`). Também dá para apontá-lo para o backend real (`npm run start:backend`), mas ele **ainda não foi executado contra esse backend como um todo**. As seções abaixo dizem o que é real e o que é mockado.
 
@@ -700,111 +787,49 @@ A barra lateral tem sete áreas mais Settings. Cada área é um trabalho: a vis�
 | `/sign-in` | **Sign in** (W00) | E-mail e senha, SSO da empresa, esqueci a senha, falar com o suporte, documentos legais, e os estados "locked", "offline" e "session expired". |
 | `/forbidden`, `/server-error`, `/maintenance`, `/offline`, `**` | **Páginas de sistema** (W11) | 403, 500, manutenção, offline e um 404 que mantém a navegação quando o usuário está logado. |
 
-![Sign in: uma foto de satélite do pátio ao lado do formulário de e-mail e senha com botão de SSO da empresa](/images/projects/yardpilot/web/sign-in.webp)
-
-*Sign in (W00): e-mail e senha ou SSO da empresa, para gerentes de pátio e despachantes. Manobristas usam o app do celular.*
-
-![Operations overview: mapa de satélite do pátio com zonas coloridas por ocupação, manobristas e um cartão de tarefa](/images/projects/yardpilot/web/overview.webp)
-
-*Operations overview (W01): o mapa ao vivo com ocupação das zonas, marcadores de manobristas, o menu de camadas e o chip "Live" na barra superior.*
-
-![Detalhe da zona: o painel da zona East Rows com as fileiras e a ocupação ao lado do mapa](/images/projects/yardpilot/web/zone-detail.webp)
-
-*Detalhe da zona (W01): um painel lateral com as fileiras de uma zona, as vagas livres por código e os veículos mais recentes.*
-
-![Dispatch board: quatro colunas de tarefas e uma coluna Porters on shift](/images/projects/yardpilot/web/dispatch-board.webp)
-
-*Dispatch board (W02): Pending, Assigned, In progress e Done, e a coluna de manobristas onde o cartão da tarefa é solto para atribuir.*
-
-![Dispatch board em visão de tabela com filtros e uma grade de tarefas](/images/projects/yardpilot/web/dispatch-table.webp)
-
-*Dispatch, visão de tabela (W02): as mesmas tarefas como um AG Grid, com motivo, rota, manobrista e horário limite.*
-
-![Diálogo New task sobre o dispatch board com a planta das vagas](/images/projects/yardpilot/web/new-task.webp)
-
-*New task (W02): o diálogo escolhe veículo, motivo e destino (vaga, área de saída, oficina ou leilão) e mostra a zona como planta de vagas.*
-
-![Vehicle inventory: chips de filtro por status e uma tabela de veículos](/images/projects/yardpilot/web/inventory.webp)
-
-*Vehicle inventory (W03): chips de status com contagem, filtros, seletor de colunas e a grade.*
-
-![Painel do veículo aberto sobre o inventário com overview, fotos, histórico e tarefas](/images/projects/yardpilot/web/vehicle-panel.webp)
-
-*Painel do veículo (W03): localização em um mapa pequeno, chaves, fotos do check-in, histórico de movimentos e as ações "Create move task" e "Send to exit area".*
-
-![Alerts: lista de alertas abertos com um painel de detalhe](/images/projects/yardpilot/web/alerts.webp)
-
-*Alerts (W04): alertas abertos por tipo e o detalhe de que o despachante precisa para decidir.*
-
-![Insights: cartões de KPI e quatro gráficos](/images/projects/yardpilot/web/insights.webp)
-
-*Insights (W06): cartões de KPI, ocupação por zona, check-ins por hora, tarefas concluídas por hora e dias no pátio.*
-
-![Yard map editor com lista de camadas, barra de ferramentas e painel da zona](/images/projects/yardpilot/web/map-editor.webp)
-
-*Yard map editor (W07): camadas, ferramentas (zona, rua, fileira, preenchimento em bloco, vaga única, portão, área de serviço, obstáculo, proibido estacionar, medir), um resumo do rascunho contra a v214 e o botão Publish.*
-
-![Lista de manobristas com status e última sincronização](/images/projects/yardpilot/web/porters.webp)
-
-*Porters (W08): quem está online, o que está fazendo, onde, e quais celulares têm mudanças ainda não sincronizadas.*
-
-![Settings, página Yard com um formulário](/images/projects/yardpilot/web/settings-yard.webp)
-
-*Settings, Yard (W09): o formulário com uma barra de salvar ou descartar.*
+![Sign in (W00): e-mail e senha ou SSO da empresa, para gerentes de pátio e despachantes. Manobristas usam o app do celular.](/images/projects/yardpilot/web/sign-in.webp)
+![Operations overview (W01): o mapa ao vivo com ocupação das zonas, marcadores de manobristas, o menu de camadas e o chip "Live" na barra superior.](/images/projects/yardpilot/web/overview.webp)
+![Tablet (768): a sidebar vira um rail de ícones e o mapa ocupa a largura toda.](/images/projects/yardpilot/web/tablet-overview.webp)
+![Mobile web (390): barra superior com menu, busca e notificações, o mapa em largura total e os totais em uma sheet embaixo.](/images/projects/yardpilot/web/mobile-overview.webp)
+![Detalhe da zona (W01): um painel lateral com as fileiras de uma zona, as vagas livres por código e os veículos mais recentes.](/images/projects/yardpilot/web/zone-detail.webp)
+![Dispatch board (W02): Pending, Assigned, In progress e Done, e a coluna de manobristas onde o cartão da tarefa é solto para atribuir.](/images/projects/yardpilot/web/dispatch-board.webp)
+![Mobile web: o dispatch board vira uma lista de cartões com um botão New task em largura total.](/images/projects/yardpilot/web/mobile-dispatch-board.webp)
+![Dispatch, visão de tabela (W02): as mesmas tarefas como um AG Grid, com motivo, rota, manobrista e horário limite.](/images/projects/yardpilot/web/dispatch-table.webp)
+![Tablet: a visão de tabela do dispatch com o rail e menos colunas visíveis.](/images/projects/yardpilot/web/tablet-dispatch-table.webp)
+![New task (W02): o diálogo escolhe veículo, motivo e destino (vaga, área de saída, oficina ou leilão) e mostra a zona como planta de vagas.](/images/projects/yardpilot/web/new-task.webp)
+![Vehicle inventory (W03): chips de status com contagem, filtros, seletor de colunas e a grade.](/images/projects/yardpilot/web/inventory.webp)
+![Mobile web: o inventário vira cartões, com os filtros atrás de um botão Filters.](/images/projects/yardpilot/web/mobile-inventory.webp)
+![Painel do veículo (W03): localização em um mapa pequeno, chaves, fotos do check-in, histórico de movimentos e as ações "Create move task" e "Send to exit area".](/images/projects/yardpilot/web/vehicle-panel.webp)
+![Tablet: o painel do veículo abre sobre a lista escurecida com 420 px de largura, atrás de um scrim que fecha com clique e com Esc.](/images/projects/yardpilot/web/tablet-vehicle-panel.webp)
+![Alerts (W04): alertas abertos por tipo e o detalhe de que o despachante precisa para decidir.](/images/projects/yardpilot/web/alerts.webp)
+![Insights (W06): cartões de KPI, ocupação por zona, check-ins por hora, tarefas concluídas por hora e dias no pátio.](/images/projects/yardpilot/web/insights.webp)
+![Yard map editor (W07): camadas, ferramentas (zona, rua, fileira, preenchimento em bloco, vaga única, portão, área de serviço, obstáculo, proibido estacionar, medir), um resumo do rascunho contra a v214 e o botão Publish.](/images/projects/yardpilot/web/map-editor.webp)
+![Porters (W08): quem está online, o que está fazendo, onde, e quais celulares têm mudanças ainda não sincronizadas.](/images/projects/yardpilot/web/porters.webp)
+![Settings, Yard (W09): o formulário com uma barra de salvar ou descartar.](/images/projects/yardpilot/web/settings-yard.webp)
 
 ### Arquitetura
 
 #### Stack
 
-Do `web/package.json`: Angular `^22.3`, TypeScript `~6.0`, RxJS `~7.8` (só para streams: HTTP e o canal ao vivo), Angular CDK, AG Grid Community `^37`, ECharts `^6.1`, `@googlemaps/js-api-loader`, Vitest `^5` pelo runner do `ng test`, Playwright `^1.66`, `ng-openapi-gen ^1.1` e Prettier. Os componentes usam o prefixo `yp` e SCSS. O build de produção impõe budgets (aviso em 900 kB e erro em 1,5 MB no bundle inicial).
+A stack é Angular com TypeScript, RxJS (só para streams: HTTP e o canal ao vivo), Angular CDK, AG Grid Community para as tabelas, ECharts para os gráficos, `@googlemaps/js-api-loader` para o mapa, Vitest pelo runner do `ng test`, Playwright para os testes de ponta a ponta, `ng-openapi-gen` para o cliente gerado e Prettier. Os componentes usam o prefixo `yp` e SCSS. O build de produção impõe budgets (aviso em 900 kB e erro em 1,5 MB no bundle inicial).
 
-#### Estrutura de pastas
+#### Estrutura do projeto
 
-A árvore real de `src/app`, resumida:
+As pastas de `src/app`:
 
-```text
-src/app
-├── app.config.ts          providers: router, HttpClient com interceptors, raiz da API, transporte ao vivo
-├── app.routes.ts          rotas lazy sob o shell
-├── core/                  serviços sem tela
-│   ├── api/               generated/ (nunca editado), problem.ts, error-page.ts
-│   ├── auth/              auth.store, auth.guard, auth.interceptor, capabilities, session.service
-│   ├── mock/              mock.interceptor, mock-router
-│   ├── live/              live.service, websocket-transport, replay-transport
-│   ├── state/             loadable.ts
-│   ├── storage/           local-store (BrowserStore), cookie.service
-│   ├── theme/ time/ layout/ nav/ chrome/ keyboard/ area-kinds/ spot/
-├── shared/
-│   ├── ui/                icon, drawer, modal, scrim, state-panel, toast
-│   ├── charts/            chart.directive (ECharts), palette
-│   └── map/               yard-map.component, geo, projection, geometria das ruas
-├── layout/                shell (sidebar, rail, barra superior, sheet mobile), nav-items
-└── features/              uma pasta por área
-    ├── overview/ dispatch/ inventory/ alerts/ insights/
-    ├── map-editor/ operators/ settings/ account/ auth/ system/
-    └── <area>/  *.routes.ts  *.page.ts  *.store.ts  *.logic.ts  components/  *.spec.ts
-```
+| Pasta | O que guarda |
+|---|---|
+| `app.config.ts`, `app.routes.ts` | os providers (router, HttpClient com interceptors, raiz da API, transporte ao vivo) e as rotas lazy sob o shell |
+| `core/` | serviços sem tela: `api/` (o cliente gerado, nunca editado, mais helpers de problema e de página de erro), `auth/` (store, guard, interceptor, capacidades, sessão), `mock/` (interceptor e router), `live/` (serviço ao vivo, transportes WebSocket e de replay), `state/` (o estado carregável), `storage/` (store local e cookies) e helpers de tema, tempo, layout, navegação, chrome, teclado, tipos de área e vagas |
+| `shared/` | `ui/` (ícone, gaveta, modal, scrim, painel de estado, toast), `charts/` (a diretiva do ECharts e a paleta) e `map/` (o componente do mapa do pátio, geometria, projeção e geometria das ruas) |
+| `layout/` | o shell (sidebar, rail, barra superior, sheet mobile) e os itens de navegação |
+| `features/` | uma pasta por área: overview, dispatch, inventory, alerts, insights, map-editor, operators, settings, account, auth e system; cada uma tem rotas, página, store, lógica, componentes e specs |
 
-Duas regras moldam a árvore, e um script as faz valer (`.claude/skills/angular-clean-architecture/scripts/check_web_layers.py`, executado pelo `verify.sh` e pelo CI). **Uma feature nunca importa outra feature**: se duas precisam da mesma coisa, ela vai para `shared/` (UI) ou `core/` (lógica). E `core` e `shared` nunca importam `features`. Dentro de uma feature, a lógica pura vive em arquivos `*.logic.ts` simples (filtrar, ordenar, geometria, mapeamento) para ser testada sem TestBed, e um `*.store.ts` guarda os signals e as chamadas à API.
+Duas regras moldam a árvore, e um script as faz valer (`check_web_layers.py`, executado pelo `verify.sh` e pelo CI). **Uma feature nunca importa outra feature**: se duas precisam da mesma coisa, ela vai para `shared/` (UI) ou `core/` (lógica). E `core` e `shared` nunca importam `features`. Dentro de uma feature, a lógica pura vive em arquivos `*.logic.ts` simples (filtrar, ordenar, geometria, mapeamento) para ser testada sem TestBed, e um `*.store.ts` guarda os signals e as chamadas à API.
 
 #### Rotas e guards
 
-Toda área é `loadChildren` ou `loadComponent`, então o código só é baixado na primeira vez que o usuário a abre. As páginas logadas ficam sob o `ShellComponent` e um guard:
-
-```ts
-// web/src/app/app.routes.ts (resumido)
-{
-  path: '',
-  component: ShellComponent,
-  canActivate: [authGuard],
-  children: [
-    { path: '', pathMatch: 'full', redirectTo: 'overview' },
-    { path: 'overview', loadChildren: () => import('./features/overview/overview.routes')... },
-    // dispatch, inventory, alerts, insights, map-editor, operators, settings, account, forbidden
-    { path: '**', loadChildren: () => import('./features/system/system.routes')... }, // 404 dentro do shell
-  ],
-},
-```
+Toda área é `loadChildren` ou `loadComponent`, então o código só é baixado na primeira vez que o usuário a abre. As páginas logadas ficam sob o `ShellComponent` e um guard. O caminho vazio redireciona para o overview, e qualquer caminho desconhecido vai para uma página 404 dentro do shell.
 
 O `authGuard` manda o visitante deslogado para `/sign-in?returnUrl=...` e o `guestGuard` tira o usuário logado de `/sign-in`. O editor de mapa tem um guard `canDeactivate` que salva uma edição pendente antes de sair e só pergunta se não conseguir salvar. O `withComponentInputBinding()` liga parâmetros de rota e de query a inputs do componente; a página de dispatch, por exemplo, lê `?new=1` e `?task=<id>`.
 
@@ -818,14 +843,10 @@ A sessão (`OfficeSession`: tokens e `Me`) fica no `sessionStorage` via `Browser
 
 Os papéis vêm de `Me.role` e são mapeados para capacidades em `core/auth/capabilities.ts`:
 
-```ts
-const DISPATCHER = ['task.write', 'vehicle.write', 'alert.resolve', 'map.edit', 'operators.write'];
-const MANAGER = [...DISPATCHER, 'settings.write', 'team.manage', 'security.manage'];
-const BY_ROLE = {
-  porter: [], viewer: [], dispatcher: DISPATCHER, yard_manager: MANAGER,
-  admin: [...MANAGER, 'yard.switch'],
-};
-```
+- `porter` e `viewer` não têm nenhuma capacidade.
+- `dispatcher` tem `task.write`, `vehicle.write`, `alert.resolve`, `map.edit` e `operators.write`.
+- `yard_manager` tem as do despachante mais `settings.write`, `team.manage` e `security.manage`.
+- `admin` tem as do gerente mais `yard.switch`.
 
 Os componentes chamam `inject(AuthStore).can('task.write')` para esconder ou desabilitar o que um papel não pode usar. O comentário no código diz com clareza: o servidor aplica as mesmas regras e o painel apenas esconde. Existe um `roleGuard(capability)` que redireciona para `/forbidden` em `auth.guard.ts`, mas nenhuma rota o usa ainda; hoje o controle está dentro das páginas.
 
@@ -844,17 +865,7 @@ flowchart LR
   CI["CI Web"] -->|"regera e compara"| G
 ```
 
-```json
-// web/ng-openapi-gen.json
-{
-  "input": "../backend/api/openapi.json",
-  "output": "src/app/core/api/generated",
-  "ignoreUnusedModels": false,
-  "enumStyle": "alias",
-  "services": false,
-  "skipJsonSuffix": true
-}
-```
+O cliente é gerado pelo `ng-openapi-gen` a partir de `backend/api/openapi.json` para `src/app/core/api/generated`, com enums como type aliases.
 
 Com `"services": false` não há classes de serviço por tag, só funções standalone (uma por operação, 124 operationIds no contrato) e um helper `Api` fino. Um store chama `await inject(Api).invoke(listVehicles, { yardId })` e recebe um resultado tipado; falhas viram texto com `toApiError(e)` (`core/api/problem.ts`, que entende o corpo Problem do contrato). A pasta gerada tem o cabeçalho "DO NOT EDIT", e o CI tem uma etapa "API client is up to date with the contract" que regera o cliente e falha se houver diferença. É também por isso que uma mudança na web que exige mudar a API só termina com o backend: contrato primeiro, depois mocks, serviço e cliente.
 
@@ -870,10 +881,7 @@ Dois arquivos de ambiente e duas configurações do `angular.json` decidem para 
 | Canal ao vivo | `ReplayTransport` | `WebSocketTransport` |
 | Sign in | qualquer senha é aceita | o backend confere a senha |
 
-```json
-// web/proxy.conf.json
-{ "/v1": { "target": "http://localhost:8080", "secure": false, "ws": true } }
-```
+O servidor de desenvolvimento faz proxy de `/v1`, WebSocket incluído, para `http://localhost:8080` quando o painel roda contra os serviços reais.
 
 **Como os mocks funcionam.** Em desenvolvimento, os arquivos de `backend/api/mocks` são servidos como `/mocks/*` (uma entrada `assets` na configuração `development`). Na partida, um app initializer carrega o `manifest.json` e alinha o `Clock` à data `asOf` dele. O interceptor casa cada requisição por método e caminho com o manifest (`matchOperation` em `mock-router.ts`), escolhe o arquivo de resposta da operação (alguns são indexados por um parâmetro de caminho, alguns dependem da persona), espera 120 ms para parecer rede e devolve o conteúdo. As variantes de erro (401, 404, ...) também são arquivos. Os arquivos de mock são lidos com `HttpBackend`, que pula os interceptors, então a camada de mock não intercepta a si mesma. As escritas devolvem o resultado de exemplo e não guardam estado: o store aplica a mudança de forma otimista, e um reload a esquece. Um e-mail que contenha `admin` ou `stone` recebe as respostas do admin (com o seletor de pátio); qualquer outro recebe as do despachante.
 
@@ -913,45 +921,15 @@ São três layouts e dois temas. O `BreakpointService` (`BreakpointObserver` do 
 | Editor de mapa | Editor completo | Só na horizontal; em pé mostra um aviso "gire o tablet" com um mapa somente leitura | Um aviso "Drawing zones and rows needs a desktop or a tablet in landscape", com mapa somente leitura |
 | Alvos de toque | Normais | 44 px | 44 px |
 
-![Operations overview em um tablet: rail de ícones, o mapa e os rótulos das zonas](/images/projects/yardpilot/web/tablet-overview.webp)
-
-*Tablet (768): a sidebar vira um rail de ícones e o mapa ocupa a largura toda.*
-
-![Painel do veículo como painel lateral sobre a lista do inventário escurecida em um tablet](/images/projects/yardpilot/web/tablet-vehicle-panel.webp)
-
-*Tablet: o painel do veículo abre sobre a lista escurecida com 420 px de largura, atrás de um scrim que fecha com clique e com Esc.*
-
-![Tabela do dispatch em um tablet com o rail de ícones](/images/projects/yardpilot/web/tablet-dispatch-table.webp)
-
-*Tablet: a visão de tabela do dispatch com o rail e menos colunas visíveis.*
-
-![Operations overview em página web do tamanho de um celular: o mapa com uma sheet de totais embaixo](/images/projects/yardpilot/web/mobile-overview.webp)
-
-*Mobile web (390): barra superior com menu, busca e notificações, o mapa em largura total e os totais em uma sheet embaixo.*
-
-![Dispatch board no mobile web como uma lista de cartões de tarefa](/images/projects/yardpilot/web/mobile-dispatch.webp)
-
-*Mobile web: o dispatch board vira uma lista de cartões com um botão New task em largura total.*
-
-![Vehicle inventory no mobile web como cartões](/images/projects/yardpilot/web/mobile-inventory.webp)
-
-*Mobile web: o inventário vira cartões, com os filtros atrás de um botão Filters.*
+As abas **Tablet** e **Celular** do carrossel de telas, na seção do painel, mostram esses layouts nas mesmas telas.
 
 Nota sobre o arquivo de design: os frames de tablet e mobile das telas de lista são rascunhos curtos com três linhas de exemplo, desenhados para fixar as regras de layout, não o conteúdo completo do desktop. O painel construído segue as regras, e o `e2e/layout.spec.ts` o verifica nas três larguras.
 
-**Claro e escuro.** O `ThemeService` guarda a escolha (`light`, `dark` ou `system`) no `localStorage` e define `data-theme` no `<html>`. Todas as cores são variáveis CSS de `src/styles/_tokens.scss` (`--yp-background`, `--yp-surface`, `--yp-accent`, as famílias success, warning, error e info), tiradas da coleção "Color" do arquivo de design com seus modos Light e Dark. Os componentes nunca usam cor literal, então o tema só troca os valores das variáveis; a paleta do ECharts é lida das mesmas variáveis. O layout não muda entre os temas.
-
-![Vehicle inventory no modo escuro](/images/projects/yardpilot/web/inventory-dark.webp)
-
-*Tema escuro (W03): o mesmo layout, outros valores dos mesmos tokens. Os chips de status mantêm um fundo tingido e uma cor de texto legível.*
-
-![Dispatch board no modo escuro](/images/projects/yardpilot/web/dispatch-board-dark.webp)
-
-*Tema escuro (W02): as colunas do board mantêm o matiz de cada status.*
+**Claro e escuro.** O `ThemeService` guarda a escolha (`light`, `dark` ou `system`) no `localStorage` e define `data-theme` no `<html>`. Todas as cores são variáveis CSS de `src/styles/_tokens.scss` (`--yp-background`, `--yp-surface`, `--yp-accent`, as famílias success, warning, error e info), tiradas da coleção "Color" do arquivo de design com seus modos Light e Dark. Os componentes nunca usam cor literal, então o tema só troca os valores das variáveis; a paleta do ECharts é lida das mesmas variáveis. O layout não muda entre os temas. As telas do carrossel mudam para a versão escura quando o blog está no modo escuro: o layout é o mesmo, só mudam os valores dos tokens, os chips de status mantêm um fundo suave com texto legível e as colunas do quadro mantêm o seu tom por status.
 
 ### Qualidade
 
-**Teste primeiro.** A ADR-0028 e a regra do `web/CLAUDE.md` dizem: nenhum código de produção sem um teste falhando antes. Escreve-se um teste pequeno, vê-se falhar pelo motivo certo, escreve-se o mínimo de código e refatora-se no verde. Os testes verificam comportamento e só substituem a borda (`Api`, `LIVE_TRANSPORT`, `BreakpointService`).
+**Teste primeiro.** A ADR-0028 diz: nenhum código de produção sem um teste falhando antes. Escreve-se um teste pequeno, vê-se falhar pelo motivo certo, escreve-se o mínimo de código e refatora-se no verde. Os testes verificam comportamento e só substituem a borda (`Api`, `LIVE_TRANSPORT`, `BreakpointService`).
 
 | Camada | Ferramenta | Tamanho | O que cobre |
 |---|---|---|---|
@@ -968,7 +946,7 @@ Os cinco specs do Playwright:
 
 **Gates.** O `bash scripts/verify.sh` roda a verificação de camadas, o `prettier --check`, o `tsc --noEmit` e toda a suíte unitária, uma depois da outra, parando na primeira falha. O `scripts/test.sh` envolve `ng test` e `tsc` em um lock para a máquina inteira com limite de memória, porque o notebook usado no projeto tem 16 GB e travava quando vários processos pesados rodavam juntos (ADR-0039). O workflow **CI Web** roda nos pull requests: instalação, regeneração do cliente de API com comparação, verificação de formato, verificação de tipos, testes unitários, fronteiras de camadas, build de produção com budgets, um comentário de resumo e um scan OSV do `package-lock.json`. O Playwright tem seu próprio workflow (`ci-web-e2e.yml`).
 
-**Acessibilidade.** Não há uma varredura automática estilo axe no repositório. O que existe é um conjunto de regras escritas no `web/CLAUDE.md` e verificadas por testes unitários e e2e: todo controle tem nome, ícones ao lado de texto são decorativos, o estado nunca é só cor, o foco é visível, diálogos e gavetas prendem o foco e fecham com Esc, todo overlay tem um scrim, a troca de rota move o foco para o `<main>` e anuncia o novo título em uma região live visualmente oculta, e os atalhos de teclado têm página própria. Um checklist manual está em `learning/web/11-testing.md`. Chamar este painel de acessível certificado seria errado.
+**Acessibilidade.** Não há uma varredura automática estilo axe no repositório. O que existe é um conjunto de regras escritas, verificadas por testes unitários e e2e: todo controle tem nome, ícones ao lado de texto são decorativos, o estado nunca é só cor, o foco é visível, diálogos e gavetas prendem o foco e fecham com Esc, todo overlay tem um scrim, a troca de rota move o foco para o `<main>` e anuncia o novo título em uma região live visualmente oculta, e os atalhos de teclado têm página própria. Chamar este painel de acessível certificado seria errado.
 
 ### Decisões importantes e trade-offs
 
@@ -1000,7 +978,7 @@ Os cinco specs do Playwright:
 | Papéis | Escondidos na UI por `can()`, aplicados pelo servidor; o `roleGuard` está definido mas ainda não foi aplicado às rotas |
 | Pequenas lacunas conhecidas | `?zone=` é enviado ao editor mas não é lido; presets do mapa são salvos no navegador, não compartilhados; os gráficos oferecem só os três períodos; "Preview in app" de um rascunho não tem backend |
 
-A matriz de status completa do sistema está em `learning/architecture/11-working-today-versus-mocked-versus-missing.md`, e o que o backend ainda deve ao painel está em `docs/backend-contract-gaps.md`.
+A matriz de status completa do sistema está na seção [Como é construído e verificado](#como-é-construído-e-verificado), e o que o backend ainda deve ao painel está em `docs/backend-contract-gaps.md`.
 
 ## A landing page
 
@@ -1154,21 +1132,13 @@ Também é um backend que ainda não encontrou seus clientes: o app roda em repo
 
 Esta seção explica como ele é construído, o que é real e o que não é.
 
-A stack, lida nos arquivos de build: **Kotlin 2.5.0, Java 25, Spring Boot 4.2.1** (Spring MVC, Spring Security como resource server OAuth2, JDBC, Actuator, Bean Validation), Jackson 3, **Flyway** para o schema, **OpenAPI Generator 7.28.0** para a API, **PostgreSQL 17 com PostGIS 3.6**, NGINX 1.30 e Testcontainers para os testes.
+A stack, lida nos arquivos de build: **Kotlin, Java e Spring Boot** (Spring MVC, Spring Security como resource server OAuth2, JDBC, Actuator, Bean Validation), Jackson para JSON, **Flyway** para o schema, **OpenAPI Generator** para a API, **PostgreSQL com PostGIS** para os dados, NGINX como gateway e Testcontainers para os testes.
 
 São cerca de 4.000 linhas de Kotlin em `main` e cerca de 1.400 nos testes.
 
 ### Os cinco serviços
 
-Os serviços vivem em um único projeto Gradle, uma pasta por serviço, mais três bibliotecas (`backend/settings.gradle.kts`):
-
-```kotlin
-include(
-    ":libs:contract", ":libs:platform", ":libs:test-support",
-    ":services:identity", ":services:yard", ":services:operations",
-    ":services:notify", ":services:insights",
-)
-```
+Os serviços vivem em um único projeto Gradle, uma pasta por serviço, mais três bibliotecas (`backend/settings.gradle.kts`): `contract`, `platform` e `test-support` em `libs/`, e `identity`, `yard`, `operations`, `notify` e `insights` em `services/`.
 
 Contei as operações cruzando cada `operationId` de `backend/api/openapi.json` com o `override fun` que a implementa.
 
@@ -1190,7 +1160,7 @@ O `docs/architecture.md` dá uma regra: o lote de sync de um manobrista deve ser
 
 Cada serviço tem **seu próprio banco e seu próprio usuário PostgreSQL** em um servidor só: o `database/init/01-databases.sql` cria cinco roles, cinco bancos e revoga o `connect` de `public`, de modo que um serviço nem consegue abrir o banco de outro.
 
-O guia do projeto observa: um projeto de uma pessoa em um notebook de 16 GB não precisava de cinco programas.
+Falando com franqueza, um projeto de uma pessoa em um notebook de 16 GB não precisava de cinco programas.
 
 A divisão foi escolhida como estudo de microsserviços e tem custos, que as últimas seções listam.
 
@@ -1202,37 +1172,13 @@ O NGINX é gerado, não escrito à mão: o `backend/scripts/gen_nginx.py` lê os
 
 O CI regenera o arquivo e falha se ele diferir do que está commitado.
 
-Este é o trecho real de `backend/infra/nginx/nginx.conf` (as expressões regulares longas estão cortadas):
+O NGINX é a única entrada (`backend/infra/nginx/nginx.conf`, gerado a partir do contrato). Em linguagem simples:
 
-```nginx
-upstream identity   { server host.docker.internal:8081; }
-upstream operations { server host.docker.internal:8083; }
-# ... yard 8082, notify 8084, insights 8085
-
-server {
-    listen 80;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection $connection_upgrade;
-    proxy_read_timeout 3600s;  # the live channel stays open
-
-    location = /health { default_type text/plain; return 200 'ok'; }
-
-    # operations: 43 paths
-    location ~ ^(?:/v1/alerts/[^/]+|/v1/devices/[^/]+/heartbeat|/v1/sync/changes|/v1/sync/pull|/v1/tasks/[^/]+/assign| ... )$ {
-        proxy_pass http://operations;
-    }
-    # notify: 4 paths
-    location ~ ^(?:/v1/me/notifications|/v1/me/notifications/read\-all|/v1/me/notifications/[^/]+/read|/v1/yards/[^/]+/live)$ {
-        proxy_pass http://notify;
-    }
-    location = /.well-known/jwks.json { proxy_pass http://identity; }
-
-    location / {   # anything else is a problem+json 404
-        default_type application/problem+json;
-        return 404 '{"type":"https://api.yardpilot.app/problems/not_found","title":"Not found","status":404,"code":"not_found"}';
-    }
-}
-```
+- Ele escuta na porta 80 e encaminha para os cinco serviços nas portas 8081 (`identity`), 8082 (`yard`), 8083 (`operations`), 8084 (`notify`) e 8085 (`insights`).
+- Cada grupo de caminhos do contrato tem uma regra que manda exatamente esses caminhos para o serviço dono deles.
+- O `/health` responde `ok` sozinho, e o `/.well-known/jwks.json` vai para o `identity`.
+- Os headers de upgrade são repassados e o timeout de leitura é de uma hora, porque o canal ao vivo fica aberto.
+- Qualquer outro caminho recebe um `404` com corpo `problem+json` e o código `not_found`.
 
 Os 98 caminhos do contrato se dividem em 29 para `identity`, 18 para `yard`, 43 para `operations`, 4 para `notify` e 4 para `insights`.
 
@@ -1268,7 +1214,7 @@ Todas as outras linhas tracejadas são planejadas, não construídas.
 
 Três bibliotecas são compartilhadas, e um serviço nunca lê o banco de outro serviço nem importa o código dele.
 
-- **`libs/contract`** gera a API a partir de `api/openapi.json` no build (gerador `kotlin-spring`, `interfaceOnly`, Spring Boot 4 e Jackson 3).
+- **`libs/contract`** gera a API a partir de `api/openapi.json` no build (gerador `kotlin-spring`, `interfaceOnly`, para Spring Boot e Jackson).
 
   A spec é dividida pelo campo `x-clients` em três grupos de interfaces, `api.web`, `api.app` e `api.shared`, então a divisão entre painel e celular está no código, não só em uma tabela.
 
@@ -1276,7 +1222,7 @@ Ela também gera o `ContractRegistry`, uma lista de toda operação com método,
 - **`libs/platform`** é o que todo serviço precisa e não tem regra de negócio: o document store, os erros `problem+json`, a segurança JWT, o interceptor de papéis, o CORS e o carregador de seed.
 - **`libs/test-support`** é uma configuração de Testcontainers com PostGIS e uma fábrica de JWT para os testes.
 
-Convenções escritas em `backend/CLAUDE.md`: o contrato decide (muda o `openapi.json` primeiro, depois os mocks, depois o código); um controller implementa a interface de exatamente um grupo (`web`, `app` ou `shared`); **nenhuma checagem de papel dentro de um controller**; um serviço é dono dos seus dados; um recurso novo precisa de uma tabela e de um teste que peça ao banco para quebrar cada regra.
+As convenções do backend: o contrato decide (muda o `openapi.json` primeiro, depois os mocks, depois o código); um controller implementa a interface de exatamente um grupo (`web`, `app` ou `shared`); **nenhuma checagem de papel dentro de um controller**; um serviço é dono dos seus dados; um recurso novo precisa de uma tabela e de um teste que peça ao banco para quebrar cada regra.
 
 ### Como um serviço é construído
 
@@ -1296,34 +1242,13 @@ Um recurso é salvo como JSON no formato do contrato (uma coluna `jsonb`), e uma
 
 As constraints, chaves estrangeiras e índices ficam nas migrações Flyway, que outra parte deste estudo de caso cobre; aqui basta saber que os controllers enxergam maps e modelos gerados, e o banco recusa o que o código poderia esquecer.
 
-```kotlin
-// libs/platform/.../TableSpec.kt
-data class TableSpec(
-    val collection: String,
-    val table: String = collection.replace('-', '_'),
-    val columns: List<Column> = emptyList(),   // fields copied out of the JSON, e.g. Column("status", "/status")
-    val scopeColumn: String? = "yard_id",
-    val children: List<ChildTable> = emptyList(),
-)
-```
+Um `TableSpec` descreve a tabela de um recurso: o nome da `collection`, o nome da `table` (a collection com underscores no lugar de hífens, por padrão), as `columns` copiadas do JSON para poderem ser consultadas (por exemplo `status`), a `scopeColumn` (`yard_id` por padrão) e as tabelas filhas.
 
 **Como o contrato é implementado.**
 
 Um controller são poucas linhas que implementam uma interface gerada; as anotações do Spring, os caminhos e as constraints de validação vêm da interface.
 
-Este é o formato de `assignTask`, gerado em `libs/contract/build/generated/...` (nunca editado), e a linha dele no registry:
-
-```kotlin
-// generated: api/web/TasksApi.kt
-@RestController @Validated
-interface TasksApi {
-    @RequestMapping(method = [RequestMethod.POST], value = [PATH_ASSIGN_TASK],
-        produces = ["application/json", "application/problem+json"], consumes = ["application/json"])
-    fun assignTask(...): ResponseEntity<Task>
-}
-// generated: ContractRegistry.kt
-OperationInfo("assignTask", "POST", "/v1/tasks/{taskId}/assign", setOf("web"), setOf("M", "D"), setOf("M", "D"), false)
-```
+Tome o `assignTask`. A interface dele é gerada em `libs/contract/build/generated/...` (nunca editada) e traz o método HTTP, o caminho, os tipos de conteúdo e o tipo de retorno. A linha dele no registry traz o id da operação, o método, o caminho, quem chama (`web`) e os papéis que podem escrever e ler (M e D).
 
 Uma mudança de contrato que um serviço não acompanha quebra o build, porque a interface muda e o `override` deixa de casar.
 
@@ -1343,13 +1268,7 @@ O bloqueio de conta acrescenta dados ao problem, como o contrato pede: `attempts
 
 **Concorrência otimista.**
 
-Toda linha tem uma `version`, e o `Documents.put` faz a checagem parte do próprio `update`, então duas requisições que leram a mesma versão não podem vencer as duas:
-
-```kotlin
-// libs/platform/.../Documents.kt
-"update ${table(collection)} set ... version = version + 1 ... where id = ? and (?::bigint is null or version = ?)"
-// 0 rows updated -> ProblemException.stale(...)  ->  412 stale_version
-```
+Toda linha tem uma `version`, e o `Documents.put` faz a checagem parte do próprio `update`, então duas requisições que leram a mesma versão não podem vencer as duas. O update soma 1 à `version` e só casa quando a versão guardada é igual à enviada; quando nenhuma linha é atualizada, a resposta é `412 stale_version`.
 
 As operações `PATCH` leem o `If-Match` e respondem com um `ETag`.
 
@@ -1375,16 +1294,7 @@ Toda tentativa de login, boa ou ruim, vai para o histórico de logins.
 
 O contrato descreve os papéis de cada operação em texto (`**Roles:** M, D.`).
 
-O `ContractRegistry` transforma isso em dados, e um interceptor em `libs/platform` aplica a todas as requisições:
-
-```kotlin
-// libs/platform/.../Security.kt (RoleRules)
-val allowed = if (request.method == "GET") op.readRoles else op.roles
-if (allowed.isNotEmpty() && !caller.isAdmin && (caller.isPorter || caller.letter !in allowed))
-    throw ProblemException.forbidden("Your role cannot do this.")
-// a path with {yardId} must be the caller's own yard, unless the caller is the admin
-if (yard != null && !caller.isAdmin && caller.yardId != yard) throw ProblemException.forbidden("That is not your yard.")
-```
+O `ContractRegistry` transforma isso em dados, e um interceptor em `libs/platform` aplica a todas as requisições, com duas regras. Quando a operação lista papéis, a letra do papel de quem chama precisa estar entre eles (os papéis de leitura para um `GET`, os de escrita nos demais), a menos que quem chama seja o admin, e um manobrista nunca é permitido. E um caminho com `{yardId}` precisa ser o pátio de quem chama, a menos que seja o admin. Caso contrário, a resposta é `403 forbidden`.
 
 As letras são M (gerente do pátio), D (despachante), V (visualizador) e A (admin).
 
@@ -1430,19 +1340,7 @@ Todas as escritas do app passam por um endpoint, `POST /v1/sync/changes`: um lot
 
 O `AppSyncController` aceita no máximo 100 mudanças e dá **a cada mudança o seu resultado**, então uma mudança ruim nunca derruba o lote.
 
-O `Sync.apply` primeiro procura o `clientChangeId` em um store de resultados, e uma repetição devolve o primeiro resultado sem aplicar a mudança de novo:
-
-```kotlin
-// operations/.../Sync.kt
-fun apply(deviceId: String, change: Doc): Doc {
-    val id = change["clientChangeId"] as String
-    ops.find(CHANGE, id)?.let { return it }          // a repeat returns the first result
-    val result = try { applyOnce(deviceId, change) }
-                 catch (e: ProblemException) { /* mapped to result "failed" with a code and retryable=false */ }
-    ops.put(CHANGE, id, result, "yrd_0412")
-    return result
-}
-```
+O `Sync.apply` primeiro procura o `clientChangeId` em um store de resultados, e uma repetição devolve o primeiro resultado sem aplicar a mudança de novo. Uma mudança que quebra uma regra é guardada como resultado `failed`, com um código e `retryable` falso, então o resultado de toda mudança fica salvo sob o `clientChangeId` dela.
 
 O handler conhece **12 tipos de mudança**: `check_in`, `task_started`, `task_progress`, `task_late_reason`, `vehicle_parked`, `vehicle_status_changed`, `vehicle_seen`, `photos_added`, `vehicle_rechecked_in`, `vehicle_reported_missing`, `vehicle_found_elsewhere` e `spot_taken`.
 
@@ -1491,16 +1389,7 @@ O `createTask` recusa um veículo removido, recusa uma segunda tarefa aberta no 
 
 A tarefa recebe um código (`T-1001` em diante), um prazo padrão de uma hora, e o veículo recebe um selo `open_task` e uma linha de histórico `move_requested`.
 
-**Quem pode pegar uma tarefa** é uma função só:
-
-```kotlin
-// operations/.../Tasks.kt
-fun checkPorter(porterId: String) {
-    val item = ops.find(PORTER_ITEM, porterId) ?: throw ProblemException.notFound("Porter $porterId")
-    if (item["status"] != "online" && item["status"] != "idle") throw ProblemException(UNPROCESSABLE_CONTENT, porter_offline, ...)
-    if (openOf(porterId) >= MAX_OPEN) throw ProblemException(UNPROCESSABLE_CONTENT, max_open_tasks, ...)
-}
-```
+**Quem pode pegar uma tarefa** é uma checagem só: o manobrista precisa existir, estar `online` ou `idle` (senão `422 porter_offline`) e ter menos tarefas abertas que o máximo (senão `422 max_open_tasks`).
 
 O `MAX_OPEN` é a constante 5.
 
@@ -1543,21 +1432,11 @@ O PostGIS responde a três perguntas no código:
 
 1. **Em que zona o manobrista está?**
 
-   No heartbeat, a última posição é conferida com `st_covers`, e a resposta é guardada como `lastZone`, ou nula quando o ponto está fora de toda zona:
-
-```kotlin
-// operations/.../Geo.kt
-"select letter || ' · ' || name from zone where yard_id = ? and st_covers(geom, st_setsrid(st_makepoint(?, ?), 4326)) limit 1"
-```
+   No heartbeat, a última posição é conferida com `st_covers`, e a resposta é guardada como `lastZone`, ou nula quando o ponto está fora de toda zona.
 
 2. **Qual vaga livre está mais perto de uma área de saída?**
 
-   O `suggestSpot` pega as vagas livres, ordena com o operador de distância que usa índice e mede a distância real em metros no tipo geography:
-
-```kotlin
-"select id, round(st_distance(center::geography, st_setsrid(st_makepoint(?, ?), 4326)::geography))::int as meters " +
-  "from spot where id = any(?::text[]) order by center <-> st_setsrid(st_makepoint(?, ?), 4326) limit ?"
-```
+   O `suggestSpot` pega as vagas livres, ordena com o operador de distância que usa índice e mede a distância real em metros no tipo geography.
 
 O primeiro resultado é a sugestão e os três seguintes são as alternativas, com um motivo como "Closest free spot to <exit area>: <n> m away.".
 
@@ -1602,19 +1481,7 @@ O código de uma zona é feito a partir do nome e mantido único no pátio (`EAS
 
 A validação acha letras e códigos duplicados, zonas vazias, menos vagas que carros estacionados, números de vaga repetidos, zona fora do contorno, fileira que sai da zona e **zonas sobrepostas**, que pergunta ao PostGIS com `st_intersection` e `st_covers` em geometria válida.
 
-A publicação é uma transação só:
-
-```kotlin
-// yard/.../MapEditorService.kt
-@Transactional
-fun publish(yardId: String, basedOnVersion: Int, note: String?): Doc {
-    // stale if the draft is not based on the current version; 422 map_invalid if validation has errors
-    documents.put(PACKAGE, "$yardId:$version", pack, yardId = yardId)
-    documents.put(VERSION, ...); documents.put(ROLLOUT, ...); documents.put(YARD, ... + ("currentMapVersion" to version))
-    jdbc.update("insert into outbox_event (...) values (?, 'map', ?, 'map.published', cast(? as jsonb))", ...)
-    documents.delete(DRAFT, yardId)
-}
-```
+A publicação é uma transação só. Ela é recusada como desatualizada quando o rascunho não parte da versão atual, e com `422 map_invalid` quando a validação tem erros. Fora isso, grava o pacote, a versão e o rollout, atualiza o `currentMapVersion` do pátio, escreve um evento de outbox `map.published` e apaga o rascunho.
 
 ```mermaid
 sequenceDiagram
@@ -1658,12 +1525,7 @@ Ele deveria ser alimentado por eventos e não é.
 
 ### Rodando localmente
 
-```bash
-bash scripts/run.sh            # database, NGINX, build and the five services
-bash scripts/run.sh status     # which service answers on which port
-bash scripts/run.sh stop       # stop the services, keep the database
-bash scripts/run.sh down       # stop everything and free the VM's memory
-```
+O script `scripts/run.sh` sobe o banco, o NGINX, o build e os cinco serviços. Os subcomandos `status`, `stop` e `down` mostram qual serviço responde em qual porta, param os serviços mantendo o banco, e param tudo e liberam a memória da VM.
 
 O `run.sh` faz três passos.
 
@@ -1679,7 +1541,7 @@ O RabbitMQ está no compose atrás de um profile `messaging` e nenhum serviço o
 
 **A memória é uma restrição de projeto.**
 
-Os documentos citam um notebook de 16 GB que travou uma vez, então os limites estão escritos (ADR 0053 e `backend/CLAUDE.md`): o container do PostgreSQL tem 512 MB (`shared_buffers=96MB`, 60 conexões), o NGINX 64 MB, o PostGIS do Testcontainers 512 MB, o Gradle `-Xmx1g` com dois workers, a JVM de teste 512 MB com um fork, e cada serviço cerca de 300 MB.
+Os documentos citam um notebook de 16 GB que travou uma vez, então os limites estão escritos (ADR 0053): o container do PostgreSQL tem 512 MB (`shared_buffers=96MB`, 60 conexões), o NGINX 64 MB, o PostGIS do Testcontainers 512 MB, o Gradle `-Xmx1g` com dois workers, a JVM de teste 512 MB com um fork, e cada serviço cerca de 300 MB.
 
 Isso dá uns 1,5 GB para as cinco JVMs.
 
@@ -1701,7 +1563,7 @@ Depois o seed preenche um banco vazio.
 
 Os testes são **testes de integração em um banco real**.
 
-O `libs/test-support` sobe um container PostGIS da **mesma imagem** do `compose.yaml` (`imresamu/postgis:17-3.6.1-alpine3.23`, com limite de 512 MB) e conecta o serviço a ele com `@ServiceConnection`, então nenhuma URL é escrita em teste.
+O `libs/test-support` sobe um container PostGIS da **mesma imagem** do `compose.yaml` (uma imagem PostGIS, com limite de 512 MB) e conecta o serviço a ele com `@ServiceConnection`, então nenhuma URL é escrita em teste.
 
 Um teste de serviço é um `@SpringBootTest` com `MockMvc`: o Flyway roda todas as migrações, o seed carrega o cenário, e as requisições passam pela cadeia de segurança real com tokens feitos pelo `TestJwt` (uma chave RSA descartável; os serviços sob teste a aceitam em vez de chamar o `identity`).
 
@@ -1721,7 +1583,7 @@ Todo serviço tem ainda dois **testes de schema**: a antiga tabela compartilhada
 
 Vários testes pedem ao banco para quebrar uma regra de propósito (uma tarefa sem veículo, um VIN repetido, um status que não existe) e conferem que ele recusa.
 
-O GitHub Actions (`ci-backend.yml`) roda em Java 25: os mocks devem bater com o contrato, o `nginx.conf` deve bater com o que o `gen_nginx.py` escreve, e então o `gradle build` com os testes.
+O GitHub Actions (`ci-backend.yml`) roda na JVM: os mocks devem bater com o contrato, o `nginx.conf` deve bater com o que o `gen_nginx.py` escreve, e então o `gradle build` com os testes.
 
 ### O que é simplificado, seed ou falta
 
@@ -1804,19 +1666,7 @@ A regra é numerar por faixa: common usa `V3` a `V9`, e cada serviço começa su
 
 #### O outbox, mesmo sem nada publicando ainda
 
-Todo banco tem o par de tabelas do outbox transacional, gravado na mesma transação dos dados, para que um relay possa depois enviar os eventos a um broker (ADR-0054):
-
-```sql
--- database/operations/migrations/V1__outbox_and_processed_events.sql
-create table outbox_event (
-    id uuid primary key, aggregate_type text not null, aggregate_id text not null,
-    event_type text not null, payload jsonb not null,
-    created_at timestamptz not null default now(),
-    published_at timestamptz            -- null até um relay enviar
-);
-create index outbox_event_unpublished_idx on outbox_event (created_at) where published_at is null;
-create table processed_event (event_id uuid primary key, processed_at timestamptz not null default now());
-```
+Todo banco tem o par de tabelas do outbox transacional, gravado na mesma transação dos dados, para que um relay possa depois enviar os eventos a um broker (ADR-0054). Em cada banco, a `outbox_event` tem `id`, `aggregate_type`, `aggregate_id`, `event_type`, `payload` (JSON), `created_at` e `published_at`, que fica nulo até um relay enviar o evento, com um índice nas linhas ainda não publicadas. A `processed_event` tem `event_id` e `processed_at`, para que um consumidor ignore um evento que já tratou.
 
 O README do backend diz que o outbox ainda não tem relay e que nada é publicado no canal ao vivo. As tabelas e a tabela do consumidor idempotente estão prontas; o relay não foi construído.
 
@@ -1839,15 +1689,10 @@ Vêm das migrações V10 e da ADR-0066 (e de sua antecessora, a ADR-0056, que gu
 
 Regras que o próprio banco recusa, tiradas das migrações:
 
-```sql
--- identity V10: e-mail usado uma vez, ignorando maiúsculas; Employee ID uma vez por pátio
-create unique index account_email_unique    on account (lower(email)) where email is not null and removed_at is null;
-create unique index account_employee_unique on account (current_yard_id, employee_id) where employee_id is not null;
--- operations V10: um VIN uma vez por pátio entre os veículos não removidos
-create unique index vehicle_vin_unique on vehicle (yard_id, vin) where status <> 'removed';
--- operations V10: os acessos que as listas usam
-create index task_assignee_idx on task (assignee_id) where status in ('pending','assigned','in_progress');
-```
+- Um e-mail é usado uma vez, ignorando maiúsculas, entre contas que não foram removidas (`identity`, `V10`).
+- Um Employee ID é usado uma vez por pátio (`identity`, `V10`).
+- Um VIN é usado uma vez por pátio entre veículos que não foram removidos (`operations`, `V10`).
+- As listas de tarefas por responsável têm um índice para os estados abertos `pending`, `assigned` e `in_progress`.
 
 Uma `account` também tem dois checks de tabela (`office_has_email`, `porter_has_employee_id`) e os contadores de bloqueio (`failed_attempts`, `locked_until`) que ficam privados no identity. Como o formato das respostas vem do contrato, os testes de integração mapeiam uma chave duplicada para `409 validation_failed` e uma violação de chave estrangeira, check ou not-null para `400 validation_failed`.
 
@@ -1855,21 +1700,10 @@ Uma `account` também tem dois checks de tabela (`office_has_email`, `porter_has
 
 Só `yard` e `operations` habilitam o PostGIS. Em `operations`, a migração `V12__zones_and_spots.sql` torna o desenho do pátio consultável (ADR-0067):
 
-```sql
-create table zone (
-    id text primary key, yard_id text not null, letter text not null, code text not null, name text not null,
-    geom geometry(Polygon, 4326) not null,
-    unique (yard_id, letter), unique (yard_id, code));
-create index zone_geom_idx on zone using gist (geom);
-
-create table spot (
-    id text primary key, zone_id text not null references zone(id) on delete cascade,
-    row_number int not null check (row_number >= 1), number int not null check (number >= 1),
-    code text not null,
-    geom geometry(Polygon, 4326) not null, center geometry(Point, 4326) not null,
-    unique (zone_id, number));
-create index spot_center_idx on spot using gist (center);
-```
+| Tabela | Colunas | Regras |
+|---|---|---|
+| `zone` | `id`, `yard_id`, `letter`, `code`, `name`, `geom` (um polígono, SRID 4326) | `letter` e `code` únicos por pátio; um índice GiST em `geom` |
+| `spot` | `id`, `zone_id` (apagada junto com a zona), `row_number`, `number`, `code`, `geom` (um polígono), `center` (um ponto) | fileira e número de pelo menos 1; `number` único por zona; um índice GiST em `center` |
 
 As coordenadas são `[longitude, latitude]` em SRID 4326, a ordem do PostGIS e dos polígonos do contrato. A classe `Geo.kt` do serviço operations tem quatro métodos, e o seed carrega o mapa publicado (versão 214) nessas tabelas por `replaceMap`:
 
@@ -2050,7 +1884,7 @@ Os status de veículo depois de `ready_to_leave` só são definidos pelo servido
 
 ### O contrato da API
 
-O contrato é `backend/api/openapi.json`, **OpenAPI 3.1.0**, título "YardPilot API", versão **`0.2.1-proposal`** (a descrição ainda chama os caminhos de proposta). Os servidores são `https://api.yardpilot.app` (marcado como placeholder) e `http://localhost:8080`. Contei com um script que carrega o arquivo e percorre `paths`: **98 caminhos, 124 operações** (chaves `get`, `post`, `put`, `patch`, `delete`), 216 schemas em `components` e 19 tags. Pela extensão `x-clients`, cada operação diz quem a chama (`app`, `web`), e a descrição lista os papéis web permitidos (M gerente, D despachante, V visualizador, A admin).
+O contrato é `backend/api/openapi.json`, **OpenAPI**, título "YardPilot API", versão **`0.2.1-proposal`** (a descrição ainda chama os caminhos de proposta). Os servidores são `https://api.yardpilot.app` (marcado como placeholder) e `http://localhost:8080`. Contei com um script que carrega o arquivo e percorre `paths`: **98 caminhos, 124 operações** (chaves `get`, `post`, `put`, `patch`, `delete`), 216 schemas em `components` e 19 tags. Pela extensão `x-clients`, cada operação diz quem a chama (`app`, `web`), e a descrição lista os papéis web permitidos (M gerente, D despachante, V visualizador, A admin).
 
 | Grupo (tag) | Operações | Grupo (tag) | Operações |
 |---|---|---|---|
@@ -2096,11 +1930,7 @@ O contrato é `backend/api/openapi.json`, **OpenAPI 3.1.0**, título "YardPilot 
 | `checkedInAt`, `daysOnLot`, `lastMovedAt`, `lastMovedBy`, `lastSeen`, `parkedAt`, `parkedBy`, `checkedInBy` | campos de auditoria | `PersonRef` tem `id`, `name` e `source` (`app`, `office`, `system`) |
 | `badges`, `damages`, `openTask`, `photoCount`, `notes` | | `openTask` é um `TaskSummary` |
 
-**SpotRef** e **Zone**:
-
-```json
-{ "spotId": "spt_C79", "zone": "C", "zoneName": "East Rows", "row": 4, "spot": 79, "code": "EAS-79" }
-```
+**SpotRef** e **Zone**. Um `SpotRef` tem `spotId`, `zone` (a letra), `zoneName`, `row`, `spot` e `code` (por exemplo `EAS-79`).
 
 `Zone` tem `id`, `letter`, `code` (3 primeiros caracteres do nome, único por pátio), `name`, `polygon` (anel fechado de pontos `[lng, lat]`) e `rows` (`RowLayout`, com as vagas e seus quatro `corners`).
 
@@ -2137,82 +1967,15 @@ A resposta traz um `ChangeResult` por mudança: `applied`, `applied_with_alert` 
 
 #### Exemplos reais dos mocks
 
-**Check-in e um lote de sync.** Não existe `POST /check-in`: um check-in é a mudança `check_in` do lote. Este é o exemplo do `openapi.json` (e do mock `responses/uploadChanges.json`), resumido:
+**Check-in e um lote de sync.** Não existe `POST /check-in`: um check-in é a mudança `check_in` do lote. O exemplo do `openapi.json` (e do mock `responses/uploadChanges.json`) é um lote do dispositivo `dev_jm14` com três mudanças: um `check_in` (VIN, ano, marca, modelo e versão decodificados, número de estoque, portão, cor, quilometragem, chaves, fotos, avarias, hora do check-in e área de triagem), um `vehicle_parked` (veículo, tarefa e vaga de destino) e um `vehicle_seen` (veículo e vaga). Cada mudança tem o próprio `clientChangeId` (um UUID criado no celular), o `type`, a hora em que aconteceu (`occurredAt`) e um `payload`.
 
-```json
-{
-  "deviceId": "dev_jm14",
-  "changes": [
-    { "clientChangeId": "1f6a0c52-9a7e-4b1d-8f3e-2d5c7b9a0e11", "type": "check_in",
-      "occurredAt": "2026-12-10T15:48:00Z",
-      "payload": {
-        "vin": "5NMJF3AE2PH104562",
-        "decoded": { "year": 2023, "make": "Hyundai", "model": "Tucson", "trim": "SEL", "source": "device" },
-        "stockNumber": "A-48544", "gateId": "gt_2", "color": "Blue", "mileage": 12480,
-        "keys": { "box": 2, "hook": 7, "set": "2 keys", "inBox": true },
-        "photos": [ { "uploadId": "upl_77a1", "kind": "angle", "angle": "front" } ],
-        "damages": [ { "type": "scratch", "place": "Rear bumper", "severity": "minor" } ],
-        "checkedInAt": "2026-12-10T15:40:00Z", "vinDuplicateAcknowledged": false,
-        "triageAreaId": "ara_tri" } },
-    { "clientChangeId": "3a9d2e74-6c1b-4f08-a2d7-91e4b5c0f6a2", "type": "vehicle_parked",
-      "occurredAt": "2026-12-10T16:04:00Z",
-      "payload": { "vehicleId": "veh_48213", "taskId": "tsk_1032",
-                   "destination": { "kind": "spot", "spotId": "spt_B45" } } },
-    { "clientChangeId": "c4e81b97-0d2a-4f6c-9e3b-7a15d8f2c640", "type": "vehicle_seen",
-      "occurredAt": "2026-12-10T16:09:00Z",
-      "payload": { "vehicleId": "veh_48190", "spotId": "spt_A173", "taskId": null } }
-  ]
-}
-```
+A resposta mock tem `receivedAt`, um resultado por mudança (`clientChangeId`, `result`, que no exemplo é `applied`, `entityId`, `alertId`, `retryAfterSec` e `error`) e `maxBatchSize`, que é 100.
 
-A resposta mock desse lote (`backend/api/mocks/responses/uploadChanges.json`, três resultados reduzidos a dois):
+**Criar uma tarefa.** `POST /v1/yards/{yardId}/tasks`, com um header `Idempotency-Key`, papéis M e D. O corpo tem o `type` (`move`), `vehicleId`, `priority`, `dueAt`, `assigneeId`, `notes`, o `destination` (uma vaga ou uma área), o `reason` (por exemplo `rotation`) e `returnSpotId`.
 
-```json
-{
-  "receivedAt": "2026-12-10T16:05:00Z",
-  "results": [
-    { "clientChangeId": "1f6a0c52-...", "result": "applied", "entityId": "veh_48544", "alertId": null, "retryAfterSec": null, "error": null },
-    { "clientChangeId": "3a9d2e74-...", "result": "applied", "entityId": "tsk_1032", "alertId": null, "retryAfterSec": null, "error": null }
-  ],
-  "maxBatchSize": 100
-}
-```
+A resposta `201` (`responses/createTask.json`) é a `Task` inteira, com o veículo, as duas pontas da movimentação e a atividade já escrita: o `id` e o `code` (`T-1045`), o `status` (`assigned`), a `priority`, o resumo do veículo, `from`, `to`, `dueAt`, `overdue`, o responsável e quem criou (cada um com uma `source`, `app` ou `office`) e a lista `activity` (criada, atribuída).
 
-**Criar uma tarefa.** `POST /v1/yards/{yardId}/tasks`, com `Idempotency-Key: b7f3c2e0-1a4d-4c55-8f0e-3d2a9e61c7b4`, papéis M e D:
-
-```json
-{
-  "type": "move", "vehicleId": "veh_48802", "priority": "normal",
-  "dueAt": "2026-12-10T20:00:00Z", "assigneeId": "por_10318",
-  "notes": "From L. Park, yard office.",
-  "destination": { "kind": "spot", "spotId": "spt_G6" },
-  "reason": "rotation", "returnSpotId": null
-}
-```
-
-A resposta `201` (`responses/createTask.json`, resumida) é a `Task` inteira, com o veículo, as duas pontas da movimentação e a atividade já escrita:
-
-```json
-{
-  "id": "tsk_1045", "code": "T-1045", "type": "move", "status": "assigned", "priority": "normal",
-  "vehicle": { "id": "veh_48802", "stockNumber": "A-48802", "title": "2018 Kia Sorento LX", "shortName": "Sorento", "color": "Red" },
-  "from": { "spotId": "spt_E8", "zone": "E", "zoneName": "Highway Lot", "row": 1, "spot": 8, "code": "HIG-8" },
-  "to": { "kind": "spot", "spot": { "spotId": "spt_G6", "zone": "G", "zoneName": "South Lot", "row": 1, "spot": 6, "code": "SOU-6" } },
-  "dueAt": "2026-12-10T20:00:00Z", "overdue": false,
-  "assignee": { "id": "por_10318", "name": "J. Morgan", "source": "app" },
-  "createdBy": { "id": "usr_lpark", "name": "L. Park", "source": "office" },
-  "activity": [ { "at": "2026-12-10T19:33:00Z", "kind": "created", "text": "Task created" },
-                { "at": "2026-12-10T19:33:00Z", "kind": "assigned", "text": "Assigned to J. Morgan" } ]
-}
-```
-
-**Um erro.** `errors/createTask.409.json` é o corpo com código estável em que a tela se baseia:
-
-```json
-{ "type": "https://api.yardpilot.app/problems/validation_failed", "title": "Spot is no longer free",
-  "status": 409, "code": "validation_failed",
-  "fields": { "destination": "Spot SOU-6 was taken a moment ago." } }
-```
+**Um erro.** `errors/createTask.409.json` é o corpo com código estável em que a tela se baseia: `status` 409, `code` `validation_failed`, um título ("Spot is no longer free") e `fields`, que nomeia o campo e o motivo (aqui o `destination`: a vaga foi ocupada há pouco).
 
 ### Contrato primeiro: mocks, validação e clientes gerados
 
@@ -2276,70 +2039,48 @@ Alguns números no repositório não concordam entre si. As ADRs mais antigas e 
 
 ## Como é construído e verificado
 
-O YardPilot é um repositório com uma pasta por parte, e os arquivos dele (`CLAUDE.md`, hooks e skills) mostram o uso de agentes de IA de código. Esta seção descreve o processo em volta do código como ele existe nos arquivos: as regras de cada parte, os scripts que as verificam, os pipelines que rodam em todo pull request, os testes e como foram contados, os guias de estudo e um status do que funciona. Os fatos vêm do estado do repositório em 2026-12-22. Os workflows, scripts e configs foram lidos nos arquivos; os pipelines não foram executados.
+O YardPilot é um repositório com uma pasta por parte. Esta seção descreve como ele é construído e verificado: as regras de arquitetura de cada parte, os scripts que as verificam, os pipelines que rodam em todo pull request, os testes e como foram contados, e um status honesto do que funciona. Os fatos vêm do estado do repositório em 2026-12-22. Os workflows, scripts e configs foram lidos nos arquivos; os pipelines não foram executados.
 
-### Um repositório, um arquivo de regras por parte
+### Um repositório, uma stack por parte
 
-O `CLAUDE.md` da raiz mapeia as pastas e define as regras do repositório inteiro. Cada parte com stack própria acrescenta um arquivo de regras que o agente deve ler antes de mexer naquela pasta. O `AGENTS.md` é o resumo curto, entre ferramentas, para outros agentes de IA.
+| Pasta | Stack | Pipeline |
+|---|---|---|
+| `mobile/` | Flutter, Bloc, Clean Architecture | CI Mobile |
+| `web/` | Angular, signals, Vitest, Playwright | CI Web, CI Web E2E |
+| `backend/` | Kotlin, Spring Boot, cinco serviços | CI Backend |
+| `database/` | PostgreSQL + PostGIS, migrations Flyway | CI Database |
+| `design/`, `docs/` | Arquivo FigCraft, Markdown | nenhum |
 
-| Pasta | Stack | Arquivo de regras | Pipeline |
-|---|---|---|---|
-| `mobile/` | Flutter, Bloc, Clean Architecture | `mobile/CLAUDE.md` mais cerca de 20 skills de Flutter e Dart | CI Mobile |
-| `web/` | Angular 22, signals, Vitest, Playwright | `web/CLAUDE.md` mais 5 skills `angular-*` | CI Web, CI Web E2E |
-| `backend/` | Kotlin, Spring Boot, cinco serviços | `backend/CLAUDE.md` (sem skills) | CI Backend |
-| `database/` | PostgreSQL + PostGIS, migrations Flyway | `database/README.md` (sem skills) | CI Database |
-| `design/`, `docs/`, `learning/` | Arquivo FigCraft, Markdown | regras da raiz, skills `markdown-writing` e de ADR | nenhum |
-
-As regras da raiz que mais pesam, em essência do `CLAUDE.md`:
+As regras que mais pesam:
 
 - **Contrato primeiro.** App e web são construídos contra `backend/api/openapi.json` e seus mocks, e o backend implementa o mesmo arquivo.
 - **Uma mudança, todas as partes que ela toca** (regra registrada em 2026-12-22). Uma correção no web ou no app que exige mudar a API só termina quando contrato, mocks, serviço, migration, testes, clientes gerados e docs também mudam.
-- **Disciplina de escopo, tudo em inglês, nunca inventar versão de dependência, adicionar dependência exige o humano.**
-- **Nunca iniciar `flutter run`, emuladores ou testes em dispositivo por conta própria.**
-- **Teste primeiro.** O `web/CLAUDE.md` declara como regra datada de 2026-12-20: nenhum código de produção sem um teste falhando antes, e um teste nunca é enfraquecido para passar. O `backend/CLAUDE.md` aponta para a ADR-0001 ("write the test before the code").
+- **Teste primeiro.** No web, nenhum código de produção é escrito sem um teste falhando antes (regra datada de 2026-12-20), e um teste nunca é enfraquecido para passar. O backend segue a ADR-0001 ("write the test before the code").
 - **Memória primeiro** no backend: Gradle só por `bash scripts/gradle.sh`, nunca dois processos pesados juntos, porque o notebook de 16 GB travou uma vez (ADR-0039 e ADR-0053).
 
-O `mobile/CLAUDE.md` e o `AGENTS.md` acrescentam as regras de ouro do app: camadas (`domain` é Dart puro, `presentation` nunca importa `data`, features nunca importam umas às outras), Bloc para todo estado (sem Cubit, provider ou ChangeNotifier), usecases devolvem `Result<T>` e nunca lançam exceção, `fromJson` e `toJson` escritos à mão sem geração de código, e nenhum literal de texto, cor, espaçamento ou asset nos widgets.
+O app acrescenta as próprias regras de arquitetura: camadas (`domain` é Dart puro, `presentation` nunca importa `data`, features nunca importam umas às outras), Bloc para todo estado (sem Cubit, provider ou ChangeNotifier), usecases devolvem `Result<T>` e nunca lançam exceção, `fromJson` e `toJson` escritos à mão sem geração de código, e nenhum literal de texto, cor, espaçamento ou asset nos widgets.
 
-### Convenções de commit e o hook commit-msg
+### Convenções de commit
 
-Os commits são `type(scope): message`, em inglês, no imperativo, um escopo por commit (`.claude/rules/commits.md`, skills `git-commit-conventions` e `atomic-commits`). Duas camadas aplicam a regra de não ter atribuição:
+Os commits são `type(scope): message`, em inglês, no imperativo, com um escopo por commit.
 
-| Camada | Arquivo | O que enxerga |
+### Verificações automáticas de arquitetura
+
+Pequenos scripts Python, que usam só a biblioteca padrão, verificam as regras de forma mecânica. Eles saem com 0 quando está limpo, 1 quando há achados e 2 num erro de uso.
+
+| Verificador | O que impõe | Onde roda |
 |---|---|---|
-| Hook `PreToolUse` do Claude Code | `.claude/hooks/block-coauthor-commit.sh` | Só commits que a IA roda pela ferramenta Bash. Nega um `git commit` cujo texto (inline, heredoc ou arquivo `-F`) contenha `Co-Authored-By`, `Co-authored-by` ou `Generated with` |
-| Hook `commit-msg` do Git | `.githooks/commit-msg` | Todo `git commit`. Roda o `check_commit_msg.py`: um tipo da config, um escopo, linha em branco antes do corpo, nenhum trailer proibido |
+| `check_layers.py` | Limites da Clean Architecture em `mobile/lib`: `domain` importa só `equatable` e `meta` e nenhum `dart:ui`; `core/` nunca importa features, exceto `core/di` (permitido em `check-layers.json` com justificativa) | CI Mobile |
+| `audit_rules.py` | Nove ids de regra: `no-cubit`, `no-json-codegen`, `no-provider-changenotifier`, `no-forbidden-import` (HTTP, armazenamento, mapas e pacotes parecidos só atrás de `core/`), `no-literal-user-strings`, `no-colour-literals`, `no-spacing-literals`, `no-radius-literals`, `decimal-fields-not-double` | CI Mobile |
+| `check_web_layers.py` | Uma feature nunca importa outra feature; `core` e `shared` nunca importam `features` | CI Web, `web/scripts/verify.sh` |
+| `check_database.py` | `lint` (nomes `V<n>__what_it_does.sql`, número não repetido, todo serviço tem a migration do outbox), `immutable --base REF` (nenhuma migration existente editada ou apagada), `apply` (aplica todas as migrations num PostGIS novo e confere que cada tabela tem chave e relação) | CI Database |
+| `build_mocks.py`, `validate_mocks.py`, `gen_nginx.py` | Os mocks e o roteamento do NGINX são gerados a partir do contrato, e os arquivos gerados precisam ser iguais aos commitados | CI Backend |
 
-Um segundo hook, `.claude/hooks/guard-pr-target.sh`, nega `gh pr create` sem `--base` explícito na lista permitida (`homolog`, de `.claude/skill-config/git-commit-conventions.json`), a partir de uma branch protegida (`main`, `master`, `production`, `prod`), e os atalhos por `gh api` e `glab`.
+A maioria dos verificadores tem testes unitários ao lado (`test_check_layers.py`, `test_audit_rules.py`, `database/test_check_database.py` e outros). A razão desse desenho é que gente esquece e um script não: uma regra que dá para checar de forma mecânica sai da prosa para um script e depois para o CI.
 
-Dois limites, ambos visíveis nos arquivos. O hook do git exige `git config core.hooksPath .githooks` uma vez por clone, e no clone de trabalho essa configuração está vazia, então o hook está desligado ali. Os tipos de commit da config (`feat fix chore docs refactor perf test build`) não incluem `ci`, mas o histórico tem 5 commits `ci(...)`: a convenção é seguida mais por hábito do que pelo hook. Olhando o `.claude/settings.json`, regras e permissões não concordam totalmente: o arquivo nega merge, rebase e comandos de emulador ou dispositivo, mas a lista de permitidos inclui `git push *`, `git branch *` e `gh pr create *`, enquanto o `CLAUDE.md` diz que push e branches são do humano (com uma exceção documentada para a branch `feature/design`). O guia `learning/leadership/01-governance-in-this-repository.md` mapeia cada regra para um degrau de uma "escada de enforcement" (escrita, histórico, script, confirmação, hook, CI) e classifica algumas como Weak por esse motivo.
+### Decisões ficam escritas
 
-### As skills e os verificadores
-
-`.claude/skills/` tem 32 skills (um `SKILL.md` cada, com `scripts/` e `references/` opcionais); os valores do projeto ficam em `.claude/skill-config/*.json`. As skills são escritas para serem portáveis, então os fatos do projeto moram na config e não na skill. Os scripts usam só a biblioteca padrão do Python e saem com 0 quando limpo, 1 com achados e 2 em erro de uso.
-
-| Verificador | Caminho | O que impõe | Onde roda |
-|---|---|---|---|
-| `check_layers.py` | `.claude/skills/check-layers/scripts/` | Limites da Clean Architecture em `mobile/lib`: `domain` importa só `equatable` e `meta` e nenhum `dart:ui`; `core/` nunca importa features, exceto `core/di` (permitido em `check-layers.json` com justificativa) | CI Mobile |
-| `audit_rules.py` | `.claude/skills/audit-golden-rules/scripts/` | Nove ids de regra: `no-cubit`, `no-json-codegen`, `no-provider-changenotifier`, `no-forbidden-import` (HTTP, armazenamento, mapas e pacotes parecidos só atrás de `core/`), `no-literal-user-strings`, `no-colour-literals`, `no-spacing-literals`, `no-radius-literals`, `decimal-fields-not-double` | CI Mobile |
-| `check_web_layers.py` | `.claude/skills/angular-clean-architecture/scripts/` | Uma feature nunca importa outra feature; `core` e `shared` nunca importam `features` | CI Web, `web/scripts/verify.sh` |
-| `validate_skills.py` | `tool/` | Cada skill segue o formato Agent Skills: padrão de nome, frontmatter, links, no máximo 500 linhas de corpo e nenhum token específico do projeto (os tokens vêm de `validate-skills.json`) | CI Mobile |
-| `check_commit_msg.py` | `.claude/skills/git-commit-conventions/scripts/` | O formato do assunto do commit | só `.githooks/commit-msg` |
-| `check_database.py` | `database/` | `lint` (nomes `V<n>__what_it_does.sql`, número não repetido, todo serviço tem a migration do outbox), `immutable --base REF` (nenhuma migration existente editada ou apagada), `apply` (aplica todas as migrations num PostGIS novo e confere que cada tabela tem chave e relação) | CI Database |
-| `build_mocks.py`, `validate_mocks.py`, `gen_nginx.py` | `backend/api/mocks/`, `backend/scripts/` | Os mocks e o roteamento do NGINX são gerados a partir do contrato, e os arquivos gerados precisam ser iguais aos commitados | CI Backend |
-| `check_md_wrap.py` e outros | skills | Quebra de linha em Markdown, notas de release, checagem de ícone e de id de pacote | à mão |
-
-A maioria dos verificadores tem testes unitários ao lado (`test_check_layers.py`, `test_audit_rules.py`, `test_commit_scripts.py`, `database/test_check_database.py` e outros). A razão do desenho é que um agente esquece e um script não: uma regra que dá para checar mecanicamente sai da prosa, vira script e depois vai para o CI.
-
-### Como os agentes de IA são usados e limitados
-
-Os guias de learning dizem que o projeto foi construído com um assistente de IA sob direção humana (a afirmação é dos guias; os arquivos mostram `CLAUDE.md`, hooks e skills). As restrições são as acima, descritas como existem:
-
-- **Regras carregadas por lugar.** O agente lê o `CLAUDE.md` da pasta em que trabalha, e a tabela de skills do `mobile/CLAUDE.md` diz qual skill carregar para cada tarefa (por exemplo `flutter-bloc-state` para um Bloc, `check-layers` depois de criar uma feature).
-- **Permissões no `.claude/settings.json`.** Deny: `git merge`, `git rebase`, `gh pr merge`, emuladores, `flutter drive`, testes de integração, `flutter install`. Ask: adicionar ou atualizar pacote (`pub add`, `pub upgrade`), editar `pubspec.yaml` e `env_config.dart`, `flutter build` e `flutter run`. Os campos de atribuição de commit ficam vazios para que nenhum trailer seja adicionado.
-- **Hooks** bloqueiam trailers de atribuição e pull requests para qualquer base que não seja `homolog`.
-- **Decisões ficam escritas.** 91 ADRs em `docs/adr/` (0001 a 0091) registram decisões, e `docs/open-questions.md` guarda as que ainda não foram tomadas. Os guias de learning observam que as ADRs foram escritas pela IA e que algumas não foram construídas ou são contrariadas pelo código. Das 91, 70 estão aceitas, 16 propostas e 5 substituídas. Os guias dão a cada decisão um veredito (Sound, Debatable, Weak).
-- **Trabalho de design com agente** passa pelas ferramentas MCP do FigCraft, só leitura a partir do trabalho de código; dúvidas de design são resolvidas tomando a opção recomendada e registrando em `design/decisions-log.md`.
+91 ADRs em `docs/adr/` (0001 a 0091) registram as decisões, e `docs/open-questions.md` guarda as que ainda não foram tomadas. Algumas ADRs estão aceitas mas não foram construídas, ou são contrariadas pelo código. Das 91, 70 estão aceitas, 16 propostas e 5 substituídas.
 
 ### CI/CD: dez arquivos de workflow
 
@@ -2347,11 +2088,11 @@ O repositório principal tem dez arquivos em `.github/workflows/`: quatro pipeli
 
 | Workflow | Gatilho | Verificações |
 |---|---|---|
-| `ci.yml` (CI Mobile) | pull request, push em `main` ou `homolog` | Job `checks`: `dart format`, `flutter analyze`, `flutter test --coverage`, `check_layers`, `audit_rules`, validação das skills e seus testes unitários. Jobs `secrets` (gitleaks, histórico completo) e `osv-scan` (`mobile/pubspec.lock`) |
+| `ci.yml` (CI Mobile) | pull request, push em `main` ou `homolog` | Job `checks`: `dart format`, `flutter analyze`, `flutter test --coverage`, `check_layers`, `audit_rules`, e os testes unitários dos verificadores. Jobs `secrets` (gitleaks, histórico completo) e `osv-scan` (`mobile/pubspec.lock`) |
 | `ci-web.yml` (CI Web) | igual | Job `checks`: o cliente de API gerado é igual ao contrato (`npm run generate:api` e depois `git diff --exit-code`), `prettier --check`, `tsc --noEmit`, `ng test`, `check_web_layers`, build de produção com budgets. Job `osv-scan` (`package-lock.json`) |
 | `ci-web-e2e.yml` (CI Web E2E) | igual | Playwright no Chromium contra o servidor de desenvolvimento na porta 4300 com os mocks, timeout de 30 minutos; screenshots de falha ficam como artefato |
-| `ci-backend.yml` (CI Backend) | igual | Mocks iguais ao que o contrato gera (`build_mocks.py`, `validate_mocks.py`, depois nenhum diff), config do NGINX igual ao `gen_nginx.py`, `gradle build` em Java 25 (Temurin) com timeout de 45 minutos, que compila e roda os testes contra um container PostGIS real. Um passo conta os testes pelo XML do JUnit |
-| `ci-database.yml` (CI Database) | igual | Um service container PostGIS (`imresamu/postgis:17-3.6.1-alpine3.23`): `lint`, testes unitários dos verificadores, `immutable` (só em pull request, contra a base), `apply --init`, que roda `init/01-databases.sql` e todas as migrations como o usuário de cada serviço |
+| `ci-backend.yml` (CI Backend) | igual | Mocks iguais ao que o contrato gera (`build_mocks.py`, `validate_mocks.py`, depois nenhum diff), config do NGINX igual ao `gen_nginx.py`, `gradle build` em um JDK Temurin com timeout de 45 minutos, que compila e roda os testes contra um container PostGIS real. Um passo conta os testes pelo XML do JUnit |
+| `ci-database.yml` (CI Database) | igual | Um service container PostGIS: `lint`, testes unitários dos verificadores, `immutable` (só em pull request, contra a base), `apply --init`, que roda `init/01-databases.sql` e todas as migrations como o usuário de cada serviço |
 | `ci-comment.yml`, `ci-web-comment.yml`, `ci-backend-comment.yml`, `ci-database-comment.yml` | `workflow_run` do CI correspondente | Baixam o artefato `comment.md` e publicam um comentário fixo no pull request |
 | `release.yml` | push em `homolog`, `main` ou tag `v*.*.*`; execução manual | O job `plan` escolhe a tag; `build-android` gera o APK; `release` publica um GitHub Release |
 
@@ -2376,14 +2117,14 @@ Escolhas de desenho que se repetem em todos os pipelines:
 
 - **Todo gate roda até o fim.** Cada verificação tem `continue-on-error: true`, e um último passo falha o job se algum resultado não foi `success`. O comentário de resumo lista, assim, todos os gates, não só a primeira falha.
 - **Token só de leitura para código de pull request.** O pipeline tem `permissions: contents: read` porque roda código de pull requests, inclusive de forks. O comentário é publicado por um workflow `workflow_run` separado, que roda o arquivo confiável da branch padrão e tem `pull-requests: write`.
-- **Actions fixadas.** Todo `uses:` está fixado num SHA de commit com a versão em comentário. O `dependabot.yml` atualiza `pub`, `npm`, `gradle` e `github-actions` toda semana, em grupos; ele ignora um salto major de TypeScript porque o `@angular/build` 22 não aceita o TypeScript 7.
+- **Actions fixadas.** Todo `uses:` está fixado num SHA de commit. O `dependabot.yml` atualiza `pub`, `npm`, `gradle` e `github-actions` toda semana, em grupos; ele segura um salto major de TypeScript porque o build do Angular ainda não o aceita.
 - **Concorrência.** Um push novo cancela a execução em andamento da mesma ref.
 - **Cobertura é reportada, não é gate** (mobile): sem limite arbitrário.
 - **Fluxo de release** (`docs/release-flow.md`): branches `feature/*` para `homolog` (tag de pre-release `v<version>-rc.<run>`), `homolog` para `main` (tag `v<version>`, ignorada se a tag já existe), versão lida de `mobile/pubspec.yaml`, notas cortadas da seção correspondente de `mobile/CHANGELOG.md`, APK com checksum em `SHA256SUMS.txt`. Ele é assinado com a chave do dono só se existirem quatro secrets `ANDROID_KEYSTORE_*`, senão com a chave de debug, "serve para testadores, nunca para loja". A proteção de branch não pôde ser configurada porque o GitHub recusou para repositório privado em conta gratuita, então o fluxo é uma convenção. Não há build de imagem, deploy nem release do web.
 
 #### O repositório irmão `YardPilot-ci`
 
-`/YardPilot-ci` é uma cópia usada para construir o CI. Está na branch `ci/homolog-release` com 801 commits (o repositório principal tem 1.396) e o último commit é de 2026-12-19. Tem só três workflows: `ci.yml` (chamado "CI", as verificações do mobile), `ci-comment.yml` e `release.yml`, além de um `dependabot.yml` com apenas parte dos ecossistemas. Mostra de onde o pipeline partiu: só mobile, com SHAs de actions mais antigos (por exemplo OSV-Scanner v2.3.8 contra v2.8.0 no repositório principal). Web, backend, database e o pipeline Playwright foram acrescentados depois no repositório principal, com a regra no cabeçalho de cada workflow de que um pull request para `main` deve mostrar os quatro pipelines.
+`/YardPilot-ci` é uma cópia usada para construir o CI. Está na branch `ci/homolog-release` com 801 commits (o repositório principal tem 1.396) e o último commit é de 2026-12-19. Tem só três workflows: `ci.yml` (chamado "CI", as verificações do mobile), `ci-comment.yml` e `release.yml`, além de um `dependabot.yml` com apenas parte dos ecossistemas. Mostra de onde o pipeline partiu: só mobile, com SHAs de actions mais antigos (por exemplo a action do OSV-Scanner). Web, backend, database e o pipeline Playwright foram acrescentados depois no repositório principal, com a regra no cabeçalho de cada workflow de que um pull request para `main` deve mostrar os quatro pipelines.
 
 ### Estratégia de testes nas partes
 
@@ -2396,34 +2137,19 @@ As contagens são do estado do repositório em 2026-12-22 e as suítes não fora
 | `web/e2e/` | Playwright | 5 arquivos de spec | 10 declarações | Vários repetem em 1440, 768 e 390 px |
 | `backend/services/*/src/test` | integração num PostGIS real | 5 | 77 | identity 24, operations 24, yard 15, notify 8, insights 6 |
 | `database/` | testes unitários Python do verificador | 1 | 9 | Mais o `apply` do CI num servidor novo |
-| `.claude/skills`, `tool` | testes unitários Python dos verificadores | 8 | com os do database, 102 `def test_` no total | Rodam no CI Mobile |
+| `tool/` e as pastas dos verificadores | testes unitários Python dos verificadores | 8 | com os do database, 102 `def test_` no total | Rodam no CI Mobile |
 
-Todas as contagens vêm do código-fonte, não da execução das suítes. O backend tem 77 testes de integração, que é também o que os resultados salvos nas pastas de build mostram (nenhum falhou); o README do backend diz 75 e um guia de learning diz 78, então os dois estão um pouco desatualizados. O app mobile tem cerca de 1.630 casos declarados em 249 arquivos e o painel cerca de 1.910 em 165 specs. As decisões por parte:
+Todas as contagens vêm do código-fonte, não da execução das suítes. O backend tem 77 testes de integração, que é também o que os resultados salvos nas pastas de build mostram (nenhum falhou); o README do backend diz 75, então está um pouco desatualizado. O app mobile tem cerca de 1.630 casos declarados em 249 arquivos e o painel cerca de 1.910 em 165 specs. As decisões por parte:
 
-- **Mobile.** Testes unitários por camada, `bloc_test` para Bloc, testes de widget nos dois temas, helpers em `test/helpers/` (`pumpApp`, `testBothThemes`, armazenamento seguro, outbox e preferências em memória). O `.claude/rules/testing.md` diz que testes não são descartáveis. Não existe pasta `integration_test/`: testes em dispositivo são negados ao agente e deixados ao humano.
+- **Mobile.** Testes unitários por camada, `bloc_test` para Bloc, testes de widget nos dois temas, helpers em `test/helpers/` (`pumpApp`, `testBothThemes`, armazenamento seguro, outbox e preferências em memória). Um teste nunca é enfraquecido para passar. Não existe pasta `integration_test/`, então não há testes automatizados em dispositivo.
 - **Web.** TDD é a regra. O `e2e/layout.spec.ts` roda uma sonda de layout (`layout-probe.ts`) num navegador real que procura dois defeitos que o design nunca permite: elementos sobrepostos no mesmo plano e texto cortado, em três larguras. O `panel.spec.ts` confere que toda área abre com dados e sem erro de console, o redirecionamento do login, que nenhum token fica em cookie, o 404, o tema e o menu em folha no mobile. Specs separados conferem a fonte e o favicon.
 - **Backend.** Cada serviço tem uma classe de teste de integração (`<Service>ApplicationTests`) com Testcontainers via `@ServiceConnection`, usando a mesma imagem PostGIS do `infra/compose.yaml`, limitada a 512 MB, e um helper `TestJwt` em `libs/test-support`. Os nomes dos testes dizem comportamento: "a zone that still has cars cannot be deleted", "the database refuses a second package for a version, a version of zero, a limit of zero and a yard that does not exist", "no table of the service floats alone, every one has a relation except the plumbing". O Flyway roda todas as migrations nesses testes, então o schema é verificado duas vezes: aqui e no CI Database.
 - **O construtor e o validador de mocks.** Os dois scripts em `backend/api/mocks/` (`build_mocks.py` e `validate_mocks.py`) são descritos em [Modelo de dados e contrato da API](#modelo-de-dados-e-contrato-da-api); o CI refaz a validação.
-- **O que nenhum teste faz.** Nenhum teste atravessa duas partes (o guia de status diz isso). O contrato mantém as partes alinhadas no formato, e as checagens de geração pegam deriva do cliente gerado, dos mocks e do roteamento, mas um payload do celular nunca é enviado ao servidor real num teste.
-
-### Os guias de `learning/`
-
-`learning/` tem 10 pastas e cerca de 110 guias, escritos para entender e defender o projeto numa entrevista. Cada guia tem o mesmo formato: o que a peça é, como funciona aqui com caminhos e trechos reais, um fluxo de ponta a ponta, uma checagem crítica com veredito e perguntas para responder. Foram escritos lendo o código, não rodando.
-
-| Pasta | Guias | Cobre |
-|---|---|---|
-| `architecture/` | 13 | Mapa do sistema, a vida de um veículo, contrato primeiro, uma requisição pela stack, sync offline, canal ao vivo, identidade, posse dos dados, cenários de falha, monorepo e toolchain, matriz de status, revisão das ADRs, próximos passos |
-| `mobile/` | 14 | Camadas, Bloc, outbox, mapa, check-in, tarefas, design system, testes, release |
-| `web/` | 14 | Estrutura, rotas, cliente gerado e mocks, signals, sessão, dados ao vivo, editor de mapa, tabelas, testes, build |
-| `backend/` | 15 | Cinco serviços, contrato primeiro, camada de dados, segurança, erros, sync, canal ao vivo, testes, prontidão para deploy |
-| `database/` | 12 | Básico relacional, cinco bancos, Flyway, PostGIS, outbox, seed, operação |
-| `infra/`, `decisions/`, `security-and-ai/`, `leadership/`, `interview/` | 12, 7, 8, 7, 9 | Docker e CI, prática de ADR, modelo de ameaças e risco de IA, governança, a história honesta, roteiro de demo e lista de correções |
-
-Os guias de arquitetura, em ordem: `01-the-system-map`, `02-one-vehicle-from-arrival-to-exit`, `03-contract-first-one-file-drives-everything`, `04-a-request-across-the-stack`, `05-offline-first-and-sync-across-phone-and-server`, `06-the-live-channel-from-server-to-panel`, `07-identity-tokens-and-roles-across-the-system`, `08-data-ownership-and-consistency`, `09-failure-scenarios`, `10-the-monorepo-the-change-rule-and-the-toolchain`, `11-working-today-versus-mocked-versus-missing`, `12-the-system-adrs-reviewed`, `13-where-the-system-goes-next-and-explaining-it`.
+- **O que nenhum teste faz.** Nenhum teste atravessa duas partes. O contrato mantém as partes alinhadas no formato, e as checagens de geração pegam deriva do cliente gerado, dos mocks e do roteamento, mas um payload do celular nunca é enviado ao servidor real num teste.
 
 ### A matriz honesta de status
 
-Esta é a matriz condensada de `learning/architecture/11-working-today-versus-mocked-versus-missing.md`. Nela, "Real" quer dizer código que faz o trabalho contra armazenamento real, "Stub" aceita tudo, "Seed" são dados carregados uma vez dos mocks e devolvidos como se fossem calculados.
+Este é o status condensado do projeto. Nele, "Real" quer dizer código que faz o trabalho contra armazenamento real, "Stub" aceita tudo, "Seed" são dados carregados uma vez dos mocks e devolvidos como se fossem calculados.
 
 | Parte | Funciona hoje | Em mock | Falta |
 |---|---|---|---|
@@ -2433,7 +2159,7 @@ Esta é a matriz condensada de `learning/architecture/11-working-today-versus-mo
 | Banco de dados | Cinco bancos num servidor PostGIS, um por serviço; migrations Flyway (`V10` tabelas, `V11` a `V13` por serviço); 59 chaves estrangeiras; tabelas de outbox e de eventos processados | Dados de seed carregados dos mocks na primeira subida | O outbox não tem leitor: publicar um mapa grava uma linha que ninguém consome |
 | Entre as partes | Painel para serviços em leituras e escritas simples; os testes de cada parte | | Celular para servidor (todo o sync), servidor para celular (entrega de tarefa), servidor para painel ao vivo, mapa publicado até os celulares; zero testes que atravessem duas partes; deploy, TLS, backups, observabilidade |
 
-O que uma demo pode mostrar com verdade, nas palavras do guia: o painel nos mocks, o painel contra os serviços reais (a demonstração mais forte), o celular nos mocks e o servidor sozinho com seus testes. O que ela não pode mostrar: uma mudança do celular aparecendo no painel, uma tarefa chegando a um celular, um evento ao vivo de uma ação real, um mapa publicado chegando a um celular. Outros dois descompassos são apontados: o outbox do celular e o endpoint de sync do servidor discordam em ids, formato do lote, um tipo de mudança e dois payloads; e várias ADRs estão accepted mas não foram construídas.
+O que uma demo pode mostrar com verdade: o painel nos mocks, o painel contra os serviços reais (a demonstração mais forte), o celular nos mocks e o servidor sozinho com seus testes. O que ela não pode mostrar: uma mudança do celular aparecendo no painel, uma tarefa chegando a um celular, um evento ao vivo de uma ação real, um mapa publicado chegando a um celular. Outros dois descompassos são apontados: o outbox do celular e o endpoint de sync do servidor discordam em ids, formato do lote, um tipo de mudança e dois payloads; e várias ADRs estão accepted mas não foram construídas.
 
 ### Lacunas do contrato e roadmap
 
@@ -2451,7 +2177,7 @@ O que uma demo pode mostrar com verdade, nas palavras do guia: o painel nos mock
 
 A última seção trata do help desk do login de 2026-12-22 (ADR-0069): `createSupportRequest` (`POST /v1/support/requests`, público) guarda o pedido numa tabela `support_request`, sem e-mail enviado e ainda sem caixa de entrada para os gerentes.
 
-Os próximos passos estão em `learning/architecture/13-where-the-system-goes-next-and-explaining-it.md`, ordenados por valor de integração e não por tela:
+Os próximos passos, ordenados por valor de integração e não por tela:
 
 ```mermaid
 flowchart TD
@@ -2464,16 +2190,16 @@ flowchart TD
   G --> H["8 Segurança e prontidão para deploy"]
 ```
 
-O mesmo guia lista o que um pátio maior quebra (coleções filtradas em memória, `pullChanges` reenviando toda tarefa aberta, um único hub ao vivo em memória) e o que um segundo pátio exige (pegar o pátio do token num só lugar e filtrar toda consulta por ele). Um broker como o RabbitMQ fica de fora de propósito: para um pátio, uma chamada direta ou `LISTEN/NOTIFY` bastam, e as tabelas de outbox existem para o dia em que não bastarem.
+Um pátio maior quebraria algumas coisas (coleções filtradas em memória, `pullChanges` reenviando toda tarefa aberta, um único hub ao vivo em memória), e um segundo pátio exigiria isto (pegar o pátio do token num só lugar e filtrar toda consulta por ele). Um broker como o RabbitMQ fica de fora de propósito: para um pátio, uma chamada direta ou `LISTEN/NOTIFY` bastam, e as tabelas de outbox existem para o dia em que não bastarem.
 
 ### Lições e trade-offs visíveis no histórico
 
 O repositório tem 1.396 commits entre 2026-12-10 e 2026-12-22, treze dias corridos, onze com atividade (sem commits em 13 e 14/12), com pico de 287 commits em 2026-12-19. Por tipo, o histórico é `feat` 540, `docs` 448, `fix` 217, `refactor` 67, `build` 43, `chore` 36, `test` 17, `ci` 5. Os escopos mais frequentes são `design` (299), `web` (146), `widgets` (77), `adr` (75), `yard_map` (66), `core` (64), `mobile` (57) e `backend` (44). As contagens vêm só do `git log`.
 
-- **Documentação é quase um terço dos commits.** 448 commits `docs` mais os escopos de ADR e learning mostram o hábito de especificar e registrar que as regras pedem. Também custa: os guias de learning citam "69 ADRs" enquanto `docs/adr/` tem 91, então um número escrito uma vez envelhece.
+- **Documentação é quase um terço dos commits.** 448 commits `docs` mais o escopo de ADR mostram o hábito de especificar e registrar que as regras pedem. Também custa: um número escrito uma vez envelhece (o README do backend conta 75 testes de integração, o código tem 77).
 - **O design veio primeiro e é o maior escopo.** 299 commits em `design` contra 44 em `backend`. O painel e o app são fiéis a um arquivo de design, e por isso as regras do web incluem uma sonda de sobreposição.
-- **Contrato primeiro, integrar por último.** Clientes e servidor foram construídos em paralelo a partir de um arquivo. O guia classifica isso como Debatable: tudo está perto de funcionar e nada foi provado junto. Um walking skeleton, uma fatia por todas as partes, teria exposto antes o descompasso do sync.
-- **Read models com seed fazem as telas parecerem vivas** e escondem o que não é calculado. O guia de status classifica isso como Weak, a menos que a demo os rotule.
+- **Contrato primeiro, integrar por último.** Clientes e servidor foram construídos em paralelo a partir de um arquivo. Isso é discutível: tudo está perto de funcionar e nada foi provado junto. Um walking skeleton, uma fatia por todas as partes, teria exposto antes o descompasso do sync.
+- **Read models com seed fazem as telas parecerem vivas** e escondem o que não é calculado. Isso é fraco, a menos que a demo os rotule.
 - **As contagens são reais, e nenhum teste atravessa uma parte.** 77 + cerca de 1.630 + cerca de 1.910 casos declarados são citados junto com a frase de que nenhum deles atravessa duas partes.
-- **Microsserviços para um pátio foi uma escolha de estudo,** não uma necessidade. O guia diz que um monólito modular bastaria, e que a regra por trás da escolha (um lote de sync numa transação) não está implementada. O que vale manter é o contrato e o roteamento gerado.
-- **Escrito não é imposto.** O hook do git está desligado, as permissões liberam o que a prosa proíbe, e a regra "uma mudança, todas as partes que ela toca" não tem checagem mecânica. Os pipelines são a parte que não depende de memória, e por isso o repositório segue movendo regras para scripts e depois para o CI.
+- **Microsserviços para um pátio foi uma escolha de estudo,** não uma necessidade. Um monólito modular bastaria, e a regra por trás da escolha (um lote de sync numa transação) não está implementada. O que vale manter é o contrato e o roteamento gerado.
+- **Escrito não é imposto.** A regra "uma mudança, todas as partes que ela toca" não tem checagem mecânica. Os pipelines são a parte que não depende de memória, e por isso o repositório segue movendo regras para scripts e depois para o CI.

@@ -24,7 +24,7 @@ It has every part of a real product: a mobile app, a web panel, a backend, datab
 
 **At a glance**
 
-- **Parts:** a Flutter app for Android and iOS, an Angular 22 office panel, five Kotlin and Spring Boot services, five PostgreSQL and PostGIS databases, an OpenAPI 3.1 contract and a landing page (designed, not built).
+- **Parts:** a Flutter app for Android and iOS, an Angular office panel, five Kotlin and Spring Boot services, five PostgreSQL and PostGIS databases, an OpenAPI contract and a landing page (designed, not built).
 - **The contract:** 124 operations on 98 paths, in 19 tags, with 216 schemas. The app, the panel and the backend are all built against that one file.
 - **The design:** one FigCraft file with the design system, the app, the panel in desktop, tablet and phone widths, and the landing page, all in light and dark.
 - **Offline first:** the app saves every change on the phone first, with the time it happened, and uploads it later in batches.
@@ -45,6 +45,7 @@ What the product is designed to do (the status above says which parts run today)
 
 ### How to read this case study
 
+- [Requirements](#requirements): the functional and non-functional requirements, each with its real status.
 - [Product and architecture](#product-and-architecture): the product, the vehicle lifecycle, the architecture and the design process.
 - [The porter app (Flutter)](#the-porter-app-flutter): the Flutter app, Clean Architecture with Bloc, and the offline-first outbox.
 - [The office panel (Angular)](#the-office-panel-angular): the Angular panel, the generated API client, mocks versus real services, and responsive design.
@@ -52,6 +53,158 @@ What the product is designed to do (the status above says which parts run today)
 - [The backend (Kotlin and Spring Boot)](#the-backend-kotlin-and-spring-boot): the five Kotlin services, NGINX, and the flows implemented in code.
 - [Data model and API contract](#data-model-and-api-contract): the databases, the ER diagrams and the OpenAPI contract with its data models.
 - [How it is built and verified](#how-it-is-built-and-verified): CI/CD, tests, conventions, and an honest status matrix.
+
+## Requirements
+
+Each requirement below has a status taken from the code: **Working** (the code does it and a test or a real call backs it), **Mocked** (it runs on bundled or intercepted mock data, or on seeded rows), **Planned** (written in the docs or the ADRs, not built) or **Design only** (drawn in the design file, no code). Where the docs and the code differ, the table follows the code.
+
+### Functional requirements
+
+#### Porter app
+
+| ID | Requirement | How it behaves | Status |
+|---|---|---|---|
+| FR-APP-01 | The porter can sign in with an Employee ID and a password. | The screen and the access rule (`resolveRedirect`) exist, but sign-in is switched off (`signInRequired` is false) and the repository accepts any ID. The backend endpoint is real. | Mocked |
+| FR-APP-02 | The porter sees the yard map with zones coloured by occupancy. | Satellite imagery with the yard plan drawn over it. Data comes from bundled mocks. | Mocked |
+| FR-APP-03 | The porter can find a vehicle by VIN or stock number on the map. | The search focuses the map on the car with its zone, row and spot. | Mocked |
+| FR-APP-04 | The porter can scan a VIN with the camera or type it. | The VIN must have 17 valid characters. The check digit is calculated but not used to reject a VIN. | Working |
+| FR-APP-05 | The porter sees the vehicle data decoded from the VIN. | Only the VINs in the bundled mocks decode. Any other VIN is accepted without make and model. | Mocked |
+| FR-APP-06 | The porter is warned when the VIN is already in the yard. | A "duplicate VIN" state asks what to do. No second record is created. | Mocked |
+| FR-APP-07 | The porter must take four angle photos and can add damages. | Front, rear, driver side and passenger side are required. Each damage has its own photos. | Working |
+| FR-APP-08 | A check-in ends in the triage area, not in a spot. | The spot is chosen later, in a Move task (ADR-0015). | Working |
+| FR-APP-09 | The porter sees the tasks assigned to them, sorted by due time. | Overdue tasks are flagged. Filters: To do, Moves, To exit area, Done. Tasks come from mocks, because no task reaches the phone from a server. | Mocked |
+| FR-APP-10 | The porter can run a Move: go to the car, pick it up, drive it, park it. | Each step has its own screen and writes its own change. Driving follows the streets and one-way rules. Walking shows only distance and direction. | Working |
+| FR-APP-11 | The porter can confirm they hold the right car by scanning nearby. | It reuses the VIN scan. If the car is in another spot, the app records `vehicle_found_elsewhere`. | Working |
+| FR-APP-12 | The porter can report that a car was not found. | A confirmation dialog first, then `vehicle_reported_missing`. | Working |
+| FR-APP-13 | The porter is moved to the next free spot when the target spot is taken. | The app records `spot_taken` and keeps driving. | Working |
+| FR-APP-14 | The porter can list vehicles with filters and open a detail. | Filters: all, in yard, in exit area, ready. The detail shows location, keys and history. | Mocked |
+| FR-APP-15 | The porter can update a vehicle status. | The app writes `vehicle_status_changed`. Statuses from `in_triage` on are set by the server only. | Working |
+| FR-APP-16 | The porter can see what waits to upload, what failed and what was sent. | The Sync tab shows the state, the queue and the map version kept on the phone. | Working |
+| FR-APP-17 | Every change must be saved on the phone before the screen confirms it. | The outbox row is written with the time the change happened. The screen says "Saved on this phone" only after the row is on disk. | Working |
+| FR-APP-18 | The app must keep working with no signal. | Reads use bundled data and writes go to the outbox. Nothing is lost while offline. | Working |
+| FR-APP-19 | Unsent changes must stay on the phone until the server confirms them. | The syncer removes only what the server confirmed. The 7-day keep-after-upload rule of the docs has no code yet. | Working |
+| FR-APP-20 | The app must upload the outbox when the connection returns. | A foreground timer ticks every 10 seconds and on reconnect. The sender is a stand-in that accepts everything. | Mocked |
+| FR-APP-21 | The porter can open the profile, settings, help and legal pages. | Settings: notifications, language, distance units, map view, theme mode. Help and legal pages open without a session. | Mocked |
+| FR-APP-22 | The porter can sign out and is warned about pending changes. | The warning appears when the outbox is not empty. | Working |
+| FR-APP-23 | The porter receives a push notification for a new task. | No push is implemented on the phone or the server. | Planned |
+| FR-APP-24 | The phone uploads its position in batches. | Decided in the docs (sample every second, upload every 5 minutes, keep 30 days). The server has a heartbeat endpoint, the phone does not send. | Planned |
+
+#### Office panel
+
+| ID | Requirement | How it behaves | Status |
+|---|---|---|---|
+| FR-WEB-01 | An office user can sign in with email and password. | Five wrong tries lock the account for 15 minutes (yard settings). The locked, offline and session-expired states have their own screens. Real call to `identity`, mock by default. | Working |
+| FR-WEB-02 | An office user can sign in with company SSO. | The flow exists, but the server accepts any base64 email as an assertion. | Mocked |
+| FR-WEB-03 | The panel must show only what the role allows. | Roles: yard manager, dispatcher, viewer, admin. A viewer only reads. Team and security pages are for the manager and the admin. Hiding is by capability map. The server enforces it. | Working |
+| FR-WEB-04 | The admin can open any yard with the yard switcher. | The switcher exists. The backend works for one yard (`yrd_0412`). | Mocked |
+| FR-WEB-05 | The user can see the live yard map with occupancy, porters and tasks. | Satellite imagery under the plan. Without a Google key the plan is drawn on a plain backdrop. Layers, map views, zone panel and spot panel from zoom 20. | Working |
+| FR-WEB-06 | The dispatcher can create a Move task to a spot, an exit area, the workshop or the auction. | A vehicle with an open task cannot get a second one (409). A removed vehicle is refused. | Working |
+| FR-WEB-07 | The dispatcher can assign a task by drag and drop, in bulk, or to the nearest porter. | "Nearest" is the least loaded online porter. Offline porters and porters with 5 open tasks are refused (422). | Working |
+| FR-WEB-08 | The dispatcher can reassign, edit, cancel and see a task. | A closed or in-progress task cannot be assigned. Cancel needs a reason. | Working |
+| FR-WEB-09 | The user can see tasks as a board, a table or by vehicle stage. | The board has Pending, Assigned, In progress, Done and a porters column. | Working |
+| FR-WEB-10 | The user can search and filter vehicles in the inventory. | An AG Grid with status chips, filters, column chooser and saved columns. | Working |
+| FR-WEB-11 | The user can add, edit and remove a vehicle. | The VIN is decoded to pre-fill the form (the server fills only the year). Remove cancels the open task. | Working |
+| FR-WEB-12 | The user can change the status of several vehicles at once. | Bulk status change is the only way to change a status in the panel. | Working |
+| FR-WEB-13 | The user can export the inventory as CSV. | The Insights tabs export CSV as well. | Working |
+| FR-WEB-14 | The user can print a VIN tag. | The backend returns an SVG with the tag code and the VIN as text. | Mocked |
+| FR-WEB-15 | The user can see alerts and decide on them. | Mark as found, resolve, resolve a duplicate VIN, "Ask porter to check" (builds the message, sends nothing). | Working |
+| FR-WEB-16 | The user can see insights by tab and range. | Tabs Yard, Tasks, Porters. Ranges Today, 7 days, 30 days. Zone filter and charts. The server returns seeded values. | Mocked |
+| FR-WEB-17 | The map editor user can edit a draft of the yard map. | Zones, rows, spots, streets, gates, obstacles, no-parking, areas and exit areas. Undo, redo and autosave. Desktop and landscape tablet only. | Working |
+| FR-WEB-18 | The user can validate a draft, see the diff against the published map and publish. | Validation checks overlaps and rows inside zones. Publish writes an outbox row that nothing reads yet, so no phone gets the map. | Working |
+| FR-WEB-19 | Presets, custom area kinds and block parameters can be shared by the team. | They live in the browser (`localStorage`). No endpoint exists. | Planned |
+| FR-WEB-20 | The user can list porters, see their status and manage them. | Add, edit, remove (returns their tasks to Pending) and reset password (12-character temporary password). | Working |
+| FR-WEB-21 | The user can see devices and the map version on each phone. | The endpoint exists and returns seeded data. | Mocked |
+| FR-WEB-22 | The user can read notifications and the sidebar counts. | The bell reads seeded rows. The server creates none. | Mocked |
+| FR-WEB-23 | The panel must update live over a WebSocket. | It reconnects with a backoff and reloads the snapshot after a gap. In development a replayed file stands in. The server hub has no publisher. | Mocked |
+| FR-WEB-24 | The yard manager can change yard, tasks and alerts, notification, team and security settings. | A draft bar saves or discards. Team and security are for the manager and the admin. | Working |
+| FR-WEB-25 | The user can open My profile, Help and Keyboard shortcuts, and switch light or dark theme. | The theme choice is kept in local storage. | Working |
+| FR-WEB-26 | A person without a session can ask for help from the sign-in screen. | The request is stored in `support_request`. No email is sent and there is no inbox. | Working |
+| FR-WEB-27 | The panel must show clear pages for 403, 500, maintenance, offline and 404. | The 404 keeps the navigation when signed in. | Working |
+
+#### Backend and contract
+
+| ID | Requirement | How it behaves | Status |
+|---|---|---|---|
+| FR-API-01 | The system must expose every operation of the contract. | 124 operations, split across `identity`, `yard`, `operations`, `notify` and `insights` behind NGINX. | Working |
+| FR-API-02 | The system must sign users in and issue tokens. | Access tokens live 15 minutes. Refresh tokens rotate and work once. Sign-out revokes the session. Every attempt is logged. | Working |
+| FR-API-03 | A porter token must be refused on every office operation. | Roles come from the contract. A viewer can only read. A path with `{yardId}` must be the caller's yard. | Working |
+| FR-API-04 | A porter can sign in with an Employee ID and a PIN. | The endpoint is real. The phone does not call it yet. | Working |
+| FR-API-05 | The system must apply a batch of phone changes at once. | Up to 100 changes. Each gets its own result, so one bad change does not fail the batch. | Working |
+| FR-API-06 | Applying the same change twice must have no extra effect. | A repeated `clientChangeId` returns the first result. | Working |
+| FR-API-07 | The system must accept late changes. | A change is applied with its original `occurredAt`. | Working |
+| FR-API-08 | The system must handle 12 change types. | `check_in` creates the vehicle in triage with tag code `YP-<vin>` and no spot. `vehicle_parked` sets `parked` or `staged`, closes the task and writes the history. | Working |
+| FR-API-09 | A field report must open an alert. | Only `vehicle_reported_missing`, `vehicle_found_elsewhere` and `spot_taken` do. | Working |
+| FR-API-10 | The system must raise alerts for overdue tasks, offline phones and full zones. | They exist only as seeded rows. There is no timer or rule. | Planned |
+| FR-API-11 | A batch must be applied in one database transaction. | Each write is its own transaction. | Planned |
+| FR-API-12 | When the porter touched a record, the phone's data must win. | Not implemented. A change overwrites the fields it names. | Planned |
+| FR-API-13 | A phone can pull its open tasks. | `GET /v1/sync/pull` returns all open tasks and their vehicles. There is no delta. | Working |
+| FR-API-14 | The system must suggest the free spot nearest to an exit area. | PostGIS finds the closest free spots in meters. The free-spot list is a seeded snapshot. | Working |
+| FR-API-15 | The system must tell which zone a porter is in. | A heartbeat position is matched to a zone with PostGIS. It is null outside every zone. | Working |
+| FR-API-16 | Occupancy must follow parking and moves. | The numbers are a seeded snapshot and do not change when a car is parked. | Mocked |
+| FR-API-17 | The system must keep one open task per vehicle and a limit per porter. | The limit is 5. The `maxOpenTasksPerPorter` setting is not read. | Working |
+| FR-API-18 | The system must decode a VIN with NHTSA. | Not called. The year comes from the tenth character. | Planned |
+| FR-API-19 | The system must store photos. | The upload URL is made up and no storage runs. | Planned |
+| FR-API-20 | The system must send events between services and push to phones. | No broker client, no relay for the outbox, no push. | Planned |
+| FR-API-21 | The system must publish live events to the panel. | The hub is real and tested. Nothing publishes into it. | Planned |
+| FR-API-22 | The system must support several yards. | `yrd_0412` is written into several places in `operations`. | Planned |
+| FR-API-23 | Errors must use one shape. | `application/problem+json` with codes from the contract. | Working |
+
+#### Landing page
+
+| ID | Requirement | How it behaves | Status |
+|---|---|---|---|
+| FR-LND-01 | The visitor can read what YardPilot does. | The home page: hero, three yard questions, a tour of the product, a day in the yard, offline, comparison with radios and clipboards, roles, FAQ. | Design only |
+| FR-LND-02 | The visitor can see the plans, the solutions and the feature pages. | Pricing has three plans and no prices ("Talk to us"). Feature pages: live map, porter app, dispatch board. | Design only |
+| FR-LND-03 | The visitor can request a demo. | The form asks name, work email, yard name and vehicles per day, then shows a confirmation. It needs `POST /v1/public/demo-requests`, which is not in the contract. | Design only |
+| FR-LND-04 | The page must work on desktop, tablet and phone. | Desktop from 1024, one column below. The mobile pages and a tablet draft are drawn. | Design only |
+
+### Non-functional requirements
+
+| ID | Quality | Requirement | How it is met | Status |
+|---|---|---|---|---|
+| NFR-REL-01 | Reliability and offline | A change must survive an app close, a crash or no signal. | Every write goes to a local database outbox first. | Working |
+| NFR-REL-02 | Reliability and offline | A failed upload must retry without flooding the server. | Exponential backoff from 5 seconds up to 5 minutes, plus up to 1 second of jitter, stored per entry. | Working |
+| NFR-REL-03 | Reliability and offline | Only changes the server confirmed may leave the outbox. | Outcomes: all accepted, partly accepted, retryable, permanent. | Working |
+| NFR-REL-04 | Reliability and offline | A retry must be safe. | The change id is made on the phone and doubles as the idempotency key on the server. | Working |
+| NFR-REL-05 | Reliability and offline | The panel must recover from a lost live connection. | Reconnect with a backoff, then reload the REST snapshot. | Working |
+| NFR-REL-06 | Reliability and offline | The outbox must keep the order of changes. | The syncer drains one type at a time, so mixed types can be sent out of order. | Planned |
+| NFR-SEC-01 | Security | Passwords must never be stored in clear. | BCrypt hashes. | Working |
+| NFR-SEC-02 | Security | Sign-in must resist guessing. | Lockout by attempts and minutes from the yard security settings, `attemptsLeft` and `lockedUntil` in the answer. | Working |
+| NFR-SEC-03 | Security | Tokens must be short-lived and revocable. | Signed access tokens of 15 minutes. Refresh tokens stored as a hash, rotating. | Working |
+| NFR-SEC-04 | Security | Access must follow the role and the yard. | One interceptor reads the roles from the contract text. No role check in a controller. | Working |
+| NFR-SEC-05 | Security | Each service must verify the token itself. | NGINX does not check tokens. The services fetch the public keys from `identity`. | Working |
+| NFR-SEC-06 | Security | A service must not read another service's data. | One database and one user per service. | Working |
+| NFR-SEC-07 | Security | No secret may be in the repository. | Development passwords are defaults. Real secrets come from environment variables. | Working |
+| NFR-SEC-08 | Security | SSO must verify the identity provider's assertion. | The assertion is not verified today. | Planned |
+| NFR-SEC-09 | Security | The panel session must not be readable by scripts. | Tokens are in session storage today. A cookie that scripts cannot read is planned (ADR 0048). | Planned |
+| NFR-PERF-01 | Performance | The panel build must stay small. | Build budgets: initial bundle warns at 900 kB and fails at 1.5 MB. A component style fails at 16 kB. | Working |
+| NFR-PERF-02 | Performance | Large lists must stay usable. | AG Grid for the inventory and tasks. Charts load lazily. Every area is a lazy route. | Working |
+| NFR-PERF-03 | Performance | Spot and zone queries must use spatial indexes. | GiST indexes on zones and spot centres. | Working |
+| NFR-PERF-04 | Performance | The phone must send small batches. | At most 100 changes per request. The size per network type is not defined. | Working |
+| NFR-UX-01 | Usability and accessibility | The apps must have a light and a dark theme. | Both are in the design. The app follows the phone and the panel keeps a choice. Colours come from design tokens. | Working |
+| NFR-UX-02 | Usability and accessibility | The panel must adapt to desktop, tablet and phone widths. | Responsive layouts. The map editor is desktop and landscape tablet only. | Working |
+| NFR-UX-03 | Usability and accessibility | The panel must be usable by keyboard. | A keyboard shortcuts page, a global search and overlay menus with a scrim. | Working |
+| NFR-UX-04 | Usability and accessibility | Every vehicle state must show one icon and one label. | One status icon for every state (ADR-0026). | Working |
+| NFR-UX-05 | Usability and accessibility | The yard map must show detail by zoom level. | The zoom level decides what the map shows (ADR-0020). | Working |
+| NFR-MNT-01 | Maintainability and testability | The code must be layered with one-way dependencies. | The app uses Clean Architecture with Bloc. The panel is organised by area. A layer-check script runs before every commit and in CI. | Working |
+| NFR-MNT-02 | Maintainability and testability | Tests come before code. | ADR-0001. About 1,630 cases in the app, about 1,910 in the panel, 77 integration tests on a real PostGIS. | Working |
+| NFR-MNT-03 | Maintainability and testability | Backend tests must run on the real database. | Testcontainers with a PostGIS image. | Working |
+| NFR-MNT-04 | Maintainability and testability | A migration that ran must never change. | Flyway checksums plus a checker that compares with the main branch. | Working |
+| NFR-MNT-05 | Maintainability and testability | Every table must have a key and its relations. | The checker applies every migration on throwaway databases. | Working |
+| NFR-MNT-06 | Maintainability and testability | Every decision must be written down. | Architecture decision records. | Working |
+| NFR-MNT-07 | Maintainability and testability | The design file must change with every UI change. | ADR-0008 and ADR-0038. | Working |
+| NFR-MNT-08 | Maintainability and testability | Screen state must be small and testable. | Signals and small stores in the panel. Bloc per screen in the app. | Working |
+| NFR-CMP-01 | Compatibility with the contract | One contract must drive all clients and services. | The contract is written first. The panel client is generated from it. The backend interfaces are generated from it. | Working |
+| NFR-CMP-02 | Compatibility with the contract | The mocks must match the contract. | A script validates every mock response against the contract. A breaking-change check on the spec for pull requests is planned. | Working |
+| NFR-CMP-03 | Compatibility with the contract | The app's payloads must match the contract. | The app writes flat payloads and `photos` instead of `photos_added`. It never writes `task_started`. | Planned |
+| NFR-CMP-04 | Compatibility with the contract | Clients must run before the backend exists. | The app reads bundled mocks. The panel serves mocks through an HTTP interceptor. | Working |
+| NFR-OBS-01 | Observability | The system must log and trace requests. | The app has a logger and a monitoring hook. Traces, JSON logs and metrics are planned for the services. | Planned |
+| NFR-DEP-01 | Portability and deployment | The full stack must run locally with one command. | Docker Compose starts the databases and NGINX. A script starts the services. | Working |
+| NFR-DEP-02 | Portability and deployment | A pull request must be built and tested per part. | Workflows for backend, database, panel and end-to-end tests, plus a release workflow. | Working |
+| NFR-DEP-03 | Portability and deployment | The app must target Android and iOS. | One Flutter code base, with launcher icons and a splash. | Working |
+| NFR-DEP-04 | Portability and deployment | The services must ship as images and run in production. | No Dockerfile, no TLS, no backups. Kubernetes and cloud are the next steps. | Planned |
+
+Not specified yet: internationalisation (the app settings offer a language, but no translation files were found in the code), numeric performance targets for the backend and the app (only the panel build has budgets), a formal accessibility standard and contrast target, and availability or backup targets.
 
 ## Product and architecture
 
@@ -162,7 +315,7 @@ flowchart LR
   C -. "contract" .-> GW
 ```
 
-The backend is five Spring Boot services in Kotlin (Spring Boot 4.2.1, Kotlin 2.5.0), one Gradle project with a folder per service. The split follows one rule from `docs/architecture.md`: **a porter's sync batch should be applied in one database transaction**, so vehicles, occupancy, tasks, alerts and sync live in the same service. The code does not do this yet: each change commits on its own.
+The backend is five Spring Boot services in Kotlin, one Gradle project with a folder per service. The split follows one rule from `docs/architecture.md`: **a porter's sync batch should be applied in one database transaction**, so vehicles, occupancy, tasks, alerts and sync live in the same service. The code does not do this yet: each change commits on its own.
 
 | Service | Owns | Operations |
 |---|---|---|
@@ -220,21 +373,10 @@ The design came first. The file `design/YardPilot.figcraft` (FigCraft) is declar
 
 The design system has one palette shared by app and web (pink accent `#E41665`, navy ink `#093352`, status colours), one type family (Inter, with an app scale and a slightly smaller web scale), a radius scale from 6 to full, spacing in multiples of 4, and components with states such as Button (4 kinds by 6 states), Input, Sidebar, Spot cell, Area tag and Reason chip. The dark theme comes from the Dark mode of the colour variables, and the web has tablet (768) and mobile (390) twins of the desktop screens.
 
-![Design system colours: brand, text, surfaces and status palette, with the style names and hex values for app and web](/images/projects/yardpilot/design/design-system-colors.webp)
-
-*Style Guide page: the shared palette. Where an app and a web value differ, the swatch is split.*
-
-![Design system typography: the app text styles next to the web type scale, all in Inter](/images/projects/yardpilot/design/design-system-typography.webp)
-
-*Style Guide page: Inter everywhere, the app styles on the left and the denser web scale on the right.*
-
-![Yard plan components: stall states and angles, top-down cars, aisles, gate markers, row and section tags](/images/projects/yardpilot/design/design-system-plan-components.webp)
-
-*Concepts page: the components of the yard plan (stall state by angle, car top view, aisles, gates, row tags). The titles are still in Portuguese in the file.*
-
-![The yard map editor in the web panel, with layers on the left, drawing tools, a satellite underlay with angled stalls and a properties panel](/images/projects/yardpilot/design/concept-plan-editor.webp)
-
-*Concepts page, frame B8: the plan editor, a block of angled stalls drawn over satellite imagery. It is a concept frame, the design that the panel's editor follows.*
+![Style Guide page: the shared palette. Where an app and a web value differ, the swatch is split.](/images/projects/yardpilot/design/design-system-colors.webp)
+![Style Guide page: Inter everywhere, the app styles on the left and the denser web scale on the right.](/images/projects/yardpilot/design/design-system-typography.webp)
+![Concepts page: the components of the yard plan (stall state by angle, car top view, aisles, gates, row tags). The titles are still in Portuguese in the file.](/images/projects/yardpilot/design/design-system-plan-components.webp)
+![Concepts page, frame B8: the plan editor, a block of angled stalls drawn over satellite imagery. It is a concept frame, the design that the panel's editor follows.](/images/projects/yardpilot/design/concept-plan-editor.webp)
 
 Other documents in `design/` keep the process honest:
 
@@ -256,13 +398,12 @@ The audits found real problems, for example sample data that disagreed between a
 | `design/` | The design file, exported screens and design docs | FigCraft | Drawn for app, panel and landing, light and dark (audit findings remain open) |
 | `docs/` | Product overview, architecture, 91 ADRs, open questions, API docs | Markdown | Written; some docs lag the code (product overview still says "no dark theme") |
 | `mobile/` | Porter app, offline-first | Flutter, Bloc, GetIt, Drift, Google Maps | Screens, Bloc layers and outbox built and tested; runs on fake repositories over bundled mocks, does not call the backend |
-| `web/` | Office panel | Angular 22, TypeScript, AG Grid, ECharts | Every design area built; mocks by default (`npm start`), real services with `npm run start:backend`; not run against them as a whole |
+| `web/` | Office panel | Angular, TypeScript, AG Grid, ECharts | Every design area built; mocks by default (`npm start`), real services with `npm run start:backend`; not run against them as a whole |
 | `backend/` | Five services and the contract | Kotlin, Spring Boot | All 124 operations implemented; some answers seeded or simplified; no push, no live publisher, no object storage |
 | `database/` | Schemas, migrations, checker, ER diagrams | PostgreSQL, PostGIS | Five databases with migrations, applied by the services at start |
-| `learning/` | Study guides written from the code | Markdown | 10 folders, including a matrix of real versus mocked versus missing |
 | `.github/` | Pipelines | GitHub Actions | Five CI pipelines (one per part and one for Playwright), four comment workflows and a release workflow |
 
-The summary, from `learning/architecture/11-working-today-versus-mocked-versus-missing.md`: **no test crosses two parts**, so a phone change appearing in the panel, a task appearing on a phone, or a published map reaching a phone cannot be shown yet. What can be shown is the panel on mocks, the panel on the real services for sign-in, inventory, the task board, alerts, settings and the map editor, the phone on mocks, and the server alone with its 77 integration tests on a real PostGIS.
+The summary: **no test crosses two parts**, so a phone change appearing in the panel, a task appearing on a phone, or a published map reaching a phone cannot be shown yet. What can be shown is the panel on mocks, the panel on the real services for sign-in, inventory, the task board, alerts, settings and the map editor, the phone on mocks, and the server alone with its 77 integration tests on a real PostGIS.
 
 ## The porter app (Flutter)
 
@@ -377,22 +518,16 @@ The Sync tab is where the offline-first design becomes visible: a status card (a
 
 The app is **feature-first Clean Architecture with Bloc**. Each feature has the same four layers and is wired by one registration function. The numbers: 464 Dart files in `lib/` (about 51,000 lines, of which 1,259 are Drift's generated file) and 249 test files that mirror them.
 
-```
-lib/
-  main.dart            bootstrap: config, DI, outbox scheduler, startup, router, optional Sentry
-  app/                 App (themes, global blocs) and navigation/ (routes, redirect)
-  core/                bloc, clock, config, connectivity, constants, device, di, error, location,
-                       logging, map, media, mock, monitoring, network, notifications, permissions,
-                       preferences, session, startup, storage (outbox, prefs, secure), sync, theme,
-                       usecase, utils, widgets (design system)
-  features/
-    <feature>/
-      domain/          entities, repository interfaces, usecases (pure Dart)
-      data/            repository implementations, models with hand-written fromJson/toJson
-      application/     Blocs that call usecases
-      presentation/    pages, widgets and <feature>_strings.dart
-      <feature>_feature.dart   void register<Feature>Feature(GetIt sl)
-```
+| Folder | What it holds |
+|---|---|
+| `main.dart` | bootstrap: config, DI, outbox scheduler, startup, router, optional Sentry |
+| `app/` | the App (themes, global blocs) and the navigation (routes, redirect) |
+| `core/` | shared services: bloc, clock, config, connectivity, device, di, error, location, logging, map, media, mock, monitoring, network, notifications, permissions, preferences, session, startup, storage (outbox, prefs, secure), sync, theme, usecase, utils and widgets (the design system) |
+| `features/<feature>/domain/` | entities, repository interfaces and usecases (pure Dart) |
+| `features/<feature>/data/` | repository implementations and models with hand-written JSON conversion |
+| `features/<feature>/application/` | Blocs that call usecases |
+| `features/<feature>/presentation/` | pages, widgets and the strings of the feature |
+| `features/<feature>/<feature>_feature.dart` | one function that registers the feature in the DI container |
 
 The fourteen feature folders are `auth`, `check_in`, `home`, `legal`, `move`, `profile`, `settings`, `spot_picker`, `startup`, `support`, `sync`, `tasks`, `vehicles` and `yard_map`. Two have fewer layers by design: `home` is only presentation, and `spot_picker` is only application and presentation.
 
@@ -451,12 +586,6 @@ JSON models are written by hand (`fromJson` / `toJson`), with no code generation
 
 **Design tokens and theming.** Colours live in `AppColors.light` and `AppColors.dark`, with the same role names in both, read as `context.colors`. Spacing, radius, sizes and durations are tokens (`AppSpacing`, `AppRadius`, `AppSizes`, `AppDurations`), text styles are in `AppTypography` (Inter 400, 500, 600 and 700), and sizes scale with the screen through `flutter_screenutil_plus` on the design's 390 x 844 frame, but only inside the tokens: a widget writes `AppSpacing.lg`, never `16.w`. Dark mode differs only in colours; no widget casts a shadow, depth is a 1 px border. The theme follows the system and can be forced in Settings, and it is saved in `shared_preferences`. `lib/core/widgets` holds more than 60 base widget files (buttons, cards, sheets, status pills, the camera view, the yard map, the drive view) that every screen is built from, and user-facing strings live in per-feature `*_strings.dart` files, never in a widget.
 
-```dart
-final c = context.colors;                  // palette of the active mode
-Text(title, style: AppTypography.title.copyWith(color: c.textPrimary));
-SizedBox(height: AppSpacing.lg);           // a token, never 16.w
-```
-
 ### Offline-first in depth
 
 A yard is a field of metal and concrete, often with weak signal. A porter who parks a car must be able to tap "I parked here" and move on. So the phone, not the server, is the first place a change is written.
@@ -465,27 +594,10 @@ A yard is a field of metal and concrete, often with weak signal. A porter who pa
 
 The phone's own database is a Drift (SQLite) database, `OutboxDatabase`, schema version 2, opened in DI (tests pass an in-memory one). It has two tables:
 
-```dart
-// lib/core/storage/outbox/outbox_database.dart (trimmed)
-class OutboxEntries extends Table {
-  TextColumn get id => text()();                       // made on the phone
-  TextColumn get type => text()();                     // check_in, vehicle_parked, ...
-  TextColumn get payload => text()();                  // the change, as JSON
-  IntColumn get createdAt => integer()();              // ms since epoch, UTC
-  IntColumn get attempts => integer().withDefault(const Constant(0))();
-  IntColumn get nextAttemptAt => integer().nullable()();
-  TextColumn get lastError => text().nullable()();
-  Set<Column<Object>> get primaryKey => {id};
-}
-
-class LocalRecords extends Table {
-  TextColumn get id => text()();
-  TextColumn get kind => text()();                     // check_in, vehicle_status, ...
-  TextColumn get payload => text()();
-  IntColumn get at => integer()();
-  Set<Column<Object>> get primaryKey => {id};
-}
-```
+| Table | Columns | Meaning |
+|---|---|---|
+| `OutboxEntries` | `id` (text, made on the phone), `type` (text, such as `check_in`), `payload` (text, the change as JSON), `createdAt` (integer, milliseconds since epoch, UTC), `attempts` (integer, 0 by default), `nextAttemptAt` (integer, optional), `lastError` (text, optional) | the changes that wait to be sent, with the primary key `id` |
+| `LocalRecords` | `id` (text), `kind` (text, such as `check_in` or `vehicle_status`), `payload` (text), `at` (integer) | a local record of each change, by kind |
 
 ```mermaid
 erDiagram
@@ -511,22 +623,7 @@ The two tables have different jobs. The **outbox** is the queue of changes still
 
 #### A write is saved locally first, with the time it happened
 
-A repository calls `Outbox.enqueue(type, payload)`, which builds an id from the clock and a random number, JSON-encodes the payload and inserts the row. It resolves only when the row is on disk, and only then does the screen say "Saved on this phone". The payload carries everything about the change at the moment it was made, including `at`, the time it happened, so sending it hours later never depends on what the app knows then. This is the real check-in repository:
-
-```dart
-// lib/features/check_in/data/fake_check_in_repository.dart (trimmed)
-final at = (draft.checkedInAt ?? _now()).toUtc().toIso8601String();
-final kept = await _outbox.enqueue(
-  type: 'check_in',
-  payload: {'vin': draft.vin.value, 'vehicle': vehicle,
-            'areaId': triageAreaId, 'place': 'Triage', 'at': at},
-);
-await _records.put(LocalRecord(id: kept.id, kind: 'check_in', at: DateTime.parse(at), ...));
-if (draft.photoCount > 0) {
-  await _outbox.enqueue(type: 'photos',
-      payload: {'vin': draft.vin.value, 'photoCount': draft.photoCount, 'at': at});
-}
-```
+A repository calls `Outbox.enqueue(type, payload)`, which builds an id from the clock and a random number, JSON-encodes the payload and inserts the row. It resolves only when the row is on disk, and only then does the screen say "Saved on this phone". The payload carries everything about the change at the moment it was made, including `at`, the time it happened, so sending it hours later never depends on what the app knows then. The check-in repository does exactly this: it takes the time `at` (the check-in time, or now, in UTC), enqueues a `check_in` change with the VIN, the vehicle, the triage area, the place and `at`, saves a local record, and, when there are photos, enqueues a `photos` change with the VIN, the photo count and `at`.
 
 The change types the app writes today are `check_in`, `photos`, `vehicle_parked`, `vehicle_status_changed`, `task_progress`, `vehicle_seen`, `vehicle_rechecked_in`, `spot_taken`, `vehicle_found_elsewhere` and `vehicle_reported_missing`. Two differences from the contract: the app writes `photos` where the contract has `photos_added`, and it never writes `task_started` or `task_late_reason`.
 
@@ -546,17 +643,7 @@ The handler answers with a sealed `OutboxOutcome`, and the syncer takes out of t
 | `RejectedRetryable(reason)` (no network, a 5xx, or a thrown exception) | Keeps the batch and schedules a retry |
 | `RejectedPermanent(reason)` (a 4xx that is not about the session) | Removes the batch and logs the reason |
 
-Retries use exponential backoff with jitter, stored per entry in `nextAttemptAt`, so `due()` returns only the rows whose time has come:
-
-```dart
-// lib/core/storage/outbox/outbox_syncer.dart
-Duration backoff(int attempts) {
-  final seconds = min(5 * (1 << min(attempts, 20)), 300);
-  return Duration(seconds: seconds, milliseconds: _random.nextInt(1000));
-}
-```
-
-That is 5 s, 10 s, 20 s, up to 5 minutes, plus up to one second of jitter so many phones do not knock together. Because the row id is made on the phone, it can double as the server's key against duplicates: sending a change twice after a lost answer must do no harm.
+Retries use exponential backoff with jitter, stored per entry in `nextAttemptAt`, so `due()` returns only the rows whose time has come. The wait starts at 5 seconds and doubles with each attempt. The waits are 5 s, 10 s, 20 s, up to 5 minutes, plus up to one second of jitter so many phones do not knock together. Because the row id is made on the phone, it can double as the server's key against duplicates: sending a change twice after a lost answer must do no harm.
 
 Two things in this design are not what the contract describes, and they matter. First, the syncer drains **one type at a time** (a loop over handlers), while the contract says changes go "in the order they happened". With a real server, a `vehicle_parked` could be sent before the `check_in` it depends on, because they sit in different batches; the real sender needs to send mixed types in creation order. The stub hides this because it accepts everything. Second, the payloads are the phone's own flat maps (`{vin, vehicle, areaId, place, at}`), not the contract's `Change` (`clientChangeId`, `type`, `occurredAt`, a typed `payload`), and photo bytes are held in memory in the Bloc and never written to the outbox, only their count is. A real handler needs a mapping layer per type.
 
@@ -613,7 +700,7 @@ The mock data is `assets/mocks/responses/`, 24 JSON files named by the contract'
 
 What the app has for the network is real but unused: `ApiClient` (`core/network`) is a thin JSON client over `package:http` with the bearer token, a 30-second timeout and typed errors (401 to `UnauthorizedException`, other non-2xx to `ServerException`, socket and timeout to `NetworkException`). It is registered in DI and **no repository uses it**; it has `get` and `post` only, no `PUT`, no token refresh, no `problem+json` parsing, and its base URL defaults to a placeholder.
 
-Also missing, and stated as missing in the README: no push (the new-task notification is a local notification, Android only, fired by a debug-only fake arrival started with `--dart-define=FAKE_TASK_ARRIVAL_SECONDS`), no GPS position batches, no photo upload, no pull of server changes, and no cache of server data (the Sync tab's "map saved 3 hours ago" is computed from "now"). Offline-first is proven for **writes**; for reads, "mocks are always available" is not the same as a cache. The status matrix lives in `learning/architecture/11-working-today-versus-mocked-versus-missing.md`.
+Also missing, and stated as missing in the README: no push (the new-task notification is a local notification, Android only, fired by a debug-only fake arrival started with `--dart-define=FAKE_TASK_ARRIVAL_SECONDS`), no GPS position batches, no photo upload, no pull of server changes, and no cache of server data (the Sync tab's "map saved 3 hours ago" is computed from "now"). Offline-first is proven for **writes**; for reads, "mocks are always available" is not the same as a cache. The status matrix is in the section [How it is built and verified](#how-it-is-built-and-verified).
 
 Because the architecture isolates this, the switch is mostly mechanical in some steps and real design work in others:
 
@@ -658,7 +745,7 @@ The project cannot start an emulator or a device from its tooling, so almost eve
 - **Tests.** 249 test files, about 38,000 lines, and about 1,600 test declarations by count (732 `test`, 667 `testWidgets` and 232 `blocTest`; I counted declarations and did not run the suite). `test/` mirrors `lib/`: entities and value objects, usecases against faked repositories, models fed with JSON, the fake repositories over the bundled mocks, Blocs with `bloc_test` and `mocktail`, widgets in both themes, plugin adapters with the platform faked, the outbox on a real in-memory Drift database, and an app-flow test with real DI and router. Time is injected everywhere (`now:`), so tests fix it; the scheduler is tested with `fake_async`, and the syncer tests assert the backoff and that two passes at once run one. A map and a camera cannot render in a widget test, so both wrappers expose a `debugBuilder` hook and the test inspects the configured `GoogleMap` or `MobileScanner` object. ADR-0001 sets the rule: write the test first, and never weaken a test to make something pass.
 - **Static analysis.** `flutter analyze` with `strict-casts`, `strict-inference`, `strict-raw-types` and extra lints; `scripts/analyze.sh` also fails on unformatted files. `scripts/test.sh` prints a per-feature summary and keeps the suite's real exit code.
 - **The golden rules and the layer checker.** Two Python scripts (standard library only) run before a commit and in CI. `check_layers.py` checks domain purity (also through `core` imports), presentation not importing data, no feature-to-feature imports and `core` not importing features, with `core/di` as the single recorded exception. `audit_rules.py` checks what the analyzer does not: no Cubit, `provider` or `ChangeNotifier`, no JSON code generation (Drift excepted), plugins imported only in their adapter, no user-facing string literals in widgets, no colour, spacing or radius literals, and no `double` for decimal fields. "Golden rules" here are architecture rules, not golden-image tests: there is no pixel-diff testing, and visual fidelity to the design is checked by widget tests and by eye.
-- **CI and commits.** A pull-request workflow runs format, analyze, tests with coverage, the layer check, the rules audit and skill validation, each to completion so one comment reports every gate; a `commit-msg` hook enforces the commit format.
+- **CI and commits.** A pull-request workflow runs format, analyze, tests with coverage, the layer check and the rules audit, each to completion so one comment reports every gate; a `commit-msg` hook enforces the commit format.
 
 ### Key decisions and trade-offs
 
@@ -678,7 +765,7 @@ What the code says to fix first: send the outbox in creation order across types 
 
 ## The office panel (Angular)
 
-The office panel is the desktop side of YardPilot: the screen where dispatchers, yard managers, viewers and an admin watch the yard, send tasks to the porters' phones, manage the vehicle inventory and edit the yard map. It lives in `web/` as an **Angular 22** application (`yardpilot-office`) written with standalone components and signals.
+The office panel is the desktop side of YardPilot: the screen where dispatchers, yard managers, viewers and an admin watch the yard, send tasks to the porters' phones, manage the vehicle inventory and edit the yard map. It lives in `web/` as an **Angular** application (`yardpilot-office`) written with standalone components and signals.
 
 The status comes first, because it frames everything below. The panel is **built**: every area of the design (W00 to W12) has a page, with desktop, tablet and mobile web layouts and a light and a dark theme. By default it runs on **mock data** (`npm start`). It can also be pointed at the real backend (`npm run start:backend`), but it has **not been run against that backend as a whole**. The sections below say what is real and what is mocked.
 
@@ -700,111 +787,49 @@ The sidebar has seven areas plus Settings. Each area is one job: the overview on
 | `/sign-in` | **Sign in** (W00) | Email and password, company SSO, forgot password, contact support, legal documents, and the states "locked", "offline" and "session expired". |
 | `/forbidden`, `/server-error`, `/maintenance`, `/offline`, `**` | **System pages** (W11) | 403, 500, maintenance, offline and a 404 that keeps the navigation when the user is signed in. |
 
-![Sign in: a satellite photo of the yard beside the email and password form with a company SSO button](/images/projects/yardpilot/web/sign-in.webp)
-
-*Sign in (W00): email and password or company SSO, for yard managers and dispatchers. Porters use the phone app.*
-
-![Operations overview: a satellite map of the yard with zones coloured by occupancy, porters and a task card](/images/projects/yardpilot/web/overview.webp)
-
-*Operations overview (W01): the live map with zone occupancy, porter markers, the layers menu and the "Live" status chip in the top bar.*
-
-![Zone detail: the East Rows zone panel with rows and their occupancy beside the map](/images/projects/yardpilot/web/zone-detail.webp)
-
-*Zone detail (W01): a side panel with the rows of one zone, the free spots by code and the most recent vehicles.*
-
-![Dispatch board: four task columns and a Porters on shift column](/images/projects/yardpilot/web/dispatch-board.webp)
-
-*Dispatch board (W02): Pending, Assigned, In progress and Done, and the porters column where a task card is dropped to assign it.*
-
-![Dispatch board in table view with filters and a grid of tasks](/images/projects/yardpilot/web/dispatch-table.webp)
-
-*Dispatch, table view (W02): the same tasks as an AG Grid, with reason, route, porter and due time.*
-
-![New task dialog over the dispatch board with a spot plan](/images/projects/yardpilot/web/new-task.webp)
-
-*New task (W02): the dialog picks a vehicle, a reason and a destination (spot, exit area, workshop or auction) and shows the zone as a spot plan.*
-
-![Vehicle inventory: status filter chips and a table of vehicles](/images/projects/yardpilot/web/inventory.webp)
-
-*Vehicle inventory (W03): status chips with counts, filters, a column chooser and the grid.*
-
-![Vehicle panel open over the inventory with overview, photos, history and tasks](/images/projects/yardpilot/web/vehicle-panel.webp)
-
-*Vehicle panel (W03): location on a small map, keys, check-in photos, movement history and the actions "Create move task" and "Send to exit area".*
-
-![Alerts: a list of open alerts with a detail panel](/images/projects/yardpilot/web/alerts.webp)
-
-*Alerts (W04): open alerts by type and the detail the dispatcher needs to decide.*
-
-![Insights: KPI cards and four charts](/images/projects/yardpilot/web/insights.webp)
-
-*Insights (W06): KPI cards, occupancy by zone, check-ins by hour, tasks finished by hour and days on the lot.*
-
-![Yard map editor with a layers list, a tool rail and a zone panel](/images/projects/yardpilot/web/map-editor.webp)
-
-*Yard map editor (W07): layers, tools (zone, street, row, block fill, single spot, gate, service area, obstacle, no parking, measure), a draft summary against v214 and the Publish button.*
-
-![Porters roster with status and last sync](/images/projects/yardpilot/web/porters.webp)
-
-*Porters (W08): who is online, what they are doing, where, and which phones have changes not yet synced.*
-
-![Settings, Yard page with a form](/images/projects/yardpilot/web/settings-yard.webp)
-
-*Settings, Yard (W09): the form with a save or discard bar.*
+![Sign in (W00): email and password or company SSO, for yard managers and dispatchers. Porters use the phone app.](/images/projects/yardpilot/web/sign-in.webp)
+![Operations overview (W01): the live map with zone occupancy, porter markers, the layers menu and the "Live" status chip in the top bar.](/images/projects/yardpilot/web/overview.webp)
+![Tablet (768): the sidebar collapses to an icon rail and the map takes the full width.](/images/projects/yardpilot/web/tablet-overview.webp)
+![Mobile web (390): top bar with menu, search and notifications, the map full width and the totals in a bottom sheet.](/images/projects/yardpilot/web/mobile-overview.webp)
+![Zone detail (W01): a side panel with the rows of one zone, the free spots by code and the most recent vehicles.](/images/projects/yardpilot/web/zone-detail.webp)
+![Dispatch board (W02): Pending, Assigned, In progress and Done, and the porters column where a task card is dropped to assign it.](/images/projects/yardpilot/web/dispatch-board.webp)
+![Mobile web: the dispatch board becomes a list of cards with a full-width New task button.](/images/projects/yardpilot/web/mobile-dispatch-board.webp)
+![Dispatch, table view (W02): the same tasks as an AG Grid, with reason, route, porter and due time.](/images/projects/yardpilot/web/dispatch-table.webp)
+![Tablet: the dispatch table view with the rail and fewer visible columns.](/images/projects/yardpilot/web/tablet-dispatch-table.webp)
+![New task (W02): the dialog picks a vehicle, a reason and a destination (spot, exit area, workshop or auction) and shows the zone as a spot plan.](/images/projects/yardpilot/web/new-task.webp)
+![Vehicle inventory (W03): status chips with counts, filters, a column chooser and the grid.](/images/projects/yardpilot/web/inventory.webp)
+![Mobile web: the inventory becomes cards, with filters behind one Filters button.](/images/projects/yardpilot/web/mobile-inventory.webp)
+![Vehicle panel (W03): location on a small map, keys, check-in photos, movement history and the actions "Create move task" and "Send to exit area".](/images/projects/yardpilot/web/vehicle-panel.webp)
+![Tablet: the vehicle panel opens over the dimmed list at 420 px wide, behind a scrim that closes it on click and on Esc.](/images/projects/yardpilot/web/tablet-vehicle-panel.webp)
+![Alerts (W04): open alerts by type and the detail the dispatcher needs to decide.](/images/projects/yardpilot/web/alerts.webp)
+![Insights (W06): KPI cards, occupancy by zone, check-ins by hour, tasks finished by hour and days on the lot.](/images/projects/yardpilot/web/insights.webp)
+![Yard map editor (W07): layers, tools (zone, street, row, block fill, single spot, gate, service area, obstacle, no parking, measure), a draft summary against v214 and the Publish button.](/images/projects/yardpilot/web/map-editor.webp)
+![Porters (W08): who is online, what they are doing, where, and which phones have changes not yet synced.](/images/projects/yardpilot/web/porters.webp)
+![Settings, Yard (W09): the form with a save or discard bar.](/images/projects/yardpilot/web/settings-yard.webp)
 
 ### Architecture
 
 #### Stack
 
-From `web/package.json`: Angular `^22.3`, TypeScript `~6.0`, RxJS `~7.8` (only for streams: HTTP and the live channel), Angular CDK, AG Grid Community `^37`, ECharts `^6.1`, `@googlemaps/js-api-loader`, Vitest `^5` through the `ng test` runner, Playwright `^1.66`, `ng-openapi-gen ^1.1` and Prettier. Components use the `yp` prefix and SCSS. The production build enforces budgets (initial bundle warning at 900 kB and error at 1.5 MB).
+The stack is Angular with TypeScript, RxJS (only for streams: HTTP and the live channel), Angular CDK, AG Grid Community for the tables, ECharts for the charts, `@googlemaps/js-api-loader` for the map, Vitest through the `ng test` runner, Playwright for the end-to-end tests, `ng-openapi-gen` for the generated client and Prettier. Components use the `yp` prefix and SCSS. The production build enforces budgets (initial bundle warning at 900 kB and error at 1.5 MB).
 
-#### Folder structure
+#### Project structure
 
-The real tree of `src/app`, trimmed:
+The folders of `src/app`:
 
-```text
-src/app
-├── app.config.ts          providers: router, HttpClient with interceptors, API root, live transport
-├── app.routes.ts          lazy routes under the shell
-├── core/                  services with no screen
-│   ├── api/               generated/ (never edited), problem.ts, error-page.ts
-│   ├── auth/              auth.store, auth.guard, auth.interceptor, capabilities, session.service
-│   ├── mock/              mock.interceptor, mock-router
-│   ├── live/              live.service, websocket-transport, replay-transport
-│   ├── state/             loadable.ts
-│   ├── storage/           local-store (BrowserStore), cookie.service
-│   ├── theme/ time/ layout/ nav/ chrome/ keyboard/ area-kinds/ spot/
-├── shared/
-│   ├── ui/                icon, drawer, modal, scrim, state-panel, toast
-│   ├── charts/            chart.directive (ECharts), palette
-│   └── map/               yard-map.component, geo, projection, street geometry
-├── layout/                shell (sidebar, rail, top bar, mobile sheet), nav-items
-└── features/              one folder per area
-    ├── overview/ dispatch/ inventory/ alerts/ insights/
-    ├── map-editor/ operators/ settings/ account/ auth/ system/
-    └── <area>/  *.routes.ts  *.page.ts  *.store.ts  *.logic.ts  components/  *.spec.ts
-```
+| Folder | What it holds |
+|---|---|
+| `app.config.ts`, `app.routes.ts` | the providers (router, HttpClient with interceptors, API root, live transport) and the lazy routes under the shell |
+| `core/` | services with no screen: `api/` (the generated client, never edited, plus problem and error-page helpers), `auth/` (store, guard, interceptor, capabilities, session), `mock/` (interceptor and router), `live/` (live service, WebSocket and replay transports), `state/` (the loadable state), `storage/` (local store and cookies), and theme, time, layout, nav, chrome, keyboard, area kinds and spot helpers |
+| `shared/` | `ui/` (icon, drawer, modal, scrim, state panel, toast), `charts/` (the ECharts directive and palette) and `map/` (the yard map component, geometry, projection and street geometry) |
+| `layout/` | the shell (sidebar, rail, top bar, mobile sheet) and the navigation items |
+| `features/` | one folder per area: overview, dispatch, inventory, alerts, insights, map-editor, operators, settings, account, auth and system; each has its routes, page, store, logic, components and specs |
 
-Two rules shape the tree, and a script enforces them (`.claude/skills/angular-clean-architecture/scripts/check_web_layers.py`, run by `verify.sh` and by CI). **A feature never imports another feature**: if two features need the same thing it moves to `shared/` (UI) or `core/` (logic). And `core` and `shared` never import `features`. Inside a feature, pure logic lives in plain `*.logic.ts` files (filtering, sorting, geometry, mapping) so it is tested without a TestBed, and a `*.store.ts` holds the signals and calls the API.
+Two rules shape the tree, and a script enforces them (`check_web_layers.py`, run by `verify.sh` and by CI). **A feature never imports another feature**: if two features need the same thing it moves to `shared/` (UI) or `core/` (logic). And `core` and `shared` never import `features`. Inside a feature, pure logic lives in plain `*.logic.ts` files (filtering, sorting, geometry, mapping) so it is tested without a TestBed, and a `*.store.ts` holds the signals and calls the API.
 
 #### Routing and guards
 
-Every area is `loadChildren` or `loadComponent`, so its code is downloaded the first time the user opens it. The signed-in pages sit under `ShellComponent` and one guard:
-
-```ts
-// web/src/app/app.routes.ts (trimmed)
-{
-  path: '',
-  component: ShellComponent,
-  canActivate: [authGuard],
-  children: [
-    { path: '', pathMatch: 'full', redirectTo: 'overview' },
-    { path: 'overview', loadChildren: () => import('./features/overview/overview.routes')... },
-    // dispatch, inventory, alerts, insights, map-editor, operators, settings, account, forbidden
-    { path: '**', loadChildren: () => import('./features/system/system.routes')... }, // 404 inside the shell
-  ],
-},
-```
+Every area is `loadChildren` or `loadComponent`, so its code is downloaded the first time the user opens it. The signed-in pages sit under `ShellComponent` and one guard. The empty path redirects to the overview, and any unknown path goes to a 404 page inside the shell.
 
 `authGuard` sends a signed-out visitor to `/sign-in?returnUrl=...` and `guestGuard` sends a signed-in user away from `/sign-in`. The map editor has a `canDeactivate` guard that saves a pending edit before leaving and asks only if it cannot be saved. `withComponentInputBinding()` binds route and query params to component inputs; the dispatch page, for example, reads `?new=1` and `?task=<id>`.
 
@@ -818,14 +843,10 @@ The session (`OfficeSession`: tokens and `Me`) lives in `sessionStorage` through
 
 Roles come from `Me.role` and are mapped to capabilities in `core/auth/capabilities.ts`:
 
-```ts
-const DISPATCHER = ['task.write', 'vehicle.write', 'alert.resolve', 'map.edit', 'operators.write'];
-const MANAGER = [...DISPATCHER, 'settings.write', 'team.manage', 'security.manage'];
-const BY_ROLE = {
-  porter: [], viewer: [], dispatcher: DISPATCHER, yard_manager: MANAGER,
-  admin: [...MANAGER, 'yard.switch'],
-};
-```
+- `porter` and `viewer` have no capabilities.
+- `dispatcher` has `task.write`, `vehicle.write`, `alert.resolve`, `map.edit` and `operators.write`.
+- `yard_manager` has the dispatcher ones plus `settings.write`, `team.manage` and `security.manage`.
+- `admin` has the manager ones plus `yard.switch`.
 
 Components call `inject(AuthStore).can('task.write')` to hide or disable what a role cannot use. The comment in the code says it plainly: the server enforces the same rules and the panel only hides. A `roleGuard(capability)` that redirects to `/forbidden` exists in `auth.guard.ts` but no route uses it yet; the gating today is inside the pages.
 
@@ -844,17 +865,7 @@ flowchart LR
   CI["CI Web"] -->|"regenerate and diff"| G
 ```
 
-```json
-// web/ng-openapi-gen.json
-{
-  "input": "../backend/api/openapi.json",
-  "output": "src/app/core/api/generated",
-  "ignoreUnusedModels": false,
-  "enumStyle": "alias",
-  "services": false,
-  "skipJsonSuffix": true
-}
-```
+The client is generated by `ng-openapi-gen` from `backend/api/openapi.json` into `src/app/core/api/generated`, with enums as type aliases.
 
 With `"services": false` there are no per-tag service classes, only standalone functions (one per operation, 124 operationIds in the contract) and one thin `Api` helper. A store calls `await inject(Api).invoke(listVehicles, { yardId })` and gets a typed result; failures become text with `toApiError(e)` (`core/api/problem.ts`, which understands the contract's Problem body). The generated folder carries a "DO NOT EDIT" header, and CI has a step "API client is up to date with the contract" that regenerates it and fails on a diff. This is also why a change that needs the API to change is only finished with the backend: contract first, then mocks, service and client.
 
@@ -870,10 +881,7 @@ Two environment files and two `angular.json` configurations decide where `/v1` g
 | Live channel | `ReplayTransport` | `WebSocketTransport` |
 | Sign in | any password is accepted | the backend checks it |
 
-```json
-// web/proxy.conf.json
-{ "/v1": { "target": "http://localhost:8080", "secure": false, "ws": true } }
-```
+The dev server proxies `/v1`, WebSocket included, to `http://localhost:8080` when the panel runs against the real services.
 
 **How the mocks work.** In development the files of `backend/api/mocks` are served as `/mocks/*` (an `assets` entry in the `development` configuration). At startup an app initializer loads `manifest.json` and aligns the `Clock` to its `asOf` date. The interceptor matches each request by method and path against the manifest (`matchOperation` in `mock-router.ts`), picks the response file for the operation (some are keyed by a path parameter, some depend on the persona), waits 120 ms to feel like a network, and returns it. Error variants (401, 404, ...) are files too. The mock files are read with `HttpBackend`, which skips interceptors, so the mock layer does not intercept itself. Writes return the example result and keep no state: the store applies the change optimistically, and a reload forgets it. An email that contains `admin` or `stone` gets the admin answers (with the yard switcher); anything else gets the dispatcher.
 
@@ -913,45 +921,15 @@ There are three layouts and two themes. `BreakpointService` (CDK `BreakpointObse
 | Map editor | Full editor | Landscape only; portrait shows a "rotate the tablet" notice with a read-only map | A notice "Drawing zones and rows needs a desktop or a tablet in landscape", with a read-only map |
 | Tap targets | Normal | 44 px | 44 px |
 
-![Operations overview on a tablet: an icon rail, the map and the zone labels](/images/projects/yardpilot/web/tablet-overview.webp)
-
-*Tablet (768): the sidebar collapses to an icon rail and the map takes the full width.*
-
-![Vehicle panel as a side panel over a dimmed inventory list on a tablet](/images/projects/yardpilot/web/tablet-vehicle-panel.webp)
-
-*Tablet: the vehicle panel opens over the dimmed list at 420 px wide, behind a scrim that closes it on click and on Esc.*
-
-![Dispatch table on a tablet with the icon rail](/images/projects/yardpilot/web/tablet-dispatch-table.webp)
-
-*Tablet: the dispatch table view with the rail and fewer visible columns.*
-
-![Operations overview on a phone-sized web page: the map with a bottom sheet of totals](/images/projects/yardpilot/web/mobile-overview.webp)
-
-*Mobile web (390): top bar with menu, search and notifications, the map full width and the totals in a bottom sheet.*
-
-![Dispatch board on mobile web as a list of task cards](/images/projects/yardpilot/web/mobile-dispatch.webp)
-
-*Mobile web: the dispatch board becomes a list of cards with a full-width New task button.*
-
-![Vehicle inventory on mobile web as cards](/images/projects/yardpilot/web/mobile-inventory.webp)
-
-*Mobile web: the inventory becomes cards, with filters behind one Filters button.*
+The **Tablet** and **Phone** tabs of the screen carousel in the panel section show these layouts on the same screens.
 
 Honest note on the design file: the tablet and mobile frames for the list screens are short drafts with three sample rows, drawn to fix the layout rules, not the full desktop content. The built panel follows the rules, and `e2e/layout.spec.ts` checks it at all three widths.
 
-**Light and dark.** `ThemeService` keeps the choice (`light`, `dark` or `system`) in `localStorage` and sets `data-theme` on `<html>`. All colours are CSS variables from `src/styles/_tokens.scss` (`--yp-background`, `--yp-surface`, `--yp-accent`, the success, warning, error and info families), taken from the "Color" collection of the design file with its Light and Dark modes. Components never use a literal colour, so the theme only swaps the variable values; the ECharts palette is read from the same variables. Layout does not change between themes.
-
-![Vehicle inventory in dark mode](/images/projects/yardpilot/web/inventory-dark.webp)
-
-*Dark theme (W03): same layout, other values of the same tokens. Status chips keep a tinted background and a readable text colour.*
-
-![Dispatch board in dark mode](/images/projects/yardpilot/web/dispatch-board-dark.webp)
-
-*Dark theme (W02): the board columns keep their hue per status.*
+**Light and dark.** `ThemeService` keeps the choice (`light`, `dark` or `system`) in `localStorage` and sets `data-theme` on `<html>`. All colours are CSS variables from `src/styles/_tokens.scss` (`--yp-background`, `--yp-surface`, `--yp-accent`, the success, warning, error and info families), taken from the "Color" collection of the design file with its Light and Dark modes. Components never use a literal colour, so the theme only swaps the variable values; the ECharts palette is read from the same variables. Layout does not change between themes. The screens in the carousel switch to their dark version when the blog is in dark mode: the layout is the same, only the token values change, status chips keep a tinted background with a readable text colour and the board columns keep their hue per status.
 
 ### Quality
 
-**Test first.** ADR-0028 and the `web/CLAUDE.md` rule say no production code without a failing test first: write one small test, watch it fail for the right reason, write the least code, refactor green. Tests assert behaviour and stub only the edge (`Api`, `LIVE_TRANSPORT`, `BreakpointService`).
+**Test first.** ADR-0028 says no production code without a failing test first: write one small test, watch it fail for the right reason, write the least code, refactor green. Tests assert behaviour and stub only the edge (`Api`, `LIVE_TRANSPORT`, `BreakpointService`).
 
 | Layer | Tool | Size | What it covers |
 |---|---|---|---|
@@ -968,7 +946,7 @@ The five Playwright specs:
 
 **Gates.** `bash scripts/verify.sh` runs the layer check, `prettier --check`, `tsc --noEmit` and the whole unit suite, one after the other, and stops at the first failure. `scripts/test.sh` wraps `ng test` and `tsc` in a machine-wide lock with a memory cap, because the development laptop has 16 GB and froze when several heavy processes ran together (ADR-0039). The **CI Web** workflow runs on pull requests: install, regenerate the API client and diff it, format check, type check, unit tests, layer boundaries, a production build with budgets, a summary comment, and an OSV scan of `package-lock.json`. Playwright has its own workflow (`ci-web-e2e.yml`).
 
-**Accessibility.** There is no automated axe-style scan in the repository. What exists is a set of rules written in `web/CLAUDE.md` and checked by unit and e2e tests: every control has a name, icons beside text are decorative, state is never colour only, focus is visible, dialogs and drawers trap focus and close on Esc, every overlay has a scrim, route changes move focus to `<main>` and announce the new title in a visually hidden live region, and the keyboard shortcuts have their own page. A manual checklist is in `learning/web/11-testing.md`. It would be wrong to call this a certified accessible panel.
+**Accessibility.** There is no automated axe-style scan in the repository. What exists is a set of written rules, checked by unit and e2e tests: every control has a name, icons beside text are decorative, state is never colour only, focus is visible, dialogs and drawers trap focus and close on Esc, every overlay has a scrim, route changes move focus to `<main>` and announce the new title in a visually hidden live region, and the keyboard shortcuts have their own page. It would be wrong to call this a certified accessible panel.
 
 ### Key decisions and trade-offs
 
@@ -1000,7 +978,7 @@ The five Playwright specs:
 | Roles | Hidden in the UI by `can()`, enforced by the server; the `roleGuard` is defined but not yet applied to routes |
 | Small known gaps | `?zone=` is sent to the editor but not read; map presets are saved in the browser, not shared; charts offer only the three ranges; "Preview in app" of a draft has no backend |
 
-The full status matrix of the system is in `learning/architecture/11-working-today-versus-mocked-versus-missing.md`, and what the backend still owes the panel is in `docs/backend-contract-gaps.md`.
+The full status matrix of the system is in the section [How it is built and verified](#how-it-is-built-and-verified), and what the backend still owes the panel is in `docs/backend-contract-gaps.md`.
 
 ## The landing page
 
@@ -1154,21 +1132,13 @@ It is also, honestly, a backend that has not met its clients yet: the app runs o
 
 This section explains how it is built, what is real, and what is not.
 
-The stack, read from the build files: **Kotlin 2.5.0, Java 25, Spring Boot 4.2.1** (Spring MVC, Spring Security as an OAuth2 resource server, JDBC, Actuator, Bean Validation), Jackson 3, **Flyway** for the schema, **OpenAPI Generator 7.28.0** for the API, **PostgreSQL 17 with PostGIS 3.6**, NGINX 1.30, and Testcontainers for the tests.
+The stack, read from the build files: **Kotlin, Java and Spring Boot** (Spring MVC, Spring Security as an OAuth2 resource server, JDBC, Actuator, Bean Validation), Jackson for JSON, **Flyway** for the schema, **OpenAPI Generator** for the API, **PostgreSQL with PostGIS** for the data, NGINX as the gateway, and Testcontainers for the tests.
 
 It is about 4,000 lines of Kotlin in `main` and about 1,400 in the tests.
 
 ### The five services
 
-The services live in one Gradle project, one folder per service, plus three libraries (`backend/settings.gradle.kts`):
-
-```kotlin
-include(
-    ":libs:contract", ":libs:platform", ":libs:test-support",
-    ":services:identity", ":services:yard", ":services:operations",
-    ":services:notify", ":services:insights",
-)
-```
+The services live in one Gradle project, one folder per service, plus three libraries (`backend/settings.gradle.kts`): `contract`, `platform` and `test-support` under `libs/`, and `identity`, `yard`, `operations`, `notify` and `insights` under `services/`.
 
 I counted the operations by matching every `operationId` of `backend/api/openapi.json` with the `override fun` that implements it.
 
@@ -1190,7 +1160,7 @@ Across the contract, 90 operations are for the web panel only, 13 for the app on
 
 Each service has its **own database and its own PostgreSQL user** in one server: `database/init/01-databases.sql` creates five roles, five databases, and revokes `connect` from `public`, so a service cannot even open another service's database.
 
-The project's own guide reads it this way: five programs were not needed for a project of this size.
+Read plainly, five programs were not needed for a project of this size.
 
 The split was chosen as a study of microservices and it has costs, which the last sections list.
 
@@ -1202,37 +1172,13 @@ NGINX is generated, not written by hand: `backend/scripts/gen_nginx.py` reads th
 
 CI regenerates the file and fails if it differs from what is committed.
 
-This is the real excerpt of `backend/infra/nginx/nginx.conf` (the long regular expressions are trimmed):
+NGINX is the one entrance (`backend/infra/nginx/nginx.conf`, generated from the contract). In plain terms:
 
-```nginx
-upstream identity   { server host.docker.internal:8081; }
-upstream operations { server host.docker.internal:8083; }
-# ... yard 8082, notify 8084, insights 8085
-
-server {
-    listen 80;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection $connection_upgrade;
-    proxy_read_timeout 3600s;  # the live channel stays open
-
-    location = /health { default_type text/plain; return 200 'ok'; }
-
-    # operations: 43 paths
-    location ~ ^(?:/v1/alerts/[^/]+|/v1/devices/[^/]+/heartbeat|/v1/sync/changes|/v1/sync/pull|/v1/tasks/[^/]+/assign| ... )$ {
-        proxy_pass http://operations;
-    }
-    # notify: 4 paths
-    location ~ ^(?:/v1/me/notifications|/v1/me/notifications/read\-all|/v1/me/notifications/[^/]+/read|/v1/yards/[^/]+/live)$ {
-        proxy_pass http://notify;
-    }
-    location = /.well-known/jwks.json { proxy_pass http://identity; }
-
-    location / {   # anything else is a problem+json 404
-        default_type application/problem+json;
-        return 404 '{"type":"https://api.yardpilot.app/problems/not_found","title":"Not found","status":404,"code":"not_found"}';
-    }
-}
-```
+- It listens on port 80 and forwards to the five services on ports 8081 (`identity`), 8082 (`yard`), 8083 (`operations`), 8084 (`notify`) and 8085 (`insights`).
+- Each group of contract paths has one rule that sends exactly those paths to the service that owns them.
+- `/health` answers `ok` by itself, and `/.well-known/jwks.json` goes to `identity`.
+- The upgrade headers are passed on and the read timeout is one hour, because the live channel stays open.
+- Any other path gets a `404` with a `problem+json` body and the code `not_found`.
 
 The 98 paths of the contract are split 29 to `identity`, 18 to `yard`, 43 to `operations`, 4 to `notify` and 4 to `insights`.
 
@@ -1268,7 +1214,7 @@ Every other dashed line is planned, not built.
 
 Three libraries are shared, and a service never reads another service's database or imports another service's code.
 
-- **`libs/contract`** generates the API from `api/openapi.json` at build time (`kotlin-spring` generator, `interfaceOnly`, Spring Boot 4 and Jackson 3).
+- **`libs/contract`** generates the API from `api/openapi.json` at build time (`kotlin-spring` generator, `interfaceOnly`, for Spring Boot and Jackson).
 
   The spec is split by the `x-clients` field into three interface groups, `api.web`, `api.app` and `api.shared`, so the split between panel and phone is in the code, not only in a table.
 
@@ -1276,7 +1222,7 @@ It also generates `ContractRegistry`, a list of every operation with its method,
 - **`libs/platform`** is what every service needs and has no business rule: the document store, the `problem+json` errors, the JWT security, the role interceptor, CORS and the seed loader.
 - **`libs/test-support`** is a PostGIS Testcontainers configuration and a JWT factory for tests.
 
-Conventions written in `backend/CLAUDE.md`: the contract decides (change `openapi.json` first, then the mocks, then the code); a controller implements an interface of exactly one group (`web`, `app` or `shared`); **no role check inside a controller**; a service owns its data; a new resource needs a table and a test that asks the database to break each rule.
+The conventions of the backend: the contract decides (change `openapi.json` first, then the mocks, then the code); a controller implements an interface of exactly one group (`web`, `app` or `shared`); **no role check inside a controller**; a service owns its data; a new resource needs a table and a test that asks the database to break each rule.
 
 ### How a service is built
 
@@ -1296,34 +1242,13 @@ A resource is saved as JSON in the shape of the contract (a `jsonb` column), and
 
 The constraints, foreign keys and indexes live in the Flyway migrations, which another part of this case study covers; here it matters only that the controllers see maps and generated models, and the database refuses what the code could forget.
 
-```kotlin
-// libs/platform/.../TableSpec.kt
-data class TableSpec(
-    val collection: String,
-    val table: String = collection.replace('-', '_'),
-    val columns: List<Column> = emptyList(),   // fields copied out of the JSON, e.g. Column("status", "/status")
-    val scopeColumn: String? = "yard_id",
-    val children: List<ChildTable> = emptyList(),
-)
-```
+A `TableSpec` describes one resource table: the `collection` name, the `table` name (the collection with underscores instead of dashes by default), the `columns` copied out of the JSON so they can be queried (for example `status`), the `scopeColumn` (`yard_id` by default) and the child tables.
 
 **How the contract is implemented.**
 
 A controller is a few lines that implement a generated interface; the Spring annotations, the paths and the validation constraints come from the interface.
 
-This is the shape of `assignTask`, generated into `libs/contract/build/generated/...` (it is never edited), and its registry row:
-
-```kotlin
-// generated: api/web/TasksApi.kt
-@RestController @Validated
-interface TasksApi {
-    @RequestMapping(method = [RequestMethod.POST], value = [PATH_ASSIGN_TASK],
-        produces = ["application/json", "application/problem+json"], consumes = ["application/json"])
-    fun assignTask(...): ResponseEntity<Task>
-}
-// generated: ContractRegistry.kt
-OperationInfo("assignTask", "POST", "/v1/tasks/{taskId}/assign", setOf("web"), setOf("M", "D"), setOf("M", "D"), false)
-```
+Take `assignTask`. Its interface is generated into `libs/contract/build/generated/...` (it is never edited) and carries the HTTP method, the path, the content types and the return type. Its registry row carries the operation id, the method, the path, the caller (`web`) and the roles allowed to write and to read (M and D).
 
 A contract change that a service does not follow breaks the build, because the interface changes and the `override` stops matching.
 
@@ -1343,13 +1268,7 @@ The lockout adds data to the problem, as the contract asks: `attemptsLeft` on a 
 
 **Optimistic concurrency.**
 
-Every row has a `version`, and `Documents.put` makes the check part of the `update` itself, so two requests that read the same version cannot both win:
-
-```kotlin
-// libs/platform/.../Documents.kt
-"update ${table(collection)} set ... version = version + 1 ... where id = ? and (?::bigint is null or version = ?)"
-// 0 rows updated -> ProblemException.stale(...)  ->  412 stale_version
-```
+Every row has a `version`, and `Documents.put` makes the check part of the `update` itself, so two requests that read the same version cannot both win. The update adds 1 to `version` and matches only when the stored version equals the one sent; when no row is updated, the answer is `412 stale_version`.
 
 `PATCH` operations read `If-Match` and answer with an `ETag`.
 
@@ -1375,16 +1294,7 @@ Every sign-in attempt, good or bad, is written to the sign-in history.
 
 The contract describes the roles of each operation in text (`**Roles:** M, D.`).
 
-`ContractRegistry` turns that into data, and one interceptor in `libs/platform` applies it to every request:
-
-```kotlin
-// libs/platform/.../Security.kt (RoleRules)
-val allowed = if (request.method == "GET") op.readRoles else op.roles
-if (allowed.isNotEmpty() && !caller.isAdmin && (caller.isPorter || caller.letter !in allowed))
-    throw ProblemException.forbidden("Your role cannot do this.")
-// a path with {yardId} must be the caller's own yard, unless the caller is the admin
-if (yard != null && !caller.isAdmin && caller.yardId != yard) throw ProblemException.forbidden("That is not your yard.")
-```
+`ContractRegistry` turns that into data, and one interceptor in `libs/platform` applies it to every request, with two rules. When the operation lists roles, the caller's role letter must be among them (the read roles for a `GET`, the write roles otherwise), unless the caller is the admin, and a porter is never allowed. And a path with `{yardId}` must be the caller's own yard, unless the caller is the admin. Otherwise the answer is `403 forbidden`.
 
 The letters are M (yard manager), D (dispatcher), V (viewer) and A (admin).
 
@@ -1430,19 +1340,7 @@ All the app's writes go through one endpoint, `POST /v1/sync/changes`: a batch o
 
 `AppSyncController` accepts at most 100 changes and gives **each change its own result**, so one bad change never fails the batch.
 
-`Sync.apply` first looks up the `clientChangeId` in a store of results, and a repeat returns the first result without applying the change again:
-
-```kotlin
-// operations/.../Sync.kt
-fun apply(deviceId: String, change: Doc): Doc {
-    val id = change["clientChangeId"] as String
-    ops.find(CHANGE, id)?.let { return it }          // a repeat returns the first result
-    val result = try { applyOnce(deviceId, change) }
-                 catch (e: ProblemException) { /* mapped to result "failed" with a code and retryable=false */ }
-    ops.put(CHANGE, id, result, "yrd_0412")
-    return result
-}
-```
+`Sync.apply` first looks up the `clientChangeId` in a store of results, and a repeat returns the first result without applying the change again. A change that breaks a rule is stored as a `failed` result with a code and `retryable` false, so the result of every change is saved under its `clientChangeId`.
 
 The handler knows **12 change types**: `check_in`, `task_started`, `task_progress`, `task_late_reason`, `vehicle_parked`, `vehicle_status_changed`, `vehicle_seen`, `photos_added`, `vehicle_rechecked_in`, `vehicle_reported_missing`, `vehicle_found_elsewhere` and `spot_taken`.
 
@@ -1491,16 +1389,7 @@ The panel creates, edits, assigns and cancels tasks through `WebTasksController`
 
 The task gets a code (`T-1001` and up), a default due time of one hour, and the vehicle gets an `open_task` badge and a history line `move_requested`.
 
-**Who may take a task** is one function:
-
-```kotlin
-// operations/.../Tasks.kt
-fun checkPorter(porterId: String) {
-    val item = ops.find(PORTER_ITEM, porterId) ?: throw ProblemException.notFound("Porter $porterId")
-    if (item["status"] != "online" && item["status"] != "idle") throw ProblemException(UNPROCESSABLE_CONTENT, porter_offline, ...)
-    if (openOf(porterId) >= MAX_OPEN) throw ProblemException(UNPROCESSABLE_CONTENT, max_open_tasks, ...)
-}
-```
+**Who may take a task** is one check: the porter must exist, must be `online` or `idle` (otherwise `422 porter_offline`), and must have fewer open tasks than the maximum (otherwise `422 max_open_tasks`).
 
 `MAX_OPEN` is the constant 5.
 
@@ -1543,21 +1432,11 @@ PostGIS answers three questions in the code:
 
 1. **Which zone is a porter in?**
 
-   On a heartbeat the last position is checked with `st_covers`, and the answer is stored as `lastZone`, or null when the point is outside every zone:
-
-```kotlin
-// operations/.../Geo.kt
-"select letter || ' · ' || name from zone where yard_id = ? and st_covers(geom, st_setsrid(st_makepoint(?, ?), 4326)) limit 1"
-```
+   On a heartbeat the last position is checked with `st_covers`, and the answer is stored as `lastZone`, or null when the point is outside every zone.
 
 2. **Which free spot is closest to an exit area?**
 
-   `suggestSpot` takes the free spots, orders them with the index-friendly distance operator and measures the real distance in meters on the geography type:
-
-```kotlin
-"select id, round(st_distance(center::geography, st_setsrid(st_makepoint(?, ?), 4326)::geography))::int as meters " +
-  "from spot where id = any(?::text[]) order by center <-> st_setsrid(st_makepoint(?, ?), 4326) limit ?"
-```
+   `suggestSpot` takes the free spots, orders them with the index-friendly distance operator and measures the real distance in meters on the geography type.
 
 The first result is the suggestion and the next three are the alternatives, with a reason such as "Closest free spot to <exit area>: <n> m away."
 
@@ -1602,19 +1481,7 @@ A zone code is made from the name and kept unique in the yard (`EAS` taken gives
 
 Validation finds duplicate letters and codes, empty zones, fewer spots than parked cars, repeated spot numbers, a zone outside the outline, a row that leaves its zone, and **overlapping zones**, which it asks PostGIS with `st_intersection` and `st_covers` on valid geometry.
 
-Publishing is one transaction:
-
-```kotlin
-// yard/.../MapEditorService.kt
-@Transactional
-fun publish(yardId: String, basedOnVersion: Int, note: String?): Doc {
-    // stale if the draft is not based on the current version; 422 map_invalid if validation has errors
-    documents.put(PACKAGE, "$yardId:$version", pack, yardId = yardId)
-    documents.put(VERSION, ...); documents.put(ROLLOUT, ...); documents.put(YARD, ... + ("currentMapVersion" to version))
-    jdbc.update("insert into outbox_event (...) values (?, 'map', ?, 'map.published', cast(? as jsonb))", ...)
-    documents.delete(DRAFT, yardId)
-}
-```
+Publishing is one transaction. It is refused as stale when the draft is not based on the current version, and with `422 map_invalid` when validation has errors. Otherwise it stores the package, the version and the rollout, updates the yard's `currentMapVersion`, writes an outbox event `map.published` and deletes the draft.
 
 ```mermaid
 sequenceDiagram
@@ -1658,12 +1525,7 @@ It is meant to be fed by events and is not.
 
 ### Running it locally
 
-```bash
-bash scripts/run.sh            # database, NGINX, build and the five services
-bash scripts/run.sh status     # which service answers on which port
-bash scripts/run.sh stop       # stop the services, keep the database
-bash scripts/run.sh down       # stop everything and free the VM's memory
-```
+The script `scripts/run.sh` starts the database, NGINX, the build and the five services. Its sub-commands `status`, `stop` and `down` show which service answers on which port, stop the services but keep the database, and stop everything and free the VM's memory.
 
 `run.sh` does three steps.
 
@@ -1679,7 +1541,7 @@ RabbitMQ is in the compose file behind a `messaging` profile and no service uses
 
 **Memory is a design constraint.**
 
-The author's laptop has 16 GB and froze once, so the limits are written down (ADR 0053 and `backend/CLAUDE.md`): the PostgreSQL container has 512 MB (`shared_buffers=96MB`, 60 connections), NGINX 64 MB, the Testcontainers PostGIS 512 MB, Gradle `-Xmx1g` with two workers, the test JVM 512 MB with one fork, and each service about 300 MB.
+The author's laptop has 16 GB and froze once, so the limits are written down (ADR 0053): the PostgreSQL container has 512 MB (`shared_buffers=96MB`, 60 connections), NGINX 64 MB, the Testcontainers PostGIS 512 MB, Gradle `-Xmx1g` with two workers, the test JVM 512 MB with one fork, and each service about 300 MB.
 
 That is roughly 1.5 GB for the five JVMs.
 
@@ -1701,7 +1563,7 @@ The seed then fills an empty database.
 
 The tests are **integration tests on a real database**.
 
-`libs/test-support` starts one PostGIS container from the **same image** as `compose.yaml` (`imresamu/postgis:17-3.6.1-alpine3.23`, with a 512 MB limit) and connects the service to it with `@ServiceConnection`, so no URL is written in a test.
+`libs/test-support` starts one PostGIS container from the **same image** as `compose.yaml` (a PostGIS image, with a 512 MB limit) and connects the service to it with `@ServiceConnection`, so no URL is written in a test.
 
 A service test is a `@SpringBootTest` with `MockMvc`: Flyway runs every migration, the seed loads the scenario, and the requests go through the real security chain with tokens made by `TestJwt` (a throwaway RSA key; the services under test accept it instead of calling `identity`).
 
@@ -1721,7 +1583,7 @@ Every service also has two **schema tests**: the old shared `document` table is 
 
 Several tests ask the database to break a rule on purpose (a task with no vehicle, a repeated VIN, a status that does not exist) and assert that it refuses.
 
-GitHub Actions (`ci-backend.yml`) runs on Java 25: the mocks must match the contract, `nginx.conf` must match what `gen_nginx.py` writes, then `gradle build` with the tests.
+GitHub Actions (`ci-backend.yml`) runs on the JVM: the mocks must match the contract, `nginx.conf` must match what `gen_nginx.py` writes, then `gradle build` with the tests.
 
 ### What is simplified, seeded or missing
 
@@ -1804,19 +1666,7 @@ The rule is numbers by range: common takes `V3` to `V9`, a service starts its ow
 
 #### The outbox, even though nothing publishes yet
 
-Every database has the transactional outbox pair, written in the same transaction as the data, so a relay can later send events to a broker (ADR-0054):
-
-```sql
--- database/operations/migrations/V1__outbox_and_processed_events.sql
-create table outbox_event (
-    id uuid primary key, aggregate_type text not null, aggregate_id text not null,
-    event_type text not null, payload jsonb not null,
-    created_at timestamptz not null default now(),
-    published_at timestamptz            -- null until a relay sends it
-);
-create index outbox_event_unpublished_idx on outbox_event (created_at) where published_at is null;
-create table processed_event (event_id uuid primary key, processed_at timestamptz not null default now());
-```
+Every database has the transactional outbox pair, written in the same transaction as the data, so a relay can later send events to a broker (ADR-0054). In each database, `outbox_event` has `id`, `aggregate_type`, `aggregate_id`, `event_type`, `payload` (JSON), `created_at` and `published_at`, which stays null until a relay sends the event, with an index on the unpublished rows. `processed_event` has `event_id` and `processed_at`, so a consumer can ignore an event it already handled.
 
 The backend README states that the outbox has no relay yet and nothing is published to the live channel. The tables and the idempotent consumer table are ready; the relay is not built.
 
@@ -1839,15 +1689,10 @@ These come from the V10 migrations and ADR-0066 (and its predecessor ADR-0056, w
 
 Rules the database itself refuses, from the migrations:
 
-```sql
--- identity V10: an email is used once, ignoring case; an Employee ID once per yard
-create unique index account_email_unique    on account (lower(email)) where email is not null and removed_at is null;
-create unique index account_employee_unique on account (current_yard_id, employee_id) where employee_id is not null;
--- operations V10: a VIN once per yard among vehicles that were not removed
-create unique index vehicle_vin_unique on vehicle (yard_id, vin) where status <> 'removed';
--- operations V10: the lookups the lists use
-create index task_assignee_idx on task (assignee_id) where status in ('pending','assigned','in_progress');
-```
+- An email is used once, ignoring case, among accounts that were not removed (`identity`, `V10`).
+- An Employee ID is used once per yard (`identity`, `V10`).
+- A VIN is used once per yard among vehicles that were not removed (`operations`, `V10`).
+- The lists of tasks by assignee have an index for the open states `pending`, `assigned` and `in_progress`.
 
 An `account` also carries two table checks (`office_has_email`, `porter_has_employee_id`) and the lockout counters (`failed_attempts`, `locked_until`) that stay private to identity. Because `operations` takes the answer shape from the contract, the integration tests map a duplicate key to `409 validation_failed` and a foreign key, check or not-null violation to `400 validation_failed`.
 
@@ -1855,21 +1700,10 @@ An `account` also carries two table checks (`office_has_email`, `porter_has_empl
 
 Only `yard` and `operations` enable PostGIS. In `operations`, migration `V12__zones_and_spots.sql` makes the shape of the yard queryable (ADR-0067):
 
-```sql
-create table zone (
-    id text primary key, yard_id text not null, letter text not null, code text not null, name text not null,
-    geom geometry(Polygon, 4326) not null,
-    unique (yard_id, letter), unique (yard_id, code));
-create index zone_geom_idx on zone using gist (geom);
-
-create table spot (
-    id text primary key, zone_id text not null references zone(id) on delete cascade,
-    row_number int not null check (row_number >= 1), number int not null check (number >= 1),
-    code text not null,
-    geom geometry(Polygon, 4326) not null, center geometry(Point, 4326) not null,
-    unique (zone_id, number));
-create index spot_center_idx on spot using gist (center);
-```
+| Table | Columns | Rules |
+|---|---|---|
+| `zone` | `id`, `yard_id`, `letter`, `code`, `name`, `geom` (a polygon, SRID 4326) | `letter` and `code` are unique per yard; a GiST index on `geom` |
+| `spot` | `id`, `zone_id` (deleted with its zone), `row_number`, `number`, `code`, `geom` (a polygon), `center` (a point) | row and number at least 1; `number` unique per zone; a GiST index on `center` |
 
 Coordinates are `[longitude, latitude]` in SRID 4326, the order of PostGIS and of the contract's polygons. The class `Geo.kt` in the operations service has four methods, and the seed loads the published map (version 214) into these tables through `replaceMap`:
 
@@ -2050,7 +1884,7 @@ The vehicle statuses after `ready_to_leave` are set only by the server at the en
 
 ### The API contract
 
-The contract is `backend/api/openapi.json`, **OpenAPI 3.1.0**, title "YardPilot API", version **`0.2.1-proposal`** (the description still calls the paths a proposal). Servers are `https://api.yardpilot.app` (marked as a placeholder) and `http://localhost:8080`. I counted with a script that loads the file and walks `paths`: **98 paths, 124 operations** (`get`, `post`, `put`, `patch`, `delete` keys), 216 schemas in `components`, and 19 tags. By the `x-clients` extension each operation names who calls it (`app`, `web`), and the description lists the web roles allowed (M manager, D dispatcher, V viewer, A admin).
+The contract is `backend/api/openapi.json`, **OpenAPI**, title "YardPilot API", version **`0.2.1-proposal`** (the description still calls the paths a proposal). Servers are `https://api.yardpilot.app` (marked as a placeholder) and `http://localhost:8080`. I counted with a script that loads the file and walks `paths`: **98 paths, 124 operations** (`get`, `post`, `put`, `patch`, `delete` keys), 216 schemas in `components`, and 19 tags. By the `x-clients` extension each operation names who calls it (`app`, `web`), and the description lists the web roles allowed (M manager, D dispatcher, V viewer, A admin).
 
 | Group (tag) | Operations | Group (tag) | Operations |
 |---|---|---|---|
@@ -2096,11 +1930,7 @@ The contract is `backend/api/openapi.json`, **OpenAPI 3.1.0**, title "YardPilot 
 | `checkedInAt`, `daysOnLot`, `lastMovedAt`, `lastMovedBy`, `lastSeen`, `parkedAt`, `parkedBy`, `checkedInBy` | audit fields | `PersonRef` has `id`, `name` and `source` (`app`, `office`, `system`) |
 | `badges`, `damages`, `openTask`, `photoCount`, `notes` | | `openTask` is a `TaskSummary` |
 
-**SpotRef** and **Zone**:
-
-```json
-{ "spotId": "spt_C79", "zone": "C", "zoneName": "East Rows", "row": 4, "spot": 79, "code": "EAS-79" }
-```
+**SpotRef** and **Zone**. A `SpotRef` has `spotId`, `zone` (the letter), `zoneName`, `row`, `spot` and `code` (for example `EAS-79`).
 
 `Zone` has `id`, `letter`, `code` (first 3 characters of the name, unique per yard), `name`, `polygon` (closed ring of `[lng, lat]`) and `rows` (`RowLayout`, with the spots and their four `corners`).
 
@@ -2137,82 +1967,15 @@ The answer has one `ChangeResult` per change: `applied`, `applied_with_alert` (a
 
 #### Real examples from the mocks
 
-**Check-in and a sync batch.** There is no `POST /check-in`: a check-in is the `check_in` change of the batch. This is the example in `openapi.json` (and the mock `responses/uploadChanges.json`), trimmed:
+**Check-in and a sync batch.** There is no `POST /check-in`: a check-in is the `check_in` change of the batch. The example in `openapi.json` (and the mock `responses/uploadChanges.json`) is a batch from the device `dev_jm14` with three changes: a `check_in` (VIN, decoded year, make, model and trim, stock number, gate, color, mileage, keys, photos, damages, check-in time and triage area), a `vehicle_parked` (vehicle, task and destination spot) and a `vehicle_seen` (vehicle and spot). Each change has its own `clientChangeId` (a UUID made on the phone), its `type`, the time it happened (`occurredAt`) and a `payload`.
 
-```json
-{
-  "deviceId": "dev_jm14",
-  "changes": [
-    { "clientChangeId": "1f6a0c52-9a7e-4b1d-8f3e-2d5c7b9a0e11", "type": "check_in",
-      "occurredAt": "2026-12-10T15:48:00Z",
-      "payload": {
-        "vin": "5NMJF3AE2PH104562",
-        "decoded": { "year": 2023, "make": "Hyundai", "model": "Tucson", "trim": "SEL", "source": "device" },
-        "stockNumber": "A-48544", "gateId": "gt_2", "color": "Blue", "mileage": 12480,
-        "keys": { "box": 2, "hook": 7, "set": "2 keys", "inBox": true },
-        "photos": [ { "uploadId": "upl_77a1", "kind": "angle", "angle": "front" } ],
-        "damages": [ { "type": "scratch", "place": "Rear bumper", "severity": "minor" } ],
-        "checkedInAt": "2026-12-10T15:40:00Z", "vinDuplicateAcknowledged": false,
-        "triageAreaId": "ara_tri" } },
-    { "clientChangeId": "3a9d2e74-6c1b-4f08-a2d7-91e4b5c0f6a2", "type": "vehicle_parked",
-      "occurredAt": "2026-12-10T16:04:00Z",
-      "payload": { "vehicleId": "veh_48213", "taskId": "tsk_1032",
-                   "destination": { "kind": "spot", "spotId": "spt_B45" } } },
-    { "clientChangeId": "c4e81b97-0d2a-4f6c-9e3b-7a15d8f2c640", "type": "vehicle_seen",
-      "occurredAt": "2026-12-10T16:09:00Z",
-      "payload": { "vehicleId": "veh_48190", "spotId": "spt_A173", "taskId": null } }
-  ]
-}
-```
+The mock response has `receivedAt`, one result per change (`clientChangeId`, `result`, which is `applied` in the example, `entityId`, `alertId`, `retryAfterSec` and `error`) and `maxBatchSize`, which is 100.
 
-The mock response for that batch (`backend/api/mocks/responses/uploadChanges.json`, three results trimmed to two):
+**Creating a task.** `POST /v1/yards/{yardId}/tasks`, with an `Idempotency-Key` header, roles M and D. The body has the `type` (`move`), `vehicleId`, `priority`, `dueAt`, `assigneeId`, `notes`, the `destination` (a spot or an area), the `reason` (for example `rotation`) and `returnSpotId`.
 
-```json
-{
-  "receivedAt": "2026-12-10T16:05:00Z",
-  "results": [
-    { "clientChangeId": "1f6a0c52-...", "result": "applied", "entityId": "veh_48544", "alertId": null, "retryAfterSec": null, "error": null },
-    { "clientChangeId": "3a9d2e74-...", "result": "applied", "entityId": "tsk_1032", "alertId": null, "retryAfterSec": null, "error": null }
-  ],
-  "maxBatchSize": 100
-}
-```
+The `201` answer (`responses/createTask.json`) is the whole `Task`, with the vehicle, both ends of the move and the activity already written: the `id` and `code` (`T-1045`), the `status` (`assigned`), the `priority`, the vehicle summary, `from`, `to`, `dueAt`, `overdue`, the assignee and the creator (each with a `source`, `app` or `office`) and the `activity` list (created, assigned).
 
-**Creating a task.** `POST /v1/yards/{yardId}/tasks`, with `Idempotency-Key: b7f3c2e0-1a4d-4c55-8f0e-3d2a9e61c7b4`, roles M and D:
-
-```json
-{
-  "type": "move", "vehicleId": "veh_48802", "priority": "normal",
-  "dueAt": "2026-12-10T20:00:00Z", "assigneeId": "por_10318",
-  "notes": "From L. Park, yard office.",
-  "destination": { "kind": "spot", "spotId": "spt_G6" },
-  "reason": "rotation", "returnSpotId": null
-}
-```
-
-The `201` answer (`responses/createTask.json`, trimmed) is the whole `Task`, with the vehicle, both ends of the move and the activity already written:
-
-```json
-{
-  "id": "tsk_1045", "code": "T-1045", "type": "move", "status": "assigned", "priority": "normal",
-  "vehicle": { "id": "veh_48802", "stockNumber": "A-48802", "title": "2018 Kia Sorento LX", "shortName": "Sorento", "color": "Red" },
-  "from": { "spotId": "spt_E8", "zone": "E", "zoneName": "Highway Lot", "row": 1, "spot": 8, "code": "HIG-8" },
-  "to": { "kind": "spot", "spot": { "spotId": "spt_G6", "zone": "G", "zoneName": "South Lot", "row": 1, "spot": 6, "code": "SOU-6" } },
-  "dueAt": "2026-12-10T20:00:00Z", "overdue": false,
-  "assignee": { "id": "por_10318", "name": "J. Morgan", "source": "app" },
-  "createdBy": { "id": "usr_lpark", "name": "L. Park", "source": "office" },
-  "activity": [ { "at": "2026-12-10T19:33:00Z", "kind": "created", "text": "Task created" },
-                { "at": "2026-12-10T19:33:00Z", "kind": "assigned", "text": "Assigned to J. Morgan" } ]
-}
-```
-
-**An error.** `errors/createTask.409.json` is the stable-code body the screen switches on:
-
-```json
-{ "type": "https://api.yardpilot.app/problems/validation_failed", "title": "Spot is no longer free",
-  "status": 409, "code": "validation_failed",
-  "fields": { "destination": "Spot SOU-6 was taken a moment ago." } }
-```
+**An error.** `errors/createTask.409.json` is the stable-code body the screen switches on: `status` 409, `code` `validation_failed`, a title ("Spot is no longer free") and `fields`, which names the field and the reason (here the `destination`: the spot was taken a moment ago).
 
 ### Contract first: mocks, validation and generated clients
 
@@ -2276,70 +2039,48 @@ Some numbers in the repository disagree with each other. The older ADRs and some
 
 ## How it is built and verified
 
-YardPilot is one repository with one folder per part, built with AI coding agents under human direction, according to the project files, This section describes that process as it exists in the files: the rules each part carries, the scripts that check them, the pipelines that run on every pull request, the tests and how I counted them, the study guides, and an honest status of what works. Facts come from the repository state of 2026-12-22. I read the workflows, scripts and configs; I did not run the pipelines.
+YardPilot is one repository with one folder per part. This section describes how it is built and checked: the architecture rules each part follows, the scripts that check them, the pipelines that run on every pull request, the tests and how I counted them, and an honest status of what works. Facts come from the repository state of 2026-12-22. I read the workflows, scripts and configs; I did not run the pipelines.
 
-### One repository, one rule file per part
+### One repository, one stack per part
 
-The root `CLAUDE.md` maps the folders and sets the rules for the whole repository. Each part with its own stack adds a rule file that the agent must read before touching that folder. `AGENTS.md` is the short cross-tool summary for other AI agents.
+| Folder | Stack | Pipeline |
+|---|---|---|
+| `mobile/` | Flutter, Bloc, Clean Architecture | CI Mobile |
+| `web/` | Angular, signals, Vitest, Playwright | CI Web, CI Web E2E |
+| `backend/` | Kotlin, Spring Boot, five services | CI Backend |
+| `database/` | PostgreSQL + PostGIS, Flyway migrations | CI Database |
+| `design/`, `docs/` | FigCraft file, Markdown | none |
 
-| Folder | Stack | Rules file | Pipeline |
-|---|---|---|---|
-| `mobile/` | Flutter, Bloc, Clean Architecture | `mobile/CLAUDE.md` plus about 20 Flutter and Dart skills | CI Mobile |
-| `web/` | Angular 22, signals, Vitest, Playwright | `web/CLAUDE.md` plus 5 `angular-*` skills | CI Web, CI Web E2E |
-| `backend/` | Kotlin, Spring Boot, five services | `backend/CLAUDE.md` (no skills) | CI Backend |
-| `database/` | PostgreSQL + PostGIS, Flyway migrations | `database/README.md` (no skills) | CI Database |
-| `design/`, `docs/`, `learning/` | FigCraft file, Markdown | root rules, `markdown-writing` and ADR skills | none |
-
-The root rules that matter most, quoted in substance from `CLAUDE.md`:
+The rules that matter most:
 
 - **Contract first.** App and web are built against `backend/api/openapi.json` and its mocks, and the backend implements the same file.
 - **One change, every part it touches** (rule of 2026-12-22). A web or app fix that needs the API to change is not finished until the contract, mocks, service, migration, tests, generated clients and docs are changed too.
-- **Scope discipline, English everywhere, never invent a dependency version, adding a dependency needs the human.**
-- **Never start `flutter run`, emulators or device tests on your own.**
-- **Test first.** `web/CLAUDE.md` states it as a rule dated 2026-12-20: no production code without a failing test first, and a test is never weakened to pass. `backend/CLAUDE.md` points to ADR-0001 ("write the test before the code").
+- **Test first.** On the web, no production code is written without a failing test first (a rule dated 2026-12-20), and a test is never weakened to pass. The backend follows ADR-0001 ("write the test before the code").
 - **Memory first** in the backend: Gradle only through `bash scripts/gradle.sh`, never two heavy processes together, because the 16 GB laptop froze once (ADR-0039 and ADR-0053).
 
-`mobile/CLAUDE.md` and `AGENTS.md` add the golden rules of the app: layers (`domain` is pure Dart, `presentation` never imports `data`, features never import each other), Bloc for all state (no Cubit, provider or ChangeNotifier), usecases return `Result<T>` and never throw, hand-written `fromJson` and `toJson` with no code generation, and no string, colour, spacing or asset literals in widgets.
+The app adds its own architecture rules: layers (`domain` is pure Dart, `presentation` never imports `data`, features never import each other), Bloc for all state (no Cubit, provider or ChangeNotifier), usecases return `Result<T>` and never throw, hand-written `fromJson` and `toJson` with no code generation, and no string, colour, spacing or asset literals in widgets.
 
-### Commit conventions and the commit-msg hook
+### Commit conventions
 
-Commits are `type(scope): message`, in English, imperative, one scope per commit (`.claude/rules/commits.md`, skills `git-commit-conventions` and `atomic-commits`). Two layers enforce the no-attribution rule:
+Commits are `type(scope): message`, in English, imperative, with one scope per commit.
 
-| Layer | File | What it sees |
+### Automated architecture checks
+
+Small Python scripts, using only the standard library, check the rules mechanically. They exit 0 when clean, 1 on findings and 2 on a usage error.
+
+| Checker | What it enforces | Where it runs |
 |---|---|---|
-| Claude Code `PreToolUse` hook | `.claude/hooks/block-coauthor-commit.sh` | Only commits the AI runs through its Bash tool. It denies a `git commit` whose text (inline, heredoc or `-F` file) matches `Co-Authored-By`, `Co-authored-by` or `Generated with` |
-| Git `commit-msg` hook | `.githooks/commit-msg` | Every `git commit`. It runs `check_commit_msg.py`: a type from the config, one scope, a blank line before a body, no forbidden trailer |
+| `check_layers.py` | Clean Architecture boundaries in `mobile/lib`: `domain` imports only `equatable` and `meta` and no `dart:ui`; `core/` never imports features except `core/di` (allowed in `check-layers.json` with a reason) | CI Mobile |
+| `audit_rules.py` | Nine rule ids: `no-cubit`, `no-json-codegen`, `no-provider-changenotifier`, `no-forbidden-import` (HTTP, storage, maps and similar packages only behind `core/`), `no-literal-user-strings`, `no-colour-literals`, `no-spacing-literals`, `no-radius-literals`, `decimal-fields-not-double` | CI Mobile |
+| `check_web_layers.py` | A feature never imports another feature; `core` and `shared` never import `features` | CI Web, `web/scripts/verify.sh` |
+| `check_database.py` | `lint` (migration names `V<n>__what_it_does.sql`, no repeated number, every service has the outbox migration), `immutable --base REF` (no existing migration edited or deleted), `apply` (applies every migration on a fresh PostGIS and checks that each table has a key and a relation) | CI Database |
+| `build_mocks.py`, `validate_mocks.py`, `gen_nginx.py` | The mocks and the NGINX routing are generated from the contract, and the generated files must equal what is committed | CI Backend |
 
-A second hook, `.claude/hooks/guard-pr-target.sh`, denies `gh pr create` without an explicit `--base` in the allowed list (`homolog`, from `.claude/skill-config/git-commit-conventions.json`), from a protected head (`main`, `master`, `production`, `prod`), and the `gh api` and `glab` routes around it.
+Most checkers have unit tests next to them (`test_check_layers.py`, `test_audit_rules.py`, `database/test_check_database.py`, and others). The reason for this design is that people forget and a script does not: a rule that can be checked mechanically is moved from prose to a script and then to CI.
 
-Two limits, both visible in the files. The git hook needs `git config core.hooksPath .githooks` once per clone, and in the working clone that setting is empty, so the hook is off there. The commit types in the config (`feat fix chore docs refactor perf test build`) do not include `ci`, yet the history has 5 `ci(...)` commits: the convention is followed by habit more than by the hook. A look at `.claude/settings.json` shows the rules and the permissions do not fully agree: the file denies merges, rebases and emulator or device commands, but its allow list includes `git push *`, `git branch *` and `gh pr create *`, while `CLAUDE.md` says pushes and branches belong to the human (with a documented exception for the `feature/design` branch). The `learning/leadership/01-governance-in-this-repository.md` guide maps each rule to the step of an "enforcement ladder" (written, history, script, prompt, hook, CI) and rates some of them Weak for this reason.
+### Decisions are written down
 
-### The skills and the checkers
-
-`.claude/skills/` holds 32 skills (a `SKILL.md` each, with optional `scripts/` and `references/`); their project values are in `.claude/skill-config/*.json`. The skills are written to be portable, so project facts live in the config and not in the skill. The scripts are Python standard library only and exit 0 when clean, 1 on findings, 2 on a usage error.
-
-| Checker | Path | What it enforces | Where it runs |
-|---|---|---|---|
-| `check_layers.py` | `.claude/skills/check-layers/scripts/` | Clean Architecture boundaries in `mobile/lib`: `domain` imports only `equatable` and `meta` and no `dart:ui`; `core/` never imports features except `core/di` (allowed in `check-layers.json` with a reason) | CI Mobile |
-| `audit_rules.py` | `.claude/skills/audit-golden-rules/scripts/` | Nine rule ids: `no-cubit`, `no-json-codegen`, `no-provider-changenotifier`, `no-forbidden-import` (HTTP, storage, maps and similar packages only behind `core/`), `no-literal-user-strings`, `no-colour-literals`, `no-spacing-literals`, `no-radius-literals`, `decimal-fields-not-double` | CI Mobile |
-| `check_web_layers.py` | `.claude/skills/angular-clean-architecture/scripts/` | A feature never imports another feature; `core` and `shared` never import `features` | CI Web, `web/scripts/verify.sh` |
-| `validate_skills.py` | `tool/` | Each skill follows the Agent Skills format: name pattern, frontmatter, links, at most 500 lines of body, and no project-specific token (the tokens come from `validate-skills.json`) | CI Mobile |
-| `check_commit_msg.py` | `.claude/skills/git-commit-conventions/scripts/` | The commit subject format | `.githooks/commit-msg` only |
-| `check_database.py` | `database/` | `lint` (migration names `V<n>__what_it_does.sql`, no repeated number, every service has the outbox migration), `immutable --base REF` (no existing migration edited or deleted), `apply` (applies every migration on a fresh PostGIS and checks that each table has a key and a relation) | CI Database |
-| `build_mocks.py`, `validate_mocks.py`, `gen_nginx.py` | `backend/api/mocks/`, `backend/scripts/` | The mocks and the NGINX routing are generated from the contract, and the generated files must equal what is committed | CI Backend |
-| `check_md_wrap.py` and others | skills | Markdown wrapping, release notes, icon and package id checks | by hand |
-
-Most checkers have unit tests next to them (`test_check_layers.py`, `test_audit_rules.py`, `test_commit_scripts.py`, `database/test_check_database.py`, and others). The reason for this design is that an agent forgets and a script does not: a rule that can be checked mechanically is moved from prose to a script and then to CI.
-
-### How AI coding agents are used and constrained
-
-The learning guides state that the project was built with an AI assistant under human direction. The constraints are the ones above, described as they exist:
-
-- **Rules loaded by place.** The agent reads `CLAUDE.md` of the folder it works in, and the skills table in `mobile/CLAUDE.md` says which skill to load for which task (for example `flutter-bloc-state` for a Bloc, `check-layers` after creating a feature).
-- **Permissions in `.claude/settings.json`.** Deny: `git merge`, `git rebase`, `gh pr merge`, emulators, `flutter drive`, integration tests, `flutter install`. Ask: adding or upgrading a package (`pub add`, `pub upgrade`), editing `pubspec.yaml` and `env_config.dart`, `flutter build` and `flutter run`. The commit attribution fields are set to empty so no trailer is added.
-- **Hooks** block attribution trailers and pull requests into anything but `homolog`.
-- **Decisions are written down.** 91 ADRs in `docs/adr/` (0001 to 0091) record decisions, and `docs/open-questions.md` holds the ones not yet taken. The learning guides note that the ADRs were written by the AI and that some are not built or are contradicted by the code. Of the 91, 70 are accepted, 16 are proposed and 5 are superseded. The guides give each decision a verdict (Sound, Debatable, Weak).
-- **Design work with an agent** goes through the FigCraft MCP tools, read only from code work; design questions are answered by taking the recommended option and logging it in `design/decisions-log.md`.
+91 ADRs in `docs/adr/` (0001 to 0091) record the decisions, and `docs/open-questions.md` holds the ones not yet taken. Some ADRs are accepted but not built, or are contradicted by the code. Of the 91, 70 are accepted, 16 are proposed and 5 are superseded.
 
 ### CI/CD: ten workflow files
 
@@ -2347,11 +2088,11 @@ The main repository has ten files in `.github/workflows/`: four pipelines, their
 
 | Workflow | Trigger | Checks |
 |---|---|---|
-| `ci.yml` (CI Mobile) | pull request, push to `main` or `homolog` | Job `checks`: `dart format`, `flutter analyze`, `flutter test --coverage`, `check_layers`, `audit_rules`, skills validation and their unit tests. Jobs `secrets` (gitleaks, full history) and `osv-scan` (`mobile/pubspec.lock`) |
+| `ci.yml` (CI Mobile) | pull request, push to `main` or `homolog` | Job `checks`: `dart format`, `flutter analyze`, `flutter test --coverage`, `check_layers`, `audit_rules`, and the unit tests of the checkers. Jobs `secrets` (gitleaks, full history) and `osv-scan` (`mobile/pubspec.lock`) |
 | `ci-web.yml` (CI Web) | same | Job `checks`: the generated API client equals the contract (`npm run generate:api` then `git diff --exit-code`), `prettier --check`, `tsc --noEmit`, `ng test`, `check_web_layers`, production build with budgets. Job `osv-scan` (`package-lock.json`) |
 | `ci-web-e2e.yml` (CI Web E2E) | same | Playwright in Chromium against the dev server on port 4300 with the mocks, 30 minute timeout; failure screenshots are kept as an artifact |
-| `ci-backend.yml` (CI Backend) | same | Mocks equal what the contract builds (`build_mocks.py`, `validate_mocks.py`, then no diff), NGINX config equals `gen_nginx.py`, `gradle build` on Java 25 (Temurin) with 45 minute timeout, which compiles and runs the tests against a real PostGIS container. A step counts the tests from the JUnit XML |
-| `ci-database.yml` (CI Database) | same | A PostGIS service container (`imresamu/postgis:17-3.6.1-alpine3.23`): `lint`, unit tests of the checks, `immutable` (pull requests only, against the base branch), `apply --init` which runs `init/01-databases.sql` and every migration as each service's own user |
+| `ci-backend.yml` (CI Backend) | same | Mocks equal what the contract builds (`build_mocks.py`, `validate_mocks.py`, then no diff), NGINX config equals `gen_nginx.py`, `gradle build` on a Temurin JDK with 45 minute timeout, which compiles and runs the tests against a real PostGIS container. A step counts the tests from the JUnit XML |
+| `ci-database.yml` (CI Database) | same | A PostGIS service container: `lint`, unit tests of the checks, `immutable` (pull requests only, against the base branch), `apply --init` which runs `init/01-databases.sql` and every migration as each service's own user |
 | `ci-comment.yml`, `ci-web-comment.yml`, `ci-backend-comment.yml`, `ci-database-comment.yml` | `workflow_run` of the matching CI | Download the `comment.md` artifact and post a sticky pull request comment |
 | `release.yml` | push to `homolog`, `main` or a `v*.*.*` tag; manual run | Job `plan` picks the tag; `build-android` builds the APK; `release` publishes a GitHub Release |
 
@@ -2376,14 +2117,14 @@ Design choices that repeat in every pipeline:
 
 - **Every gate runs to the end.** Each check has `continue-on-error: true`, and a last step fails the job if any outcome was not `success`. The summary comment therefore lists every gate, not only the first failure.
 - **Read-only token for pull request code.** The pipeline has `permissions: contents: read` because it runs code from pull requests, including forks. The comment is posted by a separate `workflow_run` workflow that runs the default branch's trusted file and holds `pull-requests: write`.
-- **Pinned actions.** Every `uses:` is pinned to a commit SHA with the version in a comment. `dependabot.yml` updates `pub`, `npm`, `gradle` and `github-actions` weekly in groups; it ignores a major TypeScript bump because `@angular/build` 22 does not accept TypeScript 7.
+- **Pinned actions.** Every `uses:` is pinned to a commit SHA. `dependabot.yml` updates `pub`, `npm`, `gradle` and `github-actions` weekly in groups; it holds back a major TypeScript upgrade because the Angular build tooling does not accept it yet.
 - **Concurrency.** A new push cancels the run in flight for the same ref.
 - **Coverage is reported, not gated** (mobile): no arbitrary threshold.
 - **Release flow** (`docs/release-flow.md`): `feature/*` branches into `homolog` (pre-release tag `v<version>-rc.<run>`), `homolog` into `main` (tag `v<version>`, skipped if the tag exists), the version read from `mobile/pubspec.yaml`, release notes cut from the matching section of `mobile/CHANGELOG.md`, the APK checksummed in `SHA256SUMS.txt`. It is signed with the project's own key only if four `ANDROID_KEYSTORE_*` secrets exist, otherwise with the debug key, "fine for testers, never for a store". Branch protection could not be set because GitHub refused it for a private repository on a free account, so the flow is a convention. There is no image build, no deploy and no web release.
 
 #### The sibling `YardPilot-ci` repository
 
-`/YardPilot-ci` is a copy used to build the CI. It is on branch `ci/homolog-release` with 801 commits (the main repository has 1,396) and its last commit is dated 2026-12-19. It has only three workflows: `ci.yml` (named "CI", the mobile checks), `ci-comment.yml` and `release.yml`, plus a `dependabot.yml` with only some of the ecosystems. It shows where the pipeline started: mobile only, with older pinned action SHAs (for example OSV-Scanner v2.3.8 against v2.8.0 in the main repository). Web, backend, database and the Playwright pipeline were added in the main repository afterwards, with the rule in each workflow header that a pull request into `main` must show all four pipelines.
+`/YardPilot-ci` is a copy used to build the CI. It is on branch `ci/homolog-release` with 801 commits (the main repository has 1,396) and its last commit is dated 2026-12-19. It has only three workflows: `ci.yml` (named "CI", the mobile checks), `ci-comment.yml` and `release.yml`, plus a `dependabot.yml` with only some of the ecosystems. It shows where the pipeline started: mobile only, with older pinned action SHAs (for example the OSV-Scanner action). Web, backend, database and the Playwright pipeline were added in the main repository afterwards, with the rule in each workflow header that a pull request into `main` must show all four pipelines.
 
 ### Testing strategy across the parts
 
@@ -2396,34 +2137,19 @@ Counts are from the repository state of 2026-12-22 and I did not run the suites.
 | `web/e2e/` | Playwright | 5 spec files | 10 declarations | Several loop over 1440, 768 and 390 px |
 | `backend/services/*/src/test` | integration on a real PostGIS | 5 | 77 | identity 24, operations 24, yard 15, notify 8, insights 6 |
 | `database/` | Python unit tests of the checker | 1 | 9 | Plus the CI `apply` against a fresh server |
-| `.claude/skills`, `tool` | Python unit tests of the checkers | 8 | with the database ones, 102 `def test_` in total | Run by CI Mobile |
+| `tool/` and the checker folders | Python unit tests of the checkers | 8 | with the database ones, 102 `def test_` in total | Run by CI Mobile |
 
-All the counts come from the source, not from a run of the suites. The backend has 77 integration tests, which is also what the results saved in the build folders show (none failed); the backend README says 75 and one learning guide says 78, so both are slightly stale. The mobile app has about 1,630 declared cases in 249 files and the panel about 1,910 in 165 specs. The per-part decisions:
+All the counts come from the source, not from a run of the suites. The backend has 77 integration tests, which is also what the results saved in the build folders show (none failed); the backend README says 75, so it is slightly stale. The mobile app has about 1,630 declared cases in 249 files and the panel about 1,910 in 165 specs. The per-part decisions:
 
-- **Mobile.** Unit tests per layer, `bloc_test` for Bloc, widget tests in both themes, helpers in `test/helpers/` (`pumpApp`, `testBothThemes`, in-memory secure storage, outbox and preferences). `.claude/rules/testing.md` says tests are not disposable. There is no `integration_test/` folder: device tests are denied to the agent and left to the human.
+- **Mobile.** Unit tests per layer, `bloc_test` for Bloc, widget tests in both themes, helpers in `test/helpers/` (`pumpApp`, `testBothThemes`, in-memory secure storage, outbox and preferences). A test is never weakened to pass. There is no `integration_test/` folder, so there are no automated device tests.
 - **Web.** TDD is the rule. `e2e/layout.spec.ts` runs a layout probe (`layout-probe.ts`) in a real browser that finds two kinds of defect the design never allows: overlapping elements in the same plane and clipped text, at three widths. `panel.spec.ts` checks that every area opens with data and no console error, the sign-in redirect, that no token is stored in a cookie, the 404, the theme and the mobile sheet menu. Separate specs check the font and the favicon.
 - **Backend.** Each service has one integration test class (`<Service>ApplicationTests`) using `@ServiceConnection` Testcontainers with the same PostGIS image as `infra/compose.yaml`, limited to 512 MB, and a `TestJwt` helper in `libs/test-support`. Test names state behaviour: "a zone that still has cars cannot be deleted", "the database refuses a second package for a version, a version of zero, a limit of zero and a yard that does not exist", "no table of the service floats alone, every one has a relation except the plumbing". Flyway runs every migration in these tests, so the schema is verified twice: here and by CI Database.
 - **The mock builder and the mock validator.** `build_mocks.py` and `validate_mocks.py` generate and check the mocks for one scenario; see the section [Data model and API contract](#data-model-and-api-contract) for the details. The app copies the ones it needs with `mobile/scripts/sync_mocks.sh`, and a test fails if a copy differs from its source.
-- **What no test does.** No test crosses two parts (the status guide says so). The contract keeps the parts aligned in shape, and generation checks catch drift of the generated client, mocks and routing, but a phone payload is never sent to the real server in a test.
-
-### The `learning/` guides
-
-`learning/` has 10 folders and about 110 guides, written to understand and defend the project in an interview. Each guide has the same shape: what the piece is, how it works here with real paths and excerpts, one flow end to end, a critical check with a verdict, and questions to answer. They were written by reading the code, not by running it.
-
-| Folder | Guides | Covers |
-|---|---|---|
-| `architecture/` | 13 | System map, one vehicle's life, contract first, a request across the stack, offline sync, live channel, identity, data ownership, failure scenarios, monorepo and toolchain, status matrix, ADR review, next steps |
-| `mobile/` | 14 | Layers, Bloc, outbox, map, check-in, tasks, design system, testing, release |
-| `web/` | 14 | Structure, routing, generated client and mocks, signals, session, live data, map editor, tables, testing, build |
-| `backend/` | 15 | Five services, contract first, data layer, security, errors, sync, live channel, testing, deploy readiness |
-| `database/` | 12 | Relational basics, five databases, Flyway, PostGIS, outbox, seeding, operations |
-| `infra/`, `decisions/`, `security-and-ai/`, `leadership/`, `interview/` | 12, 7, 8, 7, 9 | Docker and CI, ADR practice, threat model and AI risk, governance, the honest story, demo script and fix-first list |
-
-The architecture guides, in order: `01-the-system-map`, `02-one-vehicle-from-arrival-to-exit`, `03-contract-first-one-file-drives-everything`, `04-a-request-across-the-stack`, `05-offline-first-and-sync-across-phone-and-server`, `06-the-live-channel-from-server-to-panel`, `07-identity-tokens-and-roles-across-the-system`, `08-data-ownership-and-consistency`, `09-failure-scenarios`, `10-the-monorepo-the-change-rule-and-the-toolchain`, `11-working-today-versus-mocked-versus-missing`, `12-the-system-adrs-reviewed`, `13-where-the-system-goes-next-and-explaining-it`.
+- **What no test does.** No test crosses two parts. The contract keeps the parts aligned in shape, and generation checks catch drift of the generated client, mocks and routing, but a phone payload is never sent to the real server in a test.
 
 ### The honest status matrix
 
-This is the condensed matrix of `learning/architecture/11-working-today-versus-mocked-versus-missing.md`. In it, "Real" means code does the job against real storage, a "Stub" accepts everything, a "Seed" is data loaded once from the mocks and returned as if computed.
+This is the condensed status of the project. In it, "Real" means code does the job against real storage, a "Stub" accepts everything, a "Seed" is data loaded once from the mocks and returned as if computed.
 
 | Part | Working today | Mocked | Missing |
 |---|---|---|---|
@@ -2433,7 +2159,7 @@ This is the condensed matrix of `learning/architecture/11-working-today-versus-m
 | Database | Five databases on one PostGIS server, one per service; Flyway migrations (`V10` tables, `V11` to `V13` per service); 59 foreign keys; outbox and processed event tables | Seed data loaded from the mocks at first start | The outbox has no reader: a map publish writes a row nobody consumes |
 | Across parts | Panel to services for plain reads and writes; each part's own tests | | Phone to server (all of sync), server to phone (task delivery), server to panel live, map publish to phones; zero tests that cross two parts; deploy, TLS, backups, observability |
 
-What a demo can truthfully show, in the guide's words: the panel on mocks, the panel against the real services (the strongest honest demo), the phone on mocks, and the server alone with its tests. What it cannot show: a phone change appearing in the panel, a task reaching a phone, a live event from a real action, a published map reaching a phone. Two other mismatches are called out: the phone's outbox and the server's sync endpoint disagree on ids, the batch shape, one change type and two payloads; and several ADRs are accepted but not built.
+What a demo can truthfully show, the panel on mocks, the panel against the real services (the strongest honest demo), the phone on mocks, and the server alone with its tests. What it cannot show: a phone change appearing in the panel, a task reaching a phone, a live event from a real action, a published map reaching a phone. Two other mismatches are called out: the phone's outbox and the server's sync endpoint disagree on ids, the batch shape, one change type and two payloads; and several ADRs are accepted but not built.
 
 ### Contract gaps and the roadmap
 
@@ -2451,7 +2177,7 @@ What a demo can truthfully show, in the guide's words: the panel on mocks, the p
 
 The last section covers the sign-in help desk of 2026-12-22 (ADR-0069): `createSupportRequest` (`POST /v1/support/requests`, public) stores the request in a `support_request` table, with no email sent and no inbox for managers yet.
 
-The next steps are in `learning/architecture/13-where-the-system-goes-next-and-explaining-it.md`, ordered by integration value and not by screen:
+The next steps, ordered by integration value and not by screen:
 
 ```mermaid
 flowchart TD
@@ -2464,16 +2190,16 @@ flowchart TD
   G --> H["8 Security and deploy readiness"]
 ```
 
-The same guide lists what a larger yard breaks (collections filtered in memory, `pullChanges` re-sending every open task, one in-memory live hub) and what a second yard needs (take the yard from the token in one place and filter every query by it). A broker such as RabbitMQ is left out on purpose: for one yard a direct call or `LISTEN/NOTIFY` is enough, and the outbox tables exist for the day it is not.
+A larger yard would break a few things (collections filtered in memory, `pullChanges` re-sending every open task, one in-memory live hub, and a second yard needs this (take the yard from the token in one place and filter every query by it). A broker such as RabbitMQ is left out on purpose: for one yard a direct call or `LISTEN/NOTIFY` is enough, and the outbox tables exist for the day it is not.
 
 ### Lessons and trade-offs visible in the history
 
 The repository has 1,396 commits between 2026-12-10 and 2026-12-22, thirteen calendar days with eleven active ones (no commits on 12-13 and 12-14), with a peak of 287 commits on 2026-12-19. By type the history is `feat` 540, `docs` 448, `fix` 217, `refactor` 67, `build` 43, `chore` 36, `test` 17, `ci` 5. The most frequent scopes are `design` (299), `web` (146), `widgets` (77), `adr` (75), `yard_map` (66), `core` (64), `mobile` (57) and `backend` (44). I read these counts with `git log` only.
 
-- **Documentation is almost a third of the commits.** 448 `docs` commits plus the ADR and learning scopes show the spec-and-record habit the rules ask for. It also costs: the learning guides quote "69 ADRs" while `docs/adr/` holds 91, so a number written once goes stale.
+- **Documentation is almost a third of the commits.** 448 `docs` commits plus the ADR scope show the spec-and-record habit the rules ask for. It also costs: a number written once goes stale (the backend README counts 75 integration tests, the code has 77).
 - **Design came first, and it is the largest scope.** 299 commits on `design` against 44 on `backend`. The panel and the app are faithful to a design file, which is also why the web rules include a no-overlap probe.
-- **Contract first, integrate last.** Clients and server were built in parallel from one file. The guide rates this Debatable: everything is close to working and nothing has been proven together. A walking skeleton, one slice through all parts, would have exposed the sync mismatch earlier.
-- **Seeded read models make screens look alive** and hide what is not computed. The status guide rates this Weak unless the demo labels them.
+- **Contract first, integrate last.** Clients and server were built in parallel from one file. This is debatable: everything is close to working and nothing has been proven together. A walking skeleton, one slice through all parts, would have exposed the sync mismatch earlier.
+- **Seeded read models make screens look alive** and hide what is not computed. That is weak unless the demo labels them.
 - **Counts are real, and no test crosses a part.** 77 + about 1,630 + about 1,910 declared cases are quoted together with the sentence that none of them crosses two parts.
-- **Microservices for one yard was a study choice,** not a need. The guide says a modular monolith would have been enough, and that the rule behind the choice (a sync batch in one transaction) is not implemented. What is worth keeping is the contract and the generated routing.
-- **Written is not enforced.** The git hook is off, the settings allow what the prose forbids, and the rule "one change, every part it touches" has no mechanical check. The pipelines are the part that does not rely on memory, which is why the repository keeps moving rules into scripts and then into CI.
+- **Microservices for one yard was a study choice,** not a need. A modular monolith would have been enough, and the rule behind the choice (a sync batch in one transaction) is not implemented. What is worth keeping is the contract and the generated routing.
+- **Written is not enforced.** The rule "one change, every part it touches" has no mechanical check. The pipelines are the part that does not rely on memory, which is why the repository keeps moving rules into scripts and then into CI.
