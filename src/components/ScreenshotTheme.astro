@@ -1,32 +1,66 @@
 ---
-// Swaps `/screens/<file>` screenshots for `/screens/dark/<file>` in the dark theme,
-// when that dark image exists. Light images stay as the default (and without JavaScript).
+// Shows the screenshot that matches the theme of the blog. A light image is the default (and what shows
+// without JavaScript); in the dark theme it is swapped for its dark twin, when that file exists:
+//   phone screens   /screens/<file>            ->  /screens/dark/<file>
+//   wide screens    /<project>/web/<file>.webp ->  /<project>/web/<file>-dark.webp   (also /landing/ and /design/)
+// A case study can have hundreds of screens, so only the images that are on screen or close to it are
+// swapped (and their twin downloaded). Hidden images, such as the other slides of a carousel, wait until
+// they are shown: the carousel announces it with a `screens:refresh` event.
 ---
 
 <script>
 	const root = document.documentElement;
-	const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img[src*="/screens/"]'));
-	images.forEach((img) => (img.dataset.light = img.getAttribute('src') ?? ''));
 
-	function apply() {
-		const dark = root.dataset.theme === 'dark';
-		images.forEach((img) => {
-			const light = img.dataset.light!;
-			if (!dark) {
-				img.src = light;
-				return;
-			}
-			if (img.dataset.noDark) return;
-			const darkSrc = light.replace('/screens/', '/screens/dark/');
-			const probe = new Image();
-			probe.onload = () => {
-				if (root.dataset.theme === 'dark') img.src = darkSrc;
-			};
-			probe.onerror = () => (img.dataset.noDark = '1');
-			probe.src = darkSrc;
-		});
+	function darkTwin(src: string): string | null {
+		if (src.includes('/screens/')) return src.replace('/screens/', '/screens/dark/');
+		if (/^\/images\/projects\/[^/]+\/(web|landing|design)\/[^/]+\.webp$/.test(src) && !src.endsWith('-dark.webp')) {
+			return src.replace(/\.webp$/, '-dark.webp');
+		}
+		return null;
 	}
 
-	apply();
-	new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img')).filter((img) => darkTwin(img.getAttribute('src') ?? ''));
+	images.forEach((img) => (img.dataset.light = img.getAttribute('src') ?? ''));
+
+	const isNear = (img: HTMLImageElement) => {
+		if (!img.offsetParent || !img.offsetWidth) return false; // not drawn: hidden, or inside a closed <details>
+		const { top, bottom } = img.getBoundingClientRect();
+		return bottom > -800 && top < innerHeight + 800;
+	};
+
+	function apply(img: HTMLImageElement) {
+		const light = img.dataset.light!;
+		if (root.dataset.theme !== 'dark') {
+			if (img.getAttribute('src') !== light) img.src = light;
+			return;
+		}
+		if (img.dataset.noDark || img.dataset.probing) return;
+		const dark = darkTwin(light)!;
+		if (img.getAttribute('src') === dark) return;
+		img.dataset.probing = '1';
+		const probe = new Image();
+		probe.onload = () => {
+			delete img.dataset.probing;
+			if (root.dataset.theme === 'dark') img.src = dark;
+		};
+		probe.onerror = () => {
+			delete img.dataset.probing;
+			img.dataset.noDark = '1';
+		};
+		probe.src = dark;
+	}
+
+	const refresh = () => images.forEach((img) => isNear(img) && apply(img));
+	let timer: number | undefined;
+	const later = () => {
+		clearTimeout(timer);
+		timer = window.setTimeout(refresh, 120);
+	};
+
+	addEventListener('scroll', later, { passive: true });
+	addEventListener('resize', later);
+	document.addEventListener('toggle', later, true); // a <details> was opened or closed
+	document.addEventListener('screens:refresh', refresh);
+	new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	refresh();
 </script>
