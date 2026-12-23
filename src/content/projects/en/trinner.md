@@ -8,7 +8,7 @@ description: "A Flutter trip-planning app: pick the places, and it builds a day-
 year: 2026
 type: "Personal project"
 stack: ["Flutter","Dart","BLoC","Clean Architecture","drift","Google Maps","OSRM","Nominatim","go_router","get_it"]
-previewScreens: ["/images/projects/trinner/screens/my-trips.webp","/images/projects/trinner/screens/trip-overview.webp","/images/projects/trinner/screens/live-trip.webp"]
+previewScreens: ["/images/projects/trinner/screens/my-trips.webp","/images/projects/trinner/screens/trip-overview-top.webp","/images/projects/trinner/screens/live-trip.webp"]
 cover: "/images/covers/project-trinner.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/trinner"
 ---

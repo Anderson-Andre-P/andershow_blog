@@ -8,7 +8,7 @@ description: "Um app Android que olha dentro dos apps instalados no celular e di
 year: 2026
 type: "Projeto pessoal"
 stack: ["Flutter","Dart","Kotlin","Bloc","Clean Architecture","GetIt","go_router","Design system"]
-previewScreens: ["/images/projects/flutter-scope/screens/apps-flutter.webp","/images/projects/flutter-scope/screens/detail-evidence.webp","/images/projects/flutter-scope/screens/insights.webp"]
+previewScreens: ["/images/projects/flutter-scope/screens/apps-flutter.webp","/images/projects/flutter-scope/screens/detail-overview.webp","/images/projects/flutter-scope/screens/insights.webp"]
 cover: "/images/covers/project-flutter-scope-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/flutter_Scope"
 ---

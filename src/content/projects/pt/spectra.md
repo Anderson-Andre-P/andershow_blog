@@ -8,7 +8,7 @@ description: "Um app Android que mostra o que há dentro do seu celular: leitura
 year: 2026
 type: "Projeto pessoal"
 stack: ["Flutter","Kotlin","BLoC","Clean Architecture","fl_chart","go_router","get_it"]
-previewScreens: ["/images/projects/spectra/screens/home.webp","/images/projects/spectra/screens/hardware.webp","/images/projects/spectra/screens/tests.webp"]
+previewScreens: ["/images/projects/spectra/screens/home-top.webp","/images/projects/spectra/screens/battery.webp","/images/projects/spectra/screens/tests-top.webp"]
 cover: "/images/covers/project-spectra-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/spectra"
 ---

@@ -8,7 +8,7 @@ description: "An Android app that shows what is inside your phone: real hardware
 year: 2026
 type: "Personal project"
 stack: ["Flutter","Kotlin","BLoC","Clean Architecture","fl_chart","go_router","get_it"]
-previewScreens: ["/images/projects/spectra/screens/home.webp","/images/projects/spectra/screens/hardware.webp","/images/projects/spectra/screens/tests.webp"]
+previewScreens: ["/images/projects/spectra/screens/home-top.webp","/images/projects/spectra/screens/battery.webp","/images/projects/spectra/screens/tests-top.webp"]
 cover: "/images/covers/project-spectra.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/spectra"
 ---
