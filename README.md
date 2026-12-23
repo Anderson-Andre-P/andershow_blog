@@ -26,7 +26,7 @@ Start `npm run dev` and open `/keystatic`. The CMS edits plain files in `src/con
 | In the CMS | Files | Notes |
 |---|---|---|
 | Posts (English / Português) | `src/content/posts/<locale>/<slug>.md` | Title, date, summary, tags, cover, draft. Give every part of a series the same **Series** name and a **Part number** |
-| Projects (English / Português) | `src/content/projects/<locale>/<slug>.md` | Case studies. Put the series name in **Blog series** to link a project to its posts |
+| Projects (English / Português) | `src/content/projects/<locale>/<slug>.md` | Case studies. **Order** works backwards: the highest number is shown first, so a new project takes the next number up. Put the series name in **Blog series** to link a project to its posts |
 | Experience, Education, Recommendations | `src/content/<name>/*.json` | One file per entry; **Order** 1 is shown first. English and Portuguese texts side by side |
 | Site settings, Skills | `src/content/settings/*.json` | Email, social links, resume path, home page numbers |
 | About (English / Português) | `src/content/pages/about-<locale>.md` | Name, role, bio |
