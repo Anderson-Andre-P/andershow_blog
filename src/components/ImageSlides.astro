@@ -76,7 +76,7 @@
 			const slide = slides[current];
 			if (!slide.versions[slide.device]) slide.device = DEVICES.find((d) => slide.versions[d])!;
 			slides.forEach((s, i) => DEVICES.forEach((d) => s.versions[d] && (s.versions[d]!.hidden = !(i === current && d === s.device))));
-			caption.textContent = slide.caption;
+			caption.textContent = slide.versions[slide.device]?.alt || slide.caption;
 			count.textContent = `${current + 1} ${text.of} ${slides.length}`;
 			const available = DEVICES.filter((d) => slide.versions[d]);
 			devices.hidden = available.length < 2;
