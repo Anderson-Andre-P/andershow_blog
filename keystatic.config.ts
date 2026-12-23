@@ -34,7 +34,7 @@ const postFields = {
 
 const projectFields = {
 	title: fields.slug({ name: { label: 'Title' }, slug: { label: 'Slug (URL)' } }),
-	order: fields.integer({ label: 'Order', defaultValue: 99 }),
+	order: fields.integer({ label: 'Order', description: 'Highest number first. Give a new project a number above all the others to show it first.', defaultValue: 99 }),
 	featured: fields.checkbox({ label: 'Show on the home page', defaultValue: false }),
 	category: fields.select({
 		label: 'Category',
