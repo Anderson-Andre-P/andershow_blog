@@ -16,35 +16,27 @@ linkGithub: "https://github.com/Anderson-Andre-P/YardPilot"
 
 ## Overview
 
-YardPilot manages **the vehicles of a yard**: a phone app for the porters who check cars in and move them, and a web panel for the office that dispatches tasks and watches the yard live. Every car is always findable and every move is recorded.
+YardPilot manages **the vehicles of a yard**. A phone app helps the porters who check cars in and move them, and a web panel lets the office hand out tasks and watch the yard live. Every car is always findable and every move is recorded.
 
-It has every part of a real product: a mobile app, a web panel, a backend, databases, an API contract, a landing page and the design behind all of them. It was inspired by the company AutoNation. It is an independent portfolio project, with no connection to that company.
+It is a whole product, not a single screen: a Flutter app, an Angular panel, five Kotlin services over PostgreSQL with PostGIS, one OpenAPI contract that all of them share, a landing page and the design behind everything. It was inspired by the company AutoNation. It is an independent portfolio project, with no connection to that company.
 
-**I was also responsible for the UI and UX design.** I designed the UI and UX of the app, the panel and the landing page, in light and dark, before the API contract and the code. The screens say what the product must do, the contract is written from them, and the three implementations are built against that contract.
+**I was also responsible for the UI and UX design.** I drew every screen of the app, the panel and the landing page, in light and dark, before the API contract and the code. The screens say what the product must do, the contract is written from them, and the three implementations are built against that contract.
 
-**At a glance**
+### What it does
 
-- **Parts:** a Flutter app for Android and iOS, an Angular office panel, five Kotlin services over PostgreSQL with PostGIS, an OpenAPI contract and a landing page (designed, not built).
-- **The contract:** 124 operations on 98 paths, in 19 tags, with 216 schemas. The app, the panel and the backend are all built against that one file.
-- **The design:** one design file with the Design System, the app, the panel at desktop, tablet and phone widths and the landing page, all in light and dark.
-- **Offline first:** the app saves every change on the phone first, with the time it happened, and uploads it later in batches.
-- **Quality:** automated tests in every part, including integration tests against a real database, and pipelines that run on every change.
-
-**Honest status.** Every part exists and is tested on its own, but the parts are **not wired together end to end yet**. The app runs on fake repositories that read bundled mock data, the panel runs on mocks by default and can be pointed at the real services, and the backend implements all 124 operations with some seeded or simplified answers, with no push, no live publisher and no object storage. No test crosses two parts. I say this up front because the point of this case study is to show how the system is designed and built, and to be exact about what runs today.
-
-### What the product does
-
-What the product is designed to do (the status above says which parts run today):
-
-- **Check-in:** the porter scans the VIN, confirms the vehicle, takes the condition photos and the vehicle is stored. Each vehicle has a VIN tag in the design (QR code and barcode); the backend returns a simple SVG with the tag code and the VIN as text.
-- **Tasks:** the office creates Move tasks and assigns them to porters, who see them on their phones and complete them step by step.
-- **Live yard:** a satellite map with zones, rows, spots and occupancy, and the porters on it (on mocks; the real backend sends no live events).
+- **Check-in:** the porter scans the VIN, confirms the vehicle and takes the condition photos. The car goes to the triage area.
+- **Tasks:** the office creates Move tasks and assigns them to porters, who see them on their phones and finish them step by step.
+- **Live yard:** a satellite map with zones, rows, spots and occupancy, and the porters on it.
 - **Offline first:** the app keeps working with no signal, and nothing is lost.
-- **Alerts:** a car not found, a car found elsewhere, a spot taken and a VIN already in the yard (raised by the phone's changes), plus overdue tasks, offline phones and full zones in the design and the seed, decided by the office.
+- **Alerts:** a car not found, a spot taken, a VIN already in the yard, and more, for the office to decide.
+
+### Where it stands
+
+Every part exists and is tested on its own, but the parts are **not wired together end to end yet**. The app runs on sample data, the panel runs on sample data by default and can be pointed at the real backend, and the backend implements all 124 operations of the contract with some seeded answers. I say this up front because this case study is about how the system is designed and built, and I want it to be exact about what runs today.
 
 ### How to read this case study
 
-- [Product and decisions](#product): the problem, the people, the life of a vehicle and what the product deliberately does not do.
+- [Product](#product): the problem, the people, the life of a vehicle and what the product deliberately does not do.
 - [UI and UX design](#ui-and-ux-design): the UI and UX design, the Design System and the landing page.
 - [The porter app](#the-porter-app): what the porter does, and how it works without signal.
 - [The office panel](#the-office-panel): how the office sees the yard and decides, at three screen widths.
@@ -52,31 +44,31 @@ What the product is designed to do (the status above says which parts run today)
 
 ## Product
 
-This part explains what YardPilot is for, who uses it, how a vehicle and a task move through it, and the decisions I made while building it. Status claims follow the code and the root README of 2026-12-22: every part exists, but the parts are not wired together end to end yet.
+This section shows what YardPilot is for, who uses it and how a car moves through the yard. By the end you can follow one vehicle from the gate to the exit. Status claims follow the code and the root README of 2026-12-22: every part exists, but the parts are not wired together end to end yet.
 
-### The problem and the people
+### The problem and the people it is for
 
 A vehicle yard receives hundreds or thousands of cars, parks them in zones, rows and spots, moves them around and sends each one out through an exit area. The usual failure is simple: nobody knows exactly where a car is, who is moving it, or why it has not moved.
 
-The goal in the product overview is that **every car is always findable and every move is recorded**. A porter can walk straight to any car, the office always knows where each car is and who is working on it, and the work gets done on time.
+The goal is that **every car is always findable and every move is recorded**. A porter can walk straight to any car, the office always knows where each car is and who is working on it, and the work gets done on time.
 
 YardPilot is a full-stack portfolio project, **inspired by** the vehicle retailer AutoNation. It has no relation with the company and copies nothing from it. The inspiration is only the kind of operation: a large lot of cars with people driving them around.
 
-There are three kinds of people, in two products that share one set of data.
+Three kinds of people use two products that share one set of data.
 
 | Person | Uses | What they can do |
 |---|---|---|
-| **Porter** | The phone app (Android and iOS) | Check vehicles in, run Move tasks (including to an exit area), update a vehicle status, report problems, find any car, work with no signal. Each permission can be turned on or off per porter |
-| **Dispatcher or office user** | The office panel (desktop browser first) | See the yard live, create and assign tasks, handle alerts, manage vehicles, edit the yard map. A **yard manager** also manages the team and security settings and is the only role that invites people. A **viewer** sees everything and changes nothing |
-| **Admin** | The office panel | Creates and edits office users and porters, resets passwords, and can open every yard. Everyone else belongs to one yard |
+| **Porter** | The phone app (Android and iOS) | Check vehicles in, run Move tasks, update a status, report problems, find any car, work with no signal. Each permission can be turned on or off per porter |
+| **Dispatcher or office user** | The office panel (desktop browser first) | See the yard live, create and assign tasks, handle alerts, manage vehicles, edit the yard map. A **yard manager** also manages the team and is the only role that invites people. A **viewer** sees everything and changes nothing |
+| **Admin** | The office panel | Creates and edits users and porters, resets passwords, opens every yard. Everyone else belongs to one yard |
 
 I decided that **the phone app is only for porters**. The other roles plan and watch, and the panel already holds every piece of data the app shows. That leaves one user to design the app for. The cost is that a manager standing on the lot cannot even look in the app.
 
 Porters sign in with an employee ID and office users with a work email. There is no self-service password reset: the admin resets passwords from the panel.
 
-### The idea
+### The idea in one picture
 
-One sentence: **a live, shared record of where every vehicle is, kept by the people who move them, with a phone that never stops working.**
+The product in one sentence: **a live, shared record of where every vehicle is, kept by the people who move them, with a phone that never stops working.**
 
 ```mermaid
 flowchart LR
@@ -94,11 +86,9 @@ flowchart LR
   C -. "defines" .-> GW
 ```
 
-Notice that the app and the panel talk to one address, and the work behind it is split into five services. The dotted lines are the contract that everyone follows and the message broker that is planned and not used yet. For readability the diagram draws one database; in fact each service has its own.
+Notice that the app and the panel talk to one address, and the work behind it is split into five services (identity, yard, operations, notify, insights), each with its own database. The diagram draws one database for readability. The dotted lines are the API contract that the app, the panel and the backend all follow, and the message broker that is planned and not used yet.
 
-The **contract** sits beside the system on purpose: it says what the API is, and the app, the panel and the backend all follow it. The backend is five services (identity, yard, operations, notify, insights) with a database each, behind one address.
-
-### The life of a vehicle
+### How a vehicle moves through the yard
 
 A vehicle has one status at a time. People set six of them: Expected, In yard, In exit area, Ready to leave, Not found and Removed. The server alone sets the others, which belong to the triage, workshop and auction areas a yard can define. A fresh check-in ends in the **triage area**, not straight in a spot.
 
@@ -117,7 +107,7 @@ stateDiagram-v2
   Removed --> [*]
 ```
 
-The path out of triage is a designed simulation: the server is meant to finish triage after a timer. Nothing runs that timer today, so a car stays in triage until the office moves it. Badges such as "open task" or "over 21 days" are derived, not stored.
+Notice the two ways out: through an exit area or straight from a spot, and that Not found always returns to In yard. The path out of triage is a designed simulation: the server is meant to finish triage after a timer. Nothing runs that timer today, so a car stays in triage until the office moves it. Badges such as "open task" or "over 21 days" are derived, not stored.
 
 ### A day in the yard
 
@@ -136,7 +126,7 @@ sequenceDiagram
   S-->>D: Task done, vehicle location updated
 ```
 
-Some rules a user can see:
+Notice that the phone saves first and uploads later, so the porter never waits for signal. The rules a user can see:
 
 - A vehicle can have only **one open task**, and a porter at most **5 open tasks**.
 - The "nearest porter" suggestion is in fact the **least loaded** online porter. Offline porters and porters at the limit are refused.
@@ -145,11 +135,11 @@ Some rules a user can see:
 
 Today the real parts of this day are the task board in the panel, the Move screens and the saved changes on the phone, and the server handling of started and parked steps. The links between them are missing: there is no push and the phone's network sender is a stub, so a task created in the panel does not reach a phone yet.
 
-### What the product deliberately does not do
+### What YardPilot deliberately does not do
 
 - **It is not an auction system.** There are no sale days, run lists, lanes, buyers or sale results, no buyer app and no access for outside visitors. A car leaves when the office removes it or a porter takes it to an exit area. Why it leaves is outside the product (decision of 2026-12-12).
-- **No outside inventory feed.** Vehicles are created in YardPilot, each with a real 17-character VIN. In the design, each vehicle also gets a VIN tag with a QR code and a barcode to stick on the windshield. In the backend the tag is only the VIN as text, so scanning a code is designed, not built.
-- **Areas such as triage, workshop and auction exist, the work in them does not.** YardPilot only knows a car is in such an area. The work there is meant to be simulated by the server, which is only an idea on paper for now.
+- **No outside inventory feed.** Vehicles are created in YardPilot, each with a real 17-character VIN. The design adds a VIN tag with a QR code and a barcode to stick on the windshield, but the backend keeps only the VIN as text, so scanning is designed, not built.
+- **Triage, workshop and auction areas exist, the work in them does not.** YardPilot only knows a car is in such an area. The server is meant to simulate the work there, which is only an idea on paper for now.
 - **Designed, not built:** the landing page, push notifications, photo storage, and alerts for overdue tasks, offline phones and full zones. Those alerts exist only as seeded rows.
 
 ### What I would revisit
@@ -161,87 +151,62 @@ Today the real parts of this day are the task board in the panel, the Move scree
 - **Decide how to move to the cloud,** and whether a monthly cost limit applies. It runs locally today.
 - **Settle one small rule:** does a blocked task, waiting for a missing car, count toward a porter's limit of open tasks? It is still open.
 
+That is the product. Next, the UI and UX design shows how I drew it before building it.
+
 ## UI and UX design
 
-I was responsible for the UI and UX design of the whole product, and I drew every screen before the contract and before the code.
+I drew every screen of YardPilot before the contract and before the code. This section shows how the design works, what the Design System holds, and how its values reach the code, and it ends with the landing page, which is designed and not built.
 
-That was a deliberate choice. Drawing first means a change costs minutes on a screen, not days in code. It raises the chances of success, because the contract and the code start from screens that already agree with each other. It also adds value to the solution: the designed product can be judged, even by someone who never runs the code.
+### Why I drew first
 
-The design file is the source of truth for the interface, and every UI change is made in it first. It holds 13 pages: a style guide, a component library, the porter app in light and dark, the office panel at desktop, tablet and phone width (each in light and dark), the landing pages in light and dark, and one page of concepts and discarded drafts. Every frame has a unique number, so a screen can be named without ambiguity (the dispatch board task detail is `W02.07`, the check-in "Done" screen is `13.03`).
+Drawing first means a change costs minutes on a screen, not days in code. The contract and the code start from screens that already agree with each other, and a designed product can be judged even by someone who never runs it.
 
-### Design principles
+The design file is the source of truth for the interface, and every UI change is made in it first. It has 13 pages: a style guide, a component library, the porter app and the office panel (the panel at desktop, tablet and phone width), both in light and dark, the landing pages, and one page of concepts and discarded drafts. Every frame has a unique number in its name, such as `W02.07` for the dispatch board task detail on the web and `13.03` for the check-in "Done" screen in the app. The module number is the same in the design, in the documents and in the parity table, so one number means one screen to the designer, the developer and the reviewer.
 
-The principles come from how each person works, not from a style preference.
+### Designing for how each person works
 
-| Who | How they work | What the design does about it |
+The principles come from how people work, not from a style preference.
+
+| Who | How they work | What the design does |
 |---|---|---|
-| **Porter** | Outdoors, walking and driving, usually with one hand free, often without signal | Four tabs only (Yard Map, Check-in, Tasks, Vehicles); each flow is a short sequence of full-screen steps ("step 2 of 3"); one main action per screen; every state is drawn, including offline and weak GPS |
-| **Dispatcher and yard manager** | At a desk, wanting the whole yard at a glance and the late work first | A live map and a dispatch board on the first screens; counts on every chip; dense tables on desktop |
-| **Viewer** | Reads, does not change | The same screens with the editing actions absent, and a "No permission" page that names the role and who can change it |
+| **Porter** | Outdoors, one hand free, often without signal | Four tabs, short full-screen steps ("step 2 of 3"), one main action per screen, every state drawn |
+| **Dispatcher and yard manager** | At a desk, wanting the whole yard and the late work first | A live map and a dispatch board first, counts on every chip, dense tables |
+| **Viewer** | Reads, does not change | The same screens without editing actions, and a "No permission" page that names the role |
 
-The decisions behind these principles:
+Five decisions follow from this.
 
-- **One palette and one type family for the app and the web.** A navy for text and surfaces, a pink for the primary action, status colours, and Inter everywhere. The web uses a slightly smaller, denser type scale than the app. I chose this so the porter and the office read the same product, and so a change to the system is made once.
-- **The porter's screens are the simple ones.** Copy is short and in the voice of the yard ("Tilt the phone, turn on the flashlight, or type the VIN" when glare stops a scan). Every scan has a typing fallback, so a dirty windshield never blocks a check-in.
-- **Every list and flow has its empty, loading, error and offline state drawn.** The design does not stop at the happy path; the porter app and the panel both have these states in the file.
-- **Where a car goes is always shown the same way.** Every task map shows three things: the porter's dot, the car pin and a green destination flag, with a route sheet saying From and To.
-- **Status chips carry a text label and a count**, so a status is never only a colour. Chips keep a tinted background with readable text in both themes.
-- **Tap targets are 44 by 44 at tablet and phone width** on the web. That is the only accessibility number the design documents.
-- **Offline is a design state, not an error.** Every porter flow ends in one of two "Done" screens: synced with the yard system, or saved on the phone and sent when there is signal. The porter is told which, and never has to wonder whether the work was lost.
-- **Vocabulary is fixed.** "Exit area" is the destination; auction is only a vehicle status, so the screens never speak of sale days.
+- **One palette and one type family for the app and the web**, so the porter and the office read the same product and a change is made once.
+- **Short copy in the voice of the yard.** "Tilt the phone, turn on the flashlight, or type the VIN" appears when glare stops a scan, and every scan has a typing fallback.
+- **Every list and flow has its empty, loading, error and offline state drawn**, not only the happy path. Offline is a design state, not an error: the porter is always told whether the work is synced or saved on the phone, as the app section explains.
+- **Where a car goes always looks the same.** Every task map shows the porter's dot, the car pin and a green destination flag.
+- **A status is never only a colour.** Chips carry a word and a count, and tap targets are 44 by 44 at tablet and phone width. That is the one accessibility number the design documents.
 
-The decisions log records each design question with its options and the answer. Two examples: a porter may set only three statuses (In yard, In exit area, Ready to leave), because triage, workshop and auction come from the check-in and from the office; and the vehicle table shows the whole 17-character VIN instead of a truncated one, after the owner saw that the column had room for it.
+The vocabulary is fixed too: "exit area" is the destination, and auction is only a vehicle status. A decisions log records each design question with its options and the answer. For example, a porter may set only three statuses, because triage, workshop and auction come from the check-in and from the office.
 
-### Design System
+### The Design System
 
-The design system is the part I would most want a programmer to read. It is what makes the app and the panel look like one product, and what lets a change be made once. It lives in the same design file as the screens, on the Style Guide and Components pages, and the code reads its values. The boards of these two pages show a single theme; the dark values live in the Dark mode of the colour variables, which the dark screens use.
+This is the part I would most want a programmer to read. The design system makes the app and the panel look like one product, and it lets a change be made once. It lives in the same file as the screens, on the Style Guide and Components pages, and the code reads its values.
 
 #### Foundations
 
-**Colour roles.** Colours are styles named by role, not by hue, and app and web share one palette (where a value differs, the swatch in the file is split). The values below are the light ones from the Style Guide.
+Colours are styles named by role, not by hue, and the app and the web share one palette. The pink is the one saturated colour and marks the action to take. The navy carries text and the panel sidebar.
 
-| Group | Role (style) | Value | Used for |
-|---|---|---|---|
-| Brand | Accent | `#E41665` (pink) | Buttons, links, selected states |
-| Brand | Selected tint | `#E6ECF2` | Selected rows, info boxes |
-| Brand | Pressed | `#B10F4D` | Pressed buttons on the web |
-| Text | Primary (ink) | `#093352` (navy) | Titles and main text |
-| Text | Secondary | `#4E4E56` | Subtitles and metadata |
-| Text | Muted and disabled | `#959595` | Hints and disabled text |
-| Surface | Surface | `#FFFFFF` | Cards, sheets, panels |
-| Surface | Background | `#F5F5F5` | The page behind the cards |
-| Surface | Gray tint | `#F2F2F2` | Chips, segmented controls, skeletons |
-| Lines | Border | `#CECECF` | Hairlines |
-| Lines | Border strong | `#737373` | Inputs and outlined buttons |
-| Web only | Sidebar | `#093352` | Navigation of the panel |
-
-The pink is the one saturated colour of the interface and marks the action to take. The navy carries text and the sidebar.
-
-**Status colours.** Success, warning and danger each have a strong colour, a text colour and a tint. Success is `#12855B` (parked, done, online), warning `#E0A008` (on the way, almost full) and danger `#C2410C` (missing, overdue, errors), with text colours about `#0B6646`, `#8A6200` and `#B13A08` and tints about `#E4F4EC`, `#FEF4DA` and `#FFF1E8`. Chips and maps also use a blue (information, assigned), a purple (progress, workshop, auction) and an orange (triage). A status is always a pill with a word, never only a colour.
-
-**Type.** One family, Inter, in two scales. The app has 14 styles from an 11 px uppercase overline and 11.5 px captions, through 13.5 px body, 14 px row titles and 16 px subtitles, to a 20 px heading and a 26 px display. The web scale is a little smaller for dense tables: a 22 px page title, 18 px panel title, 16 px section, 15 px card title, 13 px body and 12 px labels, with an 11 px overline.
-
-**Spacing and layout.** Spacing is multiples of 4 (4, 8, 12, 16, 24, 32, 40): 12 to 16 inside cards, 16 to 24 between cards, page margins of 16 in the app and 24 on the web. The app frame is 390 by 844 with bottom actions in thumb reach. The web frame is 1440 by 900: a 240 sidebar, a 64 top bar and 1200 of content.
-
-**Radius and elevation.** The radius scale is 6 (inputs, small chips), 8 (buttons, tiles, menus), 10 (cards in lists), 12 (cards and panels), 16 (sheets and modals) and full (pills and avatars). Elevation has three levels: flat (cards on the page, with a 1 px border), card (a selected segment, floating chips) and pop (menus, side panels, modals and toasts).
-
-**Icons and brand.** One filled, rounded icon set on a 24 px grid, in sizes 16 (tables, chips), 20 (buttons, lists), 24 (app bars, navigation) and 32 and up (empty states); the colour follows the adjacent text. The launcher icon is a white pin with a car on a blue gradient with three pink stripes, drawn for iOS, Android (adaptive, round and squircle masks), the Play Store, the favicon and notifications.
-
-#### Component inventory
-
-Every repeated piece of interface is a component, drawn once and used as an instance everywhere else. States and sizes are variants of one component, so a button is not forty separate drawings.
-
-| Family | Components | Variants and states |
+| Role | Value | Used for |
 |---|---|---|
-| Actions | Button; icon button | Button kinds primary, outline, ghost, quiet and danger in four sizes (30 to 40), with an optional icon; a newer set of four kinds by six states (default, hover, pressed, focus, disabled, loading). Icon button outline, ghost or filled, 28 to 40 |
-| Inputs | Text input, search, filter dropdown | Height 40; placeholder, filled, error, and the newer default, hover, focus, disabled, read-only, filled; optional leading and trailing icons; on Screen or Surface backgrounds |
-| Selection | Checkbox, radio, toggle, segmented control, tab, chip | Checked, partial, unchecked; on and off; selected and not; chips with a count |
-| Status | Status pill, vehicle status chip, live status, sync pill, area tag, reason chip, badge | Pill tones ok, bad, warn, info, progress, pink and gray; 15 vehicle statuses from Expected to Not found; live, connecting, paused and draft; Synced, Syncing, Offline, Sync failed; area tags Triage, Workshop, Auction, Parking; reason origin Office or YardPilot |
-| Feedback | Toast, banners, skeleton, empty state, permission sheet | Toast kinds success, info, warning, error, neutral and syncing, with an action and a countdown; VIN lookup banners (decoded, already in yard, not looked up, failed) |
-| Navigation | Sidebar (panel), bottom navigation (app), app bars, nav rail | Sidebar with one variant per active item and a yard switcher; five bottom tabs (Map, Tasks, Check-in, Vehicles, Sync with a count badge), the active one a pink pill |
-| Content | Vehicle row card, task card, location block, list rows, avatar, profile stat card | Task cards for "pick up at" and "then take to"; location block with zone, row and spot; avatars 24 to 44 |
+| Accent | `#E41665` (pink) | Buttons, links, selected states |
+| Ink | `#093352` (navy) | Titles, main text, sidebar |
+| Secondary text | `#4E4E56` | Subtitles and metadata |
+| Surface | `#FFFFFF` | Cards, sheets, panels |
+| Background | `#F5F5F5` | The page behind the cards |
+| Border | `#CECECF` | Hairlines |
 
-The yard plan has its own components, because the product is about parking spots. A **spot cell** has five states (free, taken, blocked, reserved, selected) in an app and a web size, next to a spot strip. A **car seen from above** comes in four sizes (cell, two zoom levels and legend). The plan editor adds a toolbar with 12 tools (select, pan, parking zone, street, row, block fill, single spot, gate, service area, obstacle, no parking, measure), an editor bar for the view (plan, plan with satellite, occupancy), units, grid, snap and zoom, a layers panel, dimension fields, angle presets (90, 60, 45 and custom), validation items, handles for resize and rotate, a scale with a north arrow, and a count bubble. The app has 32 map states, from the whole yard to a route to one spot.
+Success, warning and danger each have a strong colour, a text colour and a tint, and chips and maps add a blue, a purple and an orange. Type is Inter everywhere, in two scales: 14 styles in the app, from an 11 px overline to a 26 px display, and a smaller, denser scale on the web for tables. Spacing is multiples of 4. Radii go from 6 to 16 plus full, and elevation has three levels: flat, card and pop. The app frame is 390 by 844 and the web frame is 1440 by 900. Icons are one filled, rounded set on a 24 px grid, and the launcher icon is a white pin with a car on a blue gradient, drawn for every store and platform size.
+
+#### Components
+
+Every repeated piece of interface is a component, drawn once and used as an instance everywhere else. States and sizes are variants of one component, so a button is not forty separate drawings. The families are actions (buttons, icon buttons), inputs (text, search, filters), selection (checkbox, radio, toggle, tabs, chips), status (pills, the 15 vehicle statuses, live and sync states, area tags), feedback (toasts, banners, skeletons, empty states, permission sheets), navigation (the panel sidebar, the app's bottom bar, app bars, rails) and content (vehicle and task cards, location blocks, list rows, avatars).
+
+The yard plan has its own components, because the product is about parking spots: a spot cell with five states (free, taken, blocked, reserved, selected), a car seen from above in four sizes, and the plan editor kit, with a 12-tool toolbar, layers, angle presets, validation items and a scale with a north arrow.
 
 ![Style Guide page: the shared palette. Where an app and a web value differ, the swatch is split.](/images/projects/yardpilot/design/design-system-colors.webp)
 ![Style Guide page: Inter everywhere, the app styles on the left and the denser web scale on the right.](/images/projects/yardpilot/design/design-system-typography.webp)
@@ -267,23 +232,19 @@ The yard plan has its own components, because the product is about parking spots
 ![Yard plan: Plan editor navigation rail and canvas](/images/projects/yardpilot/design/ds-plan-nav-canvas.webp)
 ![Yard plan: Yard plan zones and map view switch](/images/projects/yardpilot/design/ds-plan-yard-map.webp)
 
-#### Naming and organisation of the file
+#### Naming and organisation
 
-A design file with thousands of frames is only useful if two people find the same screen from its name. The file has 13 pages: Style Guide (foundations, icons, launcher icons), Components, the app in light and dark, the panel at desktop, tablet and phone width (each light and dark), the landing pages (light and dark) and a page of concepts and discarded drafts.
-
-Every screen has a number in its name. The format is `W02.07 · Dispatch board · Task detail` on the web (module, screen, state) and `13.03 · Check-in · Done` in the app. Landing pages are `L07 · Landing · Live yard map`. The module is the same in the design, in the documents and in the parity table, so "W02.07" means one screen to the designer, the developer and the reviewer. A corrected copy takes back the number of the screen it replaces, and a small caption above each screen names it.
-
-Colours, type and spacing are styles and variables, not literal values. Colour styles are named by role (`color/accent`, `color/text-secondary`, `color/error-tint`), app icons are components named by icon, and instances keep the link to their main component. Beside the file there is written memory: a decisions log, a naming guide, the page layout, a responsive guide, a landing guide, and the audit and parity documents described later in this section.
+A file with thousands of frames is only useful if two people find the same screen from its name. Screens are named `W02.07 · Dispatch board · Task detail` on the web (module, screen, state), `13.03 · Check-in · Done` in the app and `L07 · Landing · Live yard map` for the landing. A corrected copy takes back the number of the screen it replaces. Colours, type and spacing are styles and variables, never literal values. Colour styles are named by role (`color/accent`, `color/text-secondary`), icons are components named by icon, and instances keep the link to their main component. Beside the file sit written notes: a decisions log, a naming guide, a responsive guide, a landing guide and the audit documents.
 
 #### Light and dark: one set of roles, two sets of values
 
-I did not draw the dark theme as a second design. There is one set of roles and two sets of values. A dark screen is the light screen with the colour collection switched to its Dark mode, so the layout, the components and the spacing are identical and only the values change. A component never holds a literal colour, so it cannot be right in one theme and wrong in the other.
+I did not draw the dark theme as a second design. A dark screen is the light screen with the colour collection switched to its Dark mode, so layout, components and spacing are identical and only the values change. A component never holds a literal colour, so it cannot be right in one theme and wrong in the other. Every app screen and every desktop panel screen has a dark twin, drawn from the start. The system boards themselves show the light theme only.
 
-Some roles change in meaning, not only in value. The pink used as text turns white on dark surfaces so it passes contrast, and solid action fills are crimson in dark mode, where they are navy in light. Status chips keep a tinted background with a readable text colour in both modes. The system boards themselves are drawn once, in the light theme.
+Some roles change in meaning, not only in value. Pink used as text turns white on dark surfaces so it passes contrast, and solid action fills are crimson in dark mode where they are navy in light.
 
 #### From the design to the code
 
-The design file is the source of truth for the interface. The same values reach two implementations.
+The same values reach two implementations, and a review against the design sends mistakes back to the file first.
 
 ```mermaid
 flowchart LR
@@ -299,93 +260,54 @@ flowchart LR
   R -->|"design wrong: fix the file first"| F
 ```
 
-In the porter app the tokens become the Flutter theme: colour roles with a light and a dark set, text styles, a spacing scale and a radius scale. Widgets read a role and never a literal number or colour, and sizes scale from the 390 by 844 design frame. In the panel the same colour collection becomes CSS variables, and the theme switch swaps their values. The panel's charts read the same variables.
+Notice that the loop closes at the file: when the design is wrong, the file changes, not the code alone.
+
+In the porter app the tokens become the Flutter theme: colour roles with a light and a dark set, text styles, and spacing and radius scales. Widgets read a role, never a literal number or colour. In the panel the same colour collection becomes CSS variables, and the theme switch swaps their values. The panel's charts read the same variables.
 
 | Design role | Porter app | Office panel |
 |---|---|---|
-| Colour styles and variables, Light and Dark modes | Colour roles of the app theme, a light and a dark set | CSS variables under a light and a dark theme |
-| Accent, selected tint, pressed | Primary action and link colours | The accent variables |
-| Success, warning, danger: strong, text, tint | One look per vehicle status | Success, warning, error and info families (strong, tint, border) |
-| Occupancy bands | Zone band colours on the map | Band variables used by the map and the charts |
-| Type scale (Inter, 14 app styles, smaller web scale) | Text styles in the theme | Base font and a smaller size per component |
-| Spacing in multiples of 4 | Spacing scale, named by size | The same steps in the stylesheets |
-| Radius scale (6 to 16 and full) | Radius scale, 4 to 24 and full | Three radii (6, 10, 14) and a pill |
-| Elevation (flat, card, pop) | No shadows: borders and tints | One soft shadow for floating panels and menus |
+| Colour variables, Light and Dark | Colour roles of the app theme | CSS variables under a light and a dark theme |
+| Success, warning, danger | One look per vehicle status | Success, warning, error and info families |
+| Type scale | Text styles in the theme | Base font and a smaller size per component |
+| Radius scale | 4 to 24 and full | Three radii (6, 10, 14) and a pill |
+| Elevation | No shadows: borders and tints | One soft shadow for floating panels and menus |
 | Minimum touch target 44 px | Not scaled with the screen | Applied at tablet and phone width |
 
-The mapping has limits. The scales in the design file and in the code are close but not identical: the app theme uses a 4 to 24 radius scale and the panel three radii, and some code values (the success green, for example) differ slightly from the Style Guide swatches. The dark value of the pink text was lightened in the design system after an audit, and the landing page, which is not built, still has pink-on-navy labels recorded as weak. When the code and the design disagreed, the decision was written down and one of them changed.
+The mapping has limits. The scales in the file and in the code are close but not identical, and some code values, such as the success green, differ slightly from the Style Guide swatches. When the code and the design disagreed, the decision was written down and one of them changed.
 
-### The flows I designed
+### One design, three panel widths
 
-The app has 36 numbered modules (00 to 35), and the panel has modules W00 to W13 plus the responsive set. The flows below are the ones a person completes from start to end.
-
-| Flow | Screens | What the user achieves |
-|---|---|---|
-| **Sign in** | Employee ID and password; locked and offline states; permission screens for location, camera and notifications; session expired over the current screen | A porter is in, and knows that unsynced changes stay on the phone if the session ends. The panel adds single sign-on and forgot password |
-| **Park a vehicle (check-in)** | Scan the VIN, confirm the decoded vehicle, four required photos and damages, take to triage, drive with the destination flag, done | A new car is registered with complete data and left in triage, with a warning if the VIN is already in the yard |
-| **Move a vehicle** | New spot (best match or pick on the map), go to the vehicle, drive to the spot, done | A parked car changes spot, and the old spot is free on everyone's map. If the car is not at its spot, the porter can scan nearby or report it |
-| **Take to an exit area** | Go to the vehicle, drive to the exit area, leave the keys, done | A car is staged to leave the yard |
-| **Retrieve and find** | Search by VIN, stock number or vehicle; vehicle found with distance and direction; keys location | Any car is found in the yard, and the porter is told where its keys are |
-| **Dispatch (office)** | Dispatch board and table, new task, task detail, notifications | A task is created, assigned and followed until done |
-| **Inventory (office)** | Vehicle table and panel, add and edit vehicle, bulk status change, photos | The office registers expected cars and reads what the porters recorded |
-| **Yard map (office)** | Live overview, zone detail, the map editor with presets, draft and publish | The manager draws zones and rows, and publishes a new version of the map |
-| **Alerts, insights, people, settings** | Alerts, insights, porters and their sync state, settings by area, account and help | The office watches the yard, the team and the rules |
-
-### Light and dark, and three panel widths
-
-**Light and dark** are one design, not two. Every app screen and every desktop panel screen has a dark twin, and the dark theme comes from the Dark mode of the colour variables. Layout does not change between themes. Both themes were drawn from the start, not added at the end, so every component has its dark values in the system.
-
-The panel has **three layouts** instead of one shrunk page:
+The panel has three layouts instead of one shrunk page. I drew desktop at 1440, tablet at 768 and phone at 390.
 
 | | Desktop (1280 and up) | Tablet (768 to 1279) | Phone (up to 767) |
 |---|---|---|---|
 | Navigation | Sidebar, always open | Icon rail | Top bar with a menu sheet |
-| Detail panels | Side panels next to the content | Open over the content with a scrim | Full-screen pages with a back button |
-| Tables | Full table | Fewer columns, the rest in a menu | Cards: title, status chip, two or three fields |
-| Dispatch board | Four columns plus the porters | Two columns, scrolls sideways | Tabs with a count each |
-| Forms | Modal | Modal | Full-screen page with a fixed footer |
-| Map editor | Full editor | Landscape only | Read-only map and a notice to use a larger screen |
+| Detail panels | Side panels | Over the content with a scrim | Full-screen pages |
+| Tables | Full table | Fewer columns | Cards with a status chip |
+| Dispatch board | Four columns plus the porters | Two columns | Tabs with a count each |
+| Map editor | Full editor | Landscape only | Read-only map and a notice |
 
-The map editor is the one screen that is not responsive on purpose: drawing rows needs a large screen, so a phone shows a read-only map and says so. I drew desktop at 1440, tablet at 768 and phone at 390. The honest note: the tablet and phone frames of the list screens are short drafts with three sample rows, drawn to fix the layout rules, not the full desktop content.
+The map editor is the one screen that is not responsive on purpose: drawing rows needs a large screen. The tablet and phone frames of the list screens are short drafts with three sample rows, drawn to fix the layout rules, and their dark theme is complete only for the account, settings and system pages. A full pass over every list screen at both widths is the next design task.
 
-What I would revisit: the tablet and phone frames of the content screens are still light drafts in places, and the dark theme of those widths is complete only for the account, settings and system pages. A full pass over every list screen at both widths is the next design task.
+### How I checked the design
 
-### Checks the design went through
+I did not trust my own eye, so the design went through written reviews.
 
-I did not trust my own eye. The design went through reviews, written down in `design/`:
-
-- **Screen parity.** Every mobile module is mapped to a web equivalent, or to a written reason it has none (a phone camera has no web twin). No module is left without one of the two.
-- **Frame-by-frame audits** of the panel (128 light frames), the app, the design system and the dark theme of the web. They found real problems: sample data that disagreed between app and web (a VIN, zone counts), missing component states, a dialog drawn outside its frame, a green "Live" chip on an error screen. The high findings on frames drawn in the review were fixed in the file. Most medium and low findings were reported, not fixed.
-- **Light and dark comparison.** Frame names of the two themes were compared by module, and the counts match except for two small gaps that were then closed. The check proves that both frames exist, not that their contents are identical.
-- **Contrast.** The audit found the pink used as text on dark surfaces too weak (2.9 to 4.3 to 1, where 4.5 is the AA threshold). The dark value of the accent text was changed to a lighter pink in the design system.
-- **Rule when design and implementation disagree:** when a mock and a design differed, the mock won; when a design flaw was found in code review, it was fixed in the file first.
+- **Screen parity.** Every mobile module maps to a web equivalent, or to a written reason it has none (a phone camera has no web twin).
+- **Frame-by-frame audits** of the panel (128 light frames), the app, the design system and the dark theme. They found real problems: sample data that disagreed between app and web, missing component states, a dialog drawn outside its frame, a green "Live" chip on an error screen. The high findings were fixed in the file, and most medium and low ones were reported, not fixed.
+- **Light and dark comparison.** Frame names of the two themes match by module after two small gaps were closed. This proves both frames exist, not that their contents are identical.
+- **Contrast.** Pink text on dark surfaces was too weak (2.9 to 4.3 to 1, where 4.5 is the AA threshold), so its dark value became a lighter pink.
+- **When design and implementation disagree**, the mock won; a design flaw found in code review was fixed in the file first.
 
 ### The landing page
 
-**It is designed and documented, not built.** The two landing pages of the design file and the written notes exist. There is no marketing site, no route and no component for it in the repository, and the demo form's endpoint is described but does not exist. What follows describes a design.
+**The landing page is designed and documented, not built.** The two landing pages (light and dark) and the written notes exist. There is no marketing site, route or component in the repository, and the demo form's endpoint is described but does not exist. What follows describes a design.
 
-The **purpose** is to explain in one screen what YardPilot is and to push the visitor to **Book a demo**. The **audience** is the person who runs a vehicle yard (dealer groups, reconditioning lots, rental and fleet yards, impound and salvage lots), who judges a tool by whether it replaces radios, clipboards and spreadsheets. The page speaks to the manager who buys and to the porter who has to use it.
+Its purpose is to explain in one screen what YardPilot is and to push the visitor to **Book a demo**. The audience is the person who runs a vehicle yard (dealer groups, reconditioning lots, rental and fleet yards, impound and salvage lots), who judges a tool by whether it replaces radios, clipboards and spreadsheets. I started from the structure of two real fleet products. The first version copied only that structure and was plain, so the second gave it a point of view.
 
-I started from the structure of two real fleet products (a nav with a demo button, a hero, feature rows, a closing call to action). The first version copied only that structure and was plain, so the second gave it a point of view.
+The order of the home page is its argument. A header with the one pink **Book a demo** button leads to a hero ("Know where every car is. Before anyone asks."), then to the three questions every yard asks (where is the car, who is moving what, did the phone sync). A tour of the app, the board and the map follows, then a day in the yard from the 7:00 AM check-in to the evening summary, and the offline promise, the strongest one. It continues with a comparison against radios, clipboards and spreadsheets, a block per role, the objections answered, and a last "See your yard live in 30 minutes".
 
-The order of the home page is its argument:
-
-| # | Section | Why it is there |
-|---|---|---|
-| 1 | Header with **Book a demo** | The pink button is the one action of the site; Sign in is the only link into the product |
-| 2 | Hero: "Know where every car is. Before anyone asks." | One promise, two buttons, and the real Operations overview with floating cards |
-| 3 | The three questions every yard asks | Starts from the visitor's daily pain: where is the car, who is moving what, did the phone sync |
-| 4 | One platform, three ways to work the yard | The tour of the app, the board, the map and alerts, built from real screens |
-| 5 | A day in the yard | Six steps from the 7:00 AM check-in to the evening summary: the product as a story |
-| 6 | Offline first | The strongest promise: a lot with no signal is still a lot with no lost cars |
-| 7 | Radios, clipboards and spreadsheets, or YardPilot | Names the competitor the visitor really has, in seven rows |
-| 8 | Built for everyone who touches a car | One block per role |
-| 9 | Questions we hear | Removes objections before the call to action |
-| 10 | Closing band and footer | A last Book a demo: "See your yard live in 30 minutes" |
-
-The **tone of the copy** is short, plain and concrete, in the voice of the yard ("Three taps from the gate to the spot"). It is careful about what it does not claim: the three plans say "Talk to us" because no price was given, no customer count is claimed, and grey blocks mark the images and the customer story still to come.
-
-Visually, the site uses the pink as its primary colour, to set it apart from the navy product, with Inter and real product screens as imagery. Every desktop page has a dark twin. Below 1024 px the pages are one column, with the menu in a drawer and the home cut to the hero, the three questions, the tour and the closing band. The tablet version is a draft: the mobile page widened. There are 23 landing frames in all, the home, pricing, solutions, contact, demo, three product pages, about and resources, plus mobile twins.
+The copy is short and concrete, in the voice of the yard ("Three taps from the gate to the spot"). It is careful about what it does not claim: the three plans say "Talk to us" because no price was given, no customer count is claimed, and grey blocks mark the images and the customer story still to come. The site uses the pink as its primary colour, to set it apart from the navy product, with Inter and real product screens as imagery. Every desktop page has a dark twin, and below 1024 px the pages are one column. The tablet version is a draft, the mobile page widened. There are 23 landing frames in all.
 
 Known gaps: some pink pill labels on navy are weak in contrast, segment images, team photos and logos are not drawn, and a few detail cards use emoji as icons.
 
@@ -419,21 +341,19 @@ Known gaps: some pink pill labels on navy are weak in contrast, segment images, 
 ![Offline](/images/projects/yardpilot/landing/section-offline.webp)
 ![Comparison](/images/projects/yardpilot/landing/section-comparison.webp)
 
+The design is only half the story: the porter app is where it meets the yard, with a phone in one hand and often no signal.
+
 ## The porter app
 
-The porter app is the part of YardPilot that lives in a porter's pocket, on Android and iOS.
+This is the part of YardPilot that lives in a porter's pocket, on Android and iOS.
 
-A porter uses it to check a car in at the gate, take it to triage, move it where the office asks, and find any car in the yard.
+You will see what a porter does in a shift, how the app keeps working when the signal drops, how it is built and what is real today.
 
-It is a phone app because the work happens outdoors, on foot or behind the wheel, with one hand free and a yard that is mostly metal and concrete, where the signal comes and goes.
+It is a phone app because the work happens outdoors, on foot or behind the wheel, with one hand free, in a yard of metal and concrete where the signal comes and goes. Managers, dispatchers and admins use the office panel instead.
 
-So the app is built **offline first**: every change is saved on the phone first, with the time it happened, and uploaded later.
+### What a porter does in a shift
 
-The app is for porters only. Managers, dispatchers and admins use the office panel, which holds all the data the app shows and more.
-
-### A tour of the app by what the porter does
-
-The signed-in area has five tabs, in this order: **Map**, **Tasks**, **Check-in**, **Vehicles** and **Sync**.
+The signed-in area has five tabs: **Map**, **Tasks**, **Check-in**, **Vehicles** and **Sync**.
 
 Everything else (a step of a check-in, a step of a move, the profile, settings and help) opens as a full screen above the tabs.
 
@@ -453,15 +373,13 @@ Searching a VIN finds the car and centres the map on it, with its zone, row and 
 
 The map shows more as the porter zooms in: first the yard outline, then zones, streets, each spot, the cars and finally every spot number.
 
-The yard plan itself is drawn by the office in the panel, and the phone keeps a copy of the latest version, so the map still opens without signal.
+The office draws the yard plan in the panel, and the phone keeps a copy of the latest version, so the map still opens without signal.
 
 ![Sign in with the Employee ID](/images/projects/yardpilot/screens/app-sign-in.webp)
 ![The yard map with zones and occupancy](/images/projects/yardpilot/screens/app-yard-map.webp)
 ![A searched vehicle found on the map](/images/projects/yardpilot/screens/app-vehicle-found.webp)
 
-#### Check-in
-
-A car arrives at the gate.
+#### Checking a car in at the gate
 
 The Check-in tab lists today's check-ins and starts a new one in four steps, with a progress bar on every screen:
 
@@ -470,11 +388,11 @@ The Check-in tab lists today's check-ins and starts a new one in four steps, wit
 3. **Condition photos.** Four angles are required (front, rear, driver side, passenger side), plus any number of damages, each with its own photos.
 4. **Take it to triage.** The car goes to the triage area, and gets its spot later.
 
-The rules a porter meets: a **VIN cannot be in the yard twice**, so a VIN that is already there stops the check-in and asks what to do instead of creating a second record.
+A **VIN cannot be in the yard twice**, so a VIN that is already there stops the check-in and asks what to do instead of creating a second record.
 
-The VIN is decoded on the phone, so the first steps work with no signal.
+The phone decodes the VIN itself, so the first steps work with no signal.
 
-The check against the rest of the yard happens when the check-in uploads, and a duplicate found then goes to the office as an alert, never to the porter as a conflict screen.
+The check against the rest of the yard happens when the check-in uploads. A duplicate found then goes to the office as an alert, never to the porter as a conflict screen.
 
 Without signal, the last screen says the check-in is **saved on the phone** and will sync when the signal returns.
 
@@ -485,15 +403,13 @@ Without signal, the last screen says the check-in is **saved on the phone** and 
 ![Take the car to the triage area](/images/projects/yardpilot/screens/app-take-to-triage.webp)
 ![Check-in done, saved on the phone while offline](/images/projects/yardpilot/screens/app-check-in-saved-offline.webp)
 
-#### Tasks and moving a car
+#### Moving a car on a task
 
-The office sends the porter tasks, and in this version every task is a **Move**: take vehicle V from place A to place B, for a reason picked from a fixed list.
-
-A place is a spot (such as `C · R4 · S17`) or an area (triage, workshop, an exit area).
+The office sends the porter tasks. In this version every task is a **Move**: take vehicle V from place A to place B, for a reason picked from a fixed list. A place is a spot (such as `C · R4 · S17`) or an area (triage, workshop, an exit area).
 
 The Tasks tab sorts by due time, flags what is overdue, and filters by To do, Moves, To exit area and Done.
 
-A porter has **at most 5 open tasks** at a time (the design lets the office change that number, but the backend uses a fixed 5 today), and tasks are not sent to a porter whose phone is offline unless the office allows it.
+A porter has **at most 5 open tasks** at a time (the design lets the office change that number, but the backend uses a fixed 5 today). Tasks are not sent to a porter whose phone is offline unless the office allows it.
 
 Tapping Start walks the porter through the move:
 
@@ -507,7 +423,7 @@ Three things can go differently, and each has a rule.
 
 If the car is **not at its spot**, the porter scans nearby: when the VIN matches, the car's spot is corrected and the move goes on from there.
 
-If the car **cannot be found**, "Can't find it" asks for confirmation first, because the report reaches the office and the whole team; once confirmed, the car is marked **Not found**, its task is blocked and the porter goes back to the task list for the next one.
+If the car **cannot be found**, "Can't find it" asks for confirmation first, because the report reaches the office and the whole team. Once confirmed, the car is marked **Not found**, its task is blocked and the porter goes back to the task list for the next one.
 
 If the **destination spot is already taken**, "Spot taken" moves the porter to the next free spot.
 
@@ -534,15 +450,13 @@ Each step is saved on the phone when it happens, so the office learns what happe
 ![Move: walk to the car, pick up spot and destination](/images/projects/yardpilot/screens/app-move-go-to-vehicle.webp)
 ![Move: drive along the streets to the destination spot](/images/projects/yardpilot/screens/app-move-drive.webp)
 
-#### Finding vehicles
+#### Finding any car in the yard
 
 The Vehicles tab lists the cars in the yard with filters (all, in yard, in exit area, ready).
 
 A car opens to its zone, row and spot, where its keys are (in the key box on a hook, or with the vehicle), its movement history, **Update status** and **Find on map**.
 
-A porter can set only the statuses that describe what the porter did, such as parked.
-
-The later ones (in triage, in workshop, at auction, sold) are set by the server at the end of triage, a repair or an auction.
+A porter can set only the statuses that describe what the porter did, such as parked. The server sets the later ones (in triage, in workshop, at auction, sold) at the end of triage, a repair or an auction.
 
 Update status works with no signal too.
 
@@ -551,15 +465,9 @@ Update status works with no signal too.
 
 #### Sync, profile and help
 
-The Sync tab is where the offline design becomes visible: a status card (all synced, changes waiting, failed, or a newer map downloading), the version of the yard map kept on the phone, and the list of what is waiting or was sent today.
+The Sync tab is where the offline design becomes visible: a status card (all synced, changes waiting, failed, or a newer map downloading), the version of the yard map kept on the phone, and the list of what is waiting or was sent today. A change the server refused shows as failed, with a Try again button.
 
-A change the server refused shows as failed, with a Try again button.
-
-The profile has the porter's data and sign out, which warns when changes are still waiting to upload.
-
-Settings cover notifications, language, distance units, the default map view and the theme.
-
-The help area has a help center with articles, contact support, feedback, report a problem, about and the legal documents.
+The profile has the porter's data and sign out, which warns when changes are still waiting to upload. Settings cover notifications, language, distance units, the default map view and the theme. The help area has a help center with articles, contact support, feedback, report a problem, about and the legal documents.
 
 ![Sync tab while offline, with four changes queued](/images/projects/yardpilot/screens/app-sync-offline.webp)
 ![Sync tab with everything sent](/images/projects/yardpilot/screens/app-sync.webp)
@@ -567,41 +475,13 @@ The help area has a help center with articles, contact support, feedback, report
 ![Settings](/images/projects/yardpilot/screens/app-settings.webp)
 ![Help center](/images/projects/yardpilot/screens/app-help-center.webp)
 
-### Works without signal
+Every one of those actions can happen with no signal, and the next part shows how.
 
-A porter should be able to tap "I parked here" and move on, whatever the signal.
+### How the app keeps working without signal
 
-So the change is written on the phone first, stamped with the time the porter did it, and the screen confirms "Saved on this phone, it syncs when signal returns".
+A porter should be able to tap "I parked here" and move on, whatever the signal. So the app is built **offline first**: the change is written on the phone first, stamped with the time the porter did it, and the screen confirms "Saved on this phone, it syncs when signal returns".
 
-A **status chip** next to the avatar on every tab says where things stand: green **Synced**, yellow **Waiting** (with the number of changes), red when a change was refused, violet while something is going out.
-
-When the signal returns, the phone uploads the waiting changes by itself.
-
-```mermaid
-flowchart LR
-  A["Porter taps<br/>'I parked here'"] --> B["Saved on the phone<br/>with the time it happened"]
-  B --> C["Chip shows Waiting"]
-  C -->|"signal returns"| D["Uploaded to the server"]
-  D --> E["Chip shows Synced"]
-```
-
-The status chip moves between these states.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Synced
-  Synced --> Waiting: a change is saved on the phone
-  Waiting --> Waiting: no signal, nothing to send yet
-  Waiting --> Synced: the server confirms the changes
-  Waiting --> Retrying: the send fails (server error, timeout)
-  Retrying --> Waiting: the app waits, then tries again
-  Retrying --> Failed: the server refuses, with a reason
-  Failed --> Synced: the porter taps Try again and it goes through
-```
-
-These are the states behind the status chip and the Sync tab.
-
-A failed send is retried by itself, with growing pauses; only a refusal with a reason ends up as Failed and waits for the porter.
+A **status chip** next to the avatar on every tab says where things stand: green **Synced**, yellow **Waiting** (with the number of changes), red when a change was refused, violet while something is going out. When the signal returns, the phone uploads the waiting changes by itself.
 
 Here is a check-in made with no signal and uploaded later.
 
@@ -636,9 +516,23 @@ flowchart LR
   C --> E["Lists show the change<br/>before the server knows it"]
 ```
 
-The waiting list empties as the server confirms.
+The waiting list empties as the server confirms. The local records stay, so a task the porter just parked already looks parked in every list.
 
-The local records stay, so a task the porter just parked already looks parked in every list.
+The status chip moves between these states.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Synced
+  Synced --> Waiting: a change is saved on the phone
+  Waiting --> Waiting: no signal, nothing to send yet
+  Waiting --> Synced: the server confirms the changes
+  Waiting --> Retrying: the send fails (server error, timeout)
+  Retrying --> Waiting: the app waits, then tries again
+  Retrying --> Failed: the server refuses, with a reason
+  Failed --> Synced: the porter taps Try again and it goes through
+```
+
+A failed send is retried by itself, with growing pauses. Only a refusal with a reason ends up as Failed and waits for the porter.
 
 Two promises come with it.
 
@@ -648,13 +542,11 @@ Two promises come with it.
 
 The app sends only while it is open; a closed app uploads the next time it starts.
 
-### How it is built, at a glance
+That is the behaviour. Here is how the code is organised to deliver it.
 
-The app is split by feature (map, check-in, tasks, vehicles, sync and so on), and each feature has the same layers.
+### How the app is built
 
-Screens never reach the data directly, and the business rules do not depend on the phone's plugins, so a fake data source can be swapped for the real server in one place.
-
-Automated checks fail the build if a feature breaks that rule.
+The app is split by feature (map, check-in, tasks, vehicles, sync and so on), and each feature has the same layers. Screens never reach the data directly, and the business rules do not depend on the phone's plugins, so a fake data source can be swapped for the real server in one place. Automated checks fail the build if a feature breaks that rule.
 
 ```mermaid
 flowchart LR
@@ -665,7 +557,7 @@ flowchart LR
   W -.->|"plugs in"| A
 ```
 
-When something goes wrong, the app turns the technical error into a plain message for the porter.
+When something goes wrong, the app turns the technical error into a plain message for the porter, such as "No connection. Try again in a moment." or "Your session expired. Sign in again.".
 
 ```mermaid
 flowchart LR
@@ -674,26 +566,30 @@ flowchart LR
   RES --> B["Screen shows the state<br/>or the message"]
 ```
 
-Typical messages: "No connection. Try again in a moment.", "Your session expired. Sign in again.", "Employee ID or password is incorrect.", "Too many tries. The account is locked.".
+Other messages cover a wrong Employee ID or password ("Employee ID or password is incorrect.") and a locked account ("Too many tries. The account is locked."). With the app told, the last question is how much of it is real.
 
-### Status
+### What is real today and what is not
 
 The app is built and runs, but **it does not talk to the backend yet**.
 
-Every screen reads sample data bundled inside the app (a single happy-path day, fixed at 10 December 2026, 10:52 AM), and the part that sends changes is a stand-in that accepts everything.
+Every screen reads sample data bundled inside the app (a single happy-path day, fixed at 10 December 2026, 10:52 AM), and the part that sends changes is a stand-in that accepts everything. No task arrives from a server, and no photo, position or change reaches one.
 
-No task arrives from a server, and no photo, position or change reaches one.
+**Real**:
 
-| | State |
-| --- | --- |
-| The screens and flows described above | Real |
-| Saving changes on the phone, with their time, and the waiting-or-synced chip | Real |
-| The upload queue, retries and the Sync tab | Real, tested against the stand-in sender |
-| Map, scanning and camera | Real on the phone |
-| Sending to the server, receiving tasks, push alerts | Not built |
-| Photos uploaded, GPS positions sent | Not built (photos are not kept on disk yet, only their count) |
-| Sign in against real accounts | Not built; development runs open straight on the map |
-| Reading with no signal | Works only because the sample data is bundled; the app does not keep a copy of server data |
+- The screens and flows described above.
+- Saving changes on the phone, with their time, and the waiting-or-synced chip.
+- The upload queue, retries and the Sync tab, tested against the stand-in sender.
+- Map, scanning and camera, on the phone.
+
+**Not built**:
+
+- Sending to the server, receiving tasks and push alerts.
+- Photo upload and GPS positions (photos are not kept on disk yet, only their count).
+- Sign in against real accounts; development runs open straight on the map.
+
+Offline is proven for **writing**, not for **reading**. Reading with no signal works only because the sample data is bundled; the app does not keep a copy of server data.
+
+The part that decodes a VIN accepts any valid-looking VIN but only the few in the sample data come back with make and model. The new-task notification is a local one, started by a debug switch.
 
 Moving from the sample data to the real server is planned as a short path:
 
@@ -705,19 +601,11 @@ flowchart LR
   D --> E["Turn sign-in on"]
 ```
 
-The first steps swap one piece behind each screen and change no screen.
-
-The sending and the error handling are where the real work is.
-
-Offline is proven for **writing**, not for **reading**.
-
-The part that decodes a VIN accepts any valid-looking VIN but only the few in the sample data come back with make and model.
-
-The new-task notification is a local one, started by a debug switch.
+The first steps swap one piece behind each screen and change no screen. The sending and the error handling are where the real work is, and the first thing to fix is sending changes in the order they happened across all types.
 
 On quality, the app has about 1,600 automated tests and a pipeline that checks format, analysis and tests on every pull request (I counted the tests; I did not run the suite for this page).
 
-Putting the app on the real backend is the next milestone, and the first thing to fix is sending changes in the order they happened across all types.
+Putting the app on the real backend is the next milestone, and the office panel is the other half of that story.
 
 <details>
 <summary>All app screens (132)</summary>
@@ -888,42 +776,24 @@ Putting the app on the real backend is the next milestone, and the first thing t
 
 ## The office panel
 
-### What it is for
+The porters work one task at a time on a phone. The office needs the opposite view: the whole yard at once, and a place to turn what it sees into tasks. This section walks through that panel the way an office day goes.
 
-The office panel is where the people in the yard office see the whole yard at once and decide.
+### Who uses it
 
-Porters work on their phones, one task at a time.
+The panel is a **web app in Angular**, built for a desktop browser first, with tablet and phone layouts and a light and a dark theme. Porters do not sign in here, they use the phone app. Four office roles do:
 
-The office sees every zone, every porter and every vehicle on one screen, and turns what it sees into tasks.
-
-It is a **web panel in Angular**, built for a desktop browser first, with tablet and phone layouts and a light and a dark theme.
-
-Four roles use it:
-
-| Role | What they can do in the panel |
+| Role | What they can do |
 |---|---|
 | **Viewer** | Sees everything, changes nothing. |
-| **Dispatcher** | Creates, assigns and cancels tasks, manages vehicles, resolves alerts, edits and publishes the yard map, manages porters. Settings for security are read-only. |
-| **Yard manager** | Everything the dispatcher does, plus the team (invite people, change roles) and the security and sign-in settings. |
-| **Admin** | Everything the manager does, and can open any yard through a yard switcher. The admin also creates office users and resets passwords, since there is no self-service reset. |
+| **Dispatcher** | Runs tasks, vehicles, alerts, the yard map and the porters. Security settings are read-only. |
+| **Yard manager** | Everything the dispatcher does, plus the team and the security and sign-in settings. |
+| **Admin** | Everything the manager does, across any yard through a yard switcher. Also creates office users and resets passwords. |
 
-Porters, managers, dispatchers and viewers belong to one yard.
+Everyone but the admin belongs to one yard. The panel hides what a role cannot use, and the server enforces the same rules.
 
-Only the admin works across yards.
+### One day in the office, screen by screen
 
-The panel hides what a role cannot use, and the server enforces the same rules.
-
-Porters do not sign in here: they use the phone app.
-
-### A tour by area
-
-The sidebar has seven areas plus Settings and Account.
-
-Each area has one job: the overview only shows the live map, the numbers live in Insights, and the decisions live in Alerts.
-
-The screens below follow that order.
-
-In the carousel, use the **Desktop**, **Tablet** and **Phone** tabs to see the same screens at the three widths.
+The sidebar has seven areas, plus Settings and Account, and each has one job. The day below follows them in order. In the carousel, use the **Desktop**, **Tablet** and **Phone** tabs to see the same screens at the three widths.
 
 ![Sign in](/images/projects/yardpilot/web/sign-in.webp)
 ![Sign in (tablet)](/images/projects/yardpilot/web/tablet-sign-in.webp)
@@ -1124,81 +994,17 @@ In the carousel, use the **Desktop**, **Tablet** and **Phone** tabs to see the s
 ![Account and search: Search, no results](/images/projects/yardpilot/web/desktop-search-no-results.webp)
 ![Account and search: Keyboard shortcuts](/images/projects/yardpilot/web/desktop-account-keyboard-shortcuts.webp)
 
-#### Operations overview
+**See the yard.** The day starts on the overview, a live map: satellite imagery with the yard plan drawn over it. Zones are coloured by how full they are, porters move as markers, and task destinations and exit areas are marked. Clicking a zone opens its rows, free spots and latest vehicles. The office decides nothing here, it reads the yard. Porter positions arrive in batches, so each marker shows a last known position with its time, and a "Live" chip says whether updates are flowing.
 
-The home screen is a **live map of the yard**: satellite imagery with the yard plan drawn over it.
+**Decide who does what.** The dispatch board is where work is handed out. Tasks show as a board (Pending, Assigned, In progress, Done), a table, or vehicles by stage. A "Porters on shift" column lets the office assign a task by dropping its card on a porter. Tasks can go to a spot, an exit area, the workshop or the auction, and can be assigned in bulk, reassigned or cancelled. Two rules show on screen: a porter holds at most five open tasks, and tasks are not sent to offline porters unless a setting allows it.
 
-Zones are coloured by how full they are, porters appear as moving markers, and task destinations and exit areas are marked.
+**Find a vehicle.** The inventory lists every vehicle with a status chip, filters, a column chooser, CSV export and bulk status change. A vehicle is added by typing its 17-character VIN, which pre-fills the form, and the same VIN cannot be in the yard twice. Opening a vehicle shows its location, keys, check-in photos, movement history and tasks, with the actions "Create move task" and "Send to exit area".
 
-Clicking a zone opens a side panel with its rows, free spots and most recent vehicles; from close zoom, a spot panel shows the single spot.
+**Handle what went wrong.** Alerts hold the decisions: a car not found, a VIN already in the yard, an overdue task, an offline phone with changes waiting, a zone almost full. Each alert has a small map and a timeline, and the dispatcher can ask a porter to check, mark the car as found, or resolve it.
 
-A layers menu switches between satellite plus plan, satellite only and plan only.
+**Read the numbers.** Insights keeps the numbers apart from the map. Three tabs (Yard, Tasks, Porters), three ranges (today, 7 days, 30 days) and a zone filter show check-ins by hour, tasks finished on time versus late, occupancy by zone and days on the lot.
 
-The office decides nothing here by clicking; it reads the yard.
-
-Porter positions arrive in batches, so each marker shows a last known position with its time.
-
-A "Live" chip in the top bar says whether updates are flowing.
-
-#### Dispatch board
-
-This is where work is handed out.
-
-Tasks appear in three views: a **board** (Pending, Assigned, In progress, Done), a **table** with reason, route, porter and due time, and a **vehicles by stage** view.
-
-The board has an extra column, "Porters on shift": dropping a task card on a porter assigns it.
-
-The office can create a task to a spot, an exit area, the workshop or the auction, assign one or many tasks at once, reassign, cancel, and open a detail drawer.
-
-Visible rules: a porter holds at most five open tasks (the design makes it configurable, the backend uses a fixed five today), and tasks are not sent to offline porters unless a setting allows it.
-
-The "nearest" suggestion in the real backend picks the least loaded online porter, not the geographically nearest one.
-
-#### Vehicle inventory
-
-Every vehicle in the yard, with a status chip, filters, a column chooser, CSV export and bulk status change.
-
-The office adds, edits and removes vehicles.
-
-A vehicle is added by typing its 17-character VIN, which is decoded to pre-fill the form; a VIN cannot be in the yard twice.
-
-There is no external inventory feed.
-
-Opening a vehicle shows its location on a small map, keys, check-in photos, movement history and its tasks, with the actions "Create move task" and "Send to exit area".
-
-A printable **VIN tag** is designed with a QR code and a barcode; the real backend currently returns the tag as plain text.
-
-#### Alerts
-
-The decisions the office must take: a car not found, a VIN already in the yard, an overdue task, a phone offline with changes waiting, a zone almost full.
-
-Each alert has a small map and a timeline.
-
-The dispatcher can ask a porter to check, mark a car as found, or resolve the alert.
-
-Only field reports (a porter reporting a car not found) raise alerts for real; overdue, offline-phone and zone-full alerts exist only as seeded rows.
-
-#### Insights
-
-The numbers, kept apart from the map.
-
-Three tabs (Yard, Tasks, Porters), three ranges (today, 7 days, 30 days) and a zone filter.
-
-Cards and charts show check-ins by hour, tasks finished by hour on time versus late, occupancy by zone and days on the lot.
-
-#### Yard map editor
-
-The yard is drawn as **versions**.
-
-The editor works on a draft: zones, rows, spots, streets, gates, obstacles, no-parking areas, service areas and exit areas, with snapping, block fill, undo and redo.
-
-The draft is saved automatically and compared with the published version; nothing changes for the phones until someone presses **Publish**, which is blocked while the plan has errors such as overlapping zones.
-
-A published version never changes, so a task started on one version can finish on it.
-
-The editor is for desktop and landscape tablet only.
-
-The map editor's draft and publish flow, seen from the office:
+**Redraw the map.** When the yard changes, the editor draws it as **versions**. Zones, rows, spots, streets, gates, obstacles, no-parking areas, service areas and exit areas are edited on a draft, with snapping, block fill, undo and redo. The draft is saved automatically and compared with the published version. Publishing is blocked while the plan has errors, such as overlapping zones. A published version never changes, so a task started on one version can finish on it. The editor is for desktop and landscape tablet only.
 
 ```mermaid
 flowchart LR
@@ -1212,47 +1018,24 @@ flowchart LR
 
 Notice that phones keep the old version until the new one is published.
 
-#### Porters
-
-The roster with each porter's status, current task, last sync and the number of changes not yet uploaded from their phone.
-
-A drawer shows one porter.
-
-The office can add, edit and remove porters and reset a password.
-
-#### Settings and account
-
-Settings has five pages: yard, tasks and alerts (due defaults, open tasks per porter, thresholds), notifications, team and security, each with a bar to save or discard.
-
-Team and security are limited to the yard manager and the admin.
-
-Account holds the profile (with the theme choice), help and keyboard shortcuts.
-
-Search, the notifications panel and the profile menu open from the top bar, and sign-in has states for a locked account, offline and an expired session.
+**Manage the team.** The porters page is the roster: status, current task, last sync and the changes still waiting on each phone. The office can add, edit and remove porters and reset a password. Settings has five pages (yard, tasks and alerts, notifications, team, security), and the last two are limited to the yard manager and the admin. Search, notifications and the profile menu open from the top bar.
 
 ### Three widths, two themes
 
 | | Desktop (from 1280 px) | Tablet (768 to 1279) | Phone (up to 767) |
 |---|---|---|---|
 | Navigation | Sidebar, always open | Icon rail | Top bar with menu, search and bell |
-| Detail panels | Side panel next to the content | Opens over the content with a scrim | Full-screen page with a back button |
+| Detail panels | Side panel next to the content | Opens over the content | Full-screen page with a back button |
 | Tables | Full grid | Fewer columns | Cards |
-| Dispatch board | Four columns plus porters | Two columns, scroll sideways | One column at a time, in tabs |
 | Map editor | Full editor | Landscape only | Read-only map and a notice |
 
-Everything is designed in a **light and a dark theme** with the same layout; the carousel shows the dark version when the blog is in dark mode.
+Everything is designed in a **light and a dark theme** with the same layout. The carousel shows the dark version when the blog is in dark mode.
 
-### Status
+### What runs today
 
-The panel is **built**: every area has a page, in three widths and two themes.
+The panel is **built**: every area has a page, in three widths and two themes. By default it runs on **sample data**, where any password signs in and changes are forgotten on reload. It can be pointed at the real backend, but it has **not been run against that backend as a whole**, and some services answer with seeded or simplified data (occupancy, insights, notifications). Only field reports create real alerts, and the other alert types are seeded. Photo upload and single sign-on are simulated, and the real backend has no live publisher yet, so live updates only play back recorded events in sample mode. The panel is covered by about 1,900 automated unit tests, plus browser tests that open every area at three widths and check that nothing overlaps or is cut off.
 
-By default it runs on **sample data**, where any password signs in and changes are forgotten on reload.
-
-It can be pointed at the real backend, but it has **not been run against that backend as a whole**, and some services answer with seeded or simplified data (occupancy, insights, notifications).
-
-The panel is built against one written contract of the API, which is also the source of the sample data and of the code that talks to the server.
-
-Notice that the same screens run on sample data or on the real backend, and that the build fails if the client drifts from the contract.
+The panel is built against one written API contract, which also feeds the sample data.
 
 ```mermaid
 flowchart LR
@@ -1265,27 +1048,17 @@ flowchart LR
   CI["Automated check"] -->|"fails if the client differs"| G
 ```
 
-The live updates are a complete client, shown in sample mode by replaying 14 recorded events; the real backend has **no live publisher yet**, so no events arrive in real mode.
-
-Only field reports create real alerts; the overdue, offline-phone and full-zone alerts are seeded.
-
-Photos are not uploaded to a store, single sign-on is simulated, and the panel does not refresh sessions yet.
-
-Without a Google Maps key the plan is drawn on a plain background.
-
-The panel is covered by about 1,900 automated unit tests, plus browser tests that open every area at three widths and check that nothing overlaps or is cut off.
+Notice that the same screens run on sample data or on the real backend, and that the build fails if the client drifts from the contract. That contract is where the next section starts.
 
 ## Behind the scenes: backend, data and status
 
-This part is for the reader who wants to know what stands behind the screens: what the server does, what it keeps, and how much of it is real today.
+This part opens the hood. It shows what the server does, what it stores and, most useful of all, how much of it is real today.
 
 The short version: the server and its databases exist and answer every question the contract describes, but the phone app and the office panel are not yet wired to them end to end.
 
-### The backend in plain words
+### The backend: five small services behind one door
 
-The backend is **five small services behind one address**.
-
-The app and the panel only ever talk to that single entry point, which forwards each request to the service that owns the answer.
+The app and the panel talk to a single entry point, and it forwards each request to the service that owns the answer.
 
 | Service | What it is responsible for |
 |---|---|
@@ -1315,73 +1088,17 @@ flowchart LR
   OP -.-> S3["Photo storage, planned"]
 ```
 
-Notice that each service has its own data, and that the solid lines are what runs today.
+Each service has its own data, and the solid lines are what runs today. The only call between services is the dashed one to Identity, where the others fetch the public key that checks sign-in tokens. The other two dashed lines are planned.
 
-The only call between services is the dashed one: the others ask Identity for its public key to check sign-in tokens.
+I split the services by who owns which facts, and no service may read another's data.
 
-The two other dashed lines are planned, not built.
+The one exception to a clean split is Operations: everything a phone's batch of changes touches (vehicles, tasks, alerts, spots) lives together, so the batch can be saved as one unit.
 
-**The decision: split by who owns which facts.**
+The split has a cost. For a single yard it is debatable: five programs to run on a laptop, copies of shared facts that can drift apart (Operations keeps its own copy of the map), and glue between services that is not built yet. One service with five modules would have been simpler.
 
-The project's architecture gave each service its own data, and nobody else may read or change it.
+#### Three jobs, as the backend sees them
 
-The one exception to a clean split is Operations: everything a phone's batch of changes touches (vehicles, tasks, alerts, spots) lives together, so that batch could be saved as one unit.
-
-The only call between services today is the others fetching the public key from Identity to check sign-in tokens.
-
-The cost is honest and the project's own verdict is that the split is debatable for a single yard: five programs to run on a laptop, copies of shared facts that can drift apart (Operations keeps its own copy of the map, for example), and the glue between services that is not built yet.
-
-A single service with five modules would have been simpler.
-
-### The contract comes first
-
-Before any code, the project wrote **one API contract** that describes everything the app and the panel can ask the server: **124 operations**, each with its inputs, its answers, its errors and who may call it.
-
-It also records which operations belong to the panel only (90), to the app only (13) and to both (21), and which office roles may use each one.
-
-From that single file the project produced everything else.
-
-The app and the panel were built against **sample data** generated from the contract (one scenario: a yard in Orlando on one December afternoon, with its map, vehicles, porters, tasks and alerts that agree with each other), and the server's interfaces were generated from the same file.
-
-Because the three parts share one file, a change to the contract breaks the build of whoever has not caught up, instead of surfacing as a bug in production.
-
-What the sample data and the checks give:
-
-- **A working demo before a server existed.** The app and the panel ran fully on the sample scenario.
-- **A check that the samples are valid.** Every sample answer is verified against the contract, and the answers are checked against each other (the same zone shows the same figures everywhere).
-- **A server that cannot drift quietly.** Routing to the five services is generated from the contract, and the pipeline fails if the committed copy differs.
-
-The contract is still called a proposal, and a running list of what the panel needed that it does not give yet is kept (about thirty items, mostly map details, settings and a few missing fields).
-
-```mermaid
-flowchart LR
-  C["The API contract"] --> B["Sample-data builder"]
-  B --> M["Sample answers: 124 operations"]
-  M --> V["Validator"]
-  C --> V
-  M --> A["Phone app: fake data sources"]
-  M --> W["Panel: development stand-in server"]
-  C --> N["Panel: generated types"]
-  C --> K["Server: generated interfaces"]
-  K --> S["The five services"]
-```
-
-Notice that the contract is the only hand-written source: the sample answers, the panel's types and the server's interfaces are all derived from it, and the validator checks the samples against it.
-
-| Area | What it covers |
-|---|---|
-| **Identity** | Signing in, sessions, my profile, security settings, the office team, support requests from the sign-in screen |
-| **Yard and map** | The yard, its published map, the map editor with draft, validation and publish, yard settings |
-| **Vehicles and tasks** | Check-in lookups, vehicles and their history, tasks (create, assign, cancel), alerts, porters, spots and occupancy |
-| **Sync from the phone** | The device's changes, pulling what changed on the server, position and heartbeat from each device |
-| **Notifications and live updates** | The office user's notifications and a live channel with 17 kinds of event |
-| **Insights** | The yard, tasks and porters tabs and the CSV export |
-
-#### Three flows, as the backend sees them
-
-The first flow is a porter's phone sending what it did while offline.
-
-Notice that each change carries its own identifier, so a repeat of the same change gets the first answer back instead of being applied twice, and that a change can end as applied, applied with an alert, or failed.
+The first is a porter's phone sending what it did while offline. Each change carries its own identifier, so a repeat gets the first answer back instead of being applied twice, and a change ends as applied, applied with an alert, or failed.
 
 ```mermaid
 sequenceDiagram
@@ -1402,11 +1119,7 @@ sequenceDiagram
   O-->>P: One result per change: applied, applied with alert, or failed
 ```
 
-The second flow is a dispatcher creating a task and assigning it.
-
-Notice the rules a user can see: the vehicle must exist and have no open task, and a porter who is offline or already has 5 open tasks is refused.
-
-Assigning "the nearest porter" actually picks the least loaded one.
+The second is a dispatcher creating a task and assigning it. The vehicle must exist and have no open task, and a porter who is offline or already has 5 open tasks is refused. Assigning "the nearest porter" actually picks the least loaded one.
 
 ```mermaid
 sequenceDiagram
@@ -1425,11 +1138,7 @@ sequenceDiagram
   O-->>W: Task assigned, or refused if no porter is available
 ```
 
-The third flow is a manager publishing a new map.
-
-Notice that the draft is checked twice, that a draft based on an old version is refused, and that publishing is one all-or-nothing step: the new version, its rollout record and an event for later are saved together, then the draft is deleted.
-
-Nobody reads that event yet, so phones are not told.
+The third is a manager publishing a new map. The draft is checked twice, a draft based on an old version is refused, and publishing is one all-or-nothing step: the new version, its rollout record and an event for later are saved together, then the draft is deleted. Nobody reads that event yet, so phones are not told.
 
 ```mermaid
 sequenceDiagram
@@ -1447,9 +1156,38 @@ sequenceDiagram
   Y-->>W: Version 215 published
 ```
 
-### The data in plain language
+### The contract comes first
 
-The system keeps a small set of things, and the diagram shows the main ones.
+Before any code, I wrote **one API contract** that describes everything the app and the panel can ask the server: **124 operations**, each with its inputs, answers, errors and who may call it. It covers sign-in, the yard and its map, vehicles and tasks, sync from the phone, notifications with a live channel of 17 event kinds, and the analytics tabs. It also records which operations belong to the panel only (90), to the app only (13) and to both (21), and which office roles may use each one.
+
+Everything else comes from that file. The app and the panel were built against **sample data** generated from it: one scenario, a yard in Orlando on one December afternoon, with a map, vehicles, porters, tasks and alerts that agree with each other. The server's interfaces are generated from the same file.
+
+Because the three parts share one file, a change to the contract breaks the build of whoever has not caught up, instead of surfacing as a bug in production. That gives three things:
+
+- **A working demo before a server existed.** The app and the panel ran fully on the sample scenario.
+- **Valid samples.** Every sample answer is checked against the contract and against the other answers (the same zone shows the same figures everywhere).
+- **A server that cannot drift quietly.** Routing to the five services is generated from the contract, and the pipeline fails if the committed copy differs.
+
+The contract is still a proposal. A running list of what the panel needed and the contract does not give yet has about thirty items, mostly map details, settings and a few missing fields.
+
+```mermaid
+flowchart LR
+  C["The API contract"] --> B["Sample-data builder"]
+  B --> M["Sample answers: 124 operations"]
+  M --> V["Validator"]
+  C --> V
+  M --> A["Phone app: fake data sources"]
+  M --> W["Panel: development stand-in server"]
+  C --> N["Panel: generated types"]
+  C --> K["Server: generated interfaces"]
+  K --> S["The five services"]
+```
+
+The contract is the only hand-written source: the sample answers, the panel's types and the server's interfaces are derived from it, and the validator checks the samples against it.
+
+### The data: one database per service
+
+The system keeps a small set of things: yards, zones, spots, vehicles, porters, tasks, alerts and devices. Around them sit the map versions a yard publishes (phones download the current one) and the sync changes phones send, each stored with its result so a repeat is recognised.
 
 ```mermaid
 erDiagram
@@ -1463,35 +1201,19 @@ erDiagram
     PORTER ||--o{ DEVICE : carries
 ```
 
-A **yard** has zones, a **zone** has spots, and a **vehicle** sits in a spot.
+A yard has zones, a zone has spots, and a vehicle sits in a spot. A task moves one vehicle and belongs to one porter. An alert says something is wrong with a vehicle or a task, and a device is the phone a porter carries.
 
-A **task** moves one vehicle and belongs to one porter, an **alert** says something is wrong with a vehicle or a task, and a **device** is the phone a porter carries.
+Each service has its own database and its own login, and the database server refuses a connection to any other service's database. A foreign key never crosses databases, so a few facts are copied and linked by agreement instead (Operations keeps its own yard record).
 
-Around them are the **map versions** the yard publishes (the phones download the current one) and the **sync changes** that phones send, each recorded with its result so a repeat is recognised.
+A vehicle's place on the map is stored as real map shapes: each zone and each spot is a polygon in real-world coordinates, with a center point. That is why one record can be drawn on the satellite map and also answer "which spot is this".
 
-Two rules the database itself refuses: a VIN cannot be in the same yard twice, and an email or Employee ID cannot be used twice.
-
-**One database per service** is a decision with a visible price.
-
-Each service has its own database and its own login, and the database server refuses a connection to any other service's database.
-
-A foreign key never crosses databases, so a few facts are copied (Operations keeps its own yard record) and linked by agreement instead of by key.
-
-A vehicle's place on the map is stored as real map shapes: each zone and each spot is a polygon in real-world coordinates, with a center point.
-
-That is why the same record can be drawn on the satellite map and answer "which spot is this".
+The database itself refuses a few things: a VIN twice in one yard, an email or Employee ID used twice, a second map draft for one yard.
 
 #### The model, service by service
 
-Each diagram below is one service's database, with the columns that help a reader understand the model.
+One diagram per service, with the columns that explain the model.
 
-Notice what each database refuses by itself: a duplicate email, a second VIN in a yard, a second map draft for one yard.
-
-**Identity.**
-
-People are accounts, either office users or porters, tied to the yards they may open.
-
-Sessions keep only a hash of the token, and the sign-in history and lockout counters stay private to this service.
+**Identity.** Accounts, office users or porters, tied to the yards they may open. Sessions keep only a hash of the token.
 
 ```mermaid
 erDiagram
@@ -1523,9 +1245,7 @@ erDiagram
     }
 ```
 
-**Yard.**
-
-The yard keeps its published map versions, the history, how many phones have updated to each one, and at most one draft.
+**Yard.** Published map versions, how many phones have updated to each, and at most one draft.
 
 ```mermaid
 erDiagram
@@ -1553,11 +1273,7 @@ erDiagram
     }
 ```
 
-**Operations.**
-
-This is the daily work, and the only place that stores map shapes.
-
-Notice the history rows (damages, task activity, alert timeline): nothing is overwritten without a trace.
+**Operations.** The daily work, and the only place that stores map shapes. The history tables (damages, task activity, alert timeline) mean nothing is overwritten without a trace.
 
 ```mermaid
 erDiagram
@@ -1603,9 +1319,7 @@ erDiagram
     }
 ```
 
-**Notify and Insights.**
-
-These two are the smallest: notifications per recipient, and one stored set of numbers per analytics tab.
+**Notify and Insights.** The smallest two: notifications per recipient, and one stored set of numbers per analytics tab.
 
 ```mermaid
 erDiagram
@@ -1636,11 +1350,11 @@ flowchart TB
   CHK["Database checker"] -->|"names, no edits to old migrations, applies to a fresh server"| MIG
 ```
 
-Notice that the migrations are the only way the structure changes, and that a migration that already ran is never edited: a change is a new one.
+Migrations are the only way the structure changes, and one that already ran is never edited: a change is a new one. Every database also has two outbox tables for events, though nothing reads them yet.
 
-Every database also has the two outbox tables for events, even though nothing reads them yet.
+### What is real today
 
-### What is real, what is sample data, what is missing
+This table is the one place that says what is working, what runs on sample data, what is only designed and what is planned.
 
 | Part | Working | Sample data | Designed only | Planned |
 |---|---|---|---|---|
@@ -1651,25 +1365,21 @@ Every database also has the two outbox tables for events, even though nothing re
 | **Landing page** | Nothing is built | | The full page and product pages | Build and publish |
 | **CI** | Pipelines for app, panel, backend and database on every pull request, and an Android release | | | |
 
-Some details a careful reader should know:
+Four details that matter:
 
 - **Alerts.** Only field reports from the phone create alerts (car not found, found elsewhere, spot taken, VIN already in the yard). Overdue tasks, offline phones and full zones appear only as seeded rows.
-- **Assignment.** The backend gives a task to the least loaded porter, not the nearest one.
 - **Sync.** A batch of changes from the phone is not saved as one unit, and the rule "the phone wins once the porter touched a record" is decided but not implemented on the server.
-- **VIN tag.** The backend returns a simple label with the code and the VIN as text; the QR code and barcode are only in the design.
+- **VIN tag.** The backend returns a simple label with the code and the VIN as text. The QR code and barcode are only in the design.
 - **Wiring.** The parts are **not connected end to end**: a change on the phone does not reach the panel, a task does not reach a phone, and a map publish does not reach the phones.
 
-What a demo can truthfully show: the panel on the sample scenario, the panel against the real services (the strongest honest demo), the phone on the sample scenario, and the server alone with its tests.
+So the strongest demo today is the panel against the real services. The phone on the sample scenario and the server alone with its tests also stand on their own.
 
 ### Quality
 
-- **Backend:** 77 integration tests run against a real PostGIS in a container, not an in-memory stand-in, with test names that state behaviour ("a zone that still has cars cannot be deleted").
-- **App:** about 1,600 automated tests, run in both light and dark themes.
-- **Panel:** about 1,900 unit and component tests, plus browser tests that look for overlapping elements and clipped text at desktop, tablet and phone widths.
-- **No test crosses two parts.** A phone payload is never sent to the real server in a test, which is the missing proof.
-- **Pipelines on every pull request:** one each for the app, the panel, the backend and the database. They check formatting, types, tests and a production build, confirm that generated files match the contract, scan for leaked secrets and vulnerable dependencies, and apply every database migration to a fresh database. A separate pipeline builds the Android release. Every gate runs to the end, so the pull request comment lists all failures at once.
-- **Architecture rules checked by scripts:** the app's domain layer cannot depend on the screen layer, no feature of the panel imports another feature, and a migration that has already run cannot be edited. People forget, and a script does not.
-- **Not everything planned is built.** Some ideas exist only as proposals, and the status table above is the check.
+- **Backend:** 77 integration tests run against a real PostGIS in a container, not an in-memory stand-in.
+- **App and panel:** about 1,600 and 1,900 automated tests. The panel also has browser tests that look for overlapping elements and clipped text at desktop, tablet and phone widths.
+- **No test crosses two parts.** A phone payload is never sent to the real server in a test, and that is the missing proof.
+- **Scripts guard the rules.** Pipelines run on every pull request, check that generated files match the contract and apply every migration to a fresh database. Architecture rules (no screen imports in the app's domain, no panel feature importing another, no edits to a migration that ran) are checked by script, because people forget and a script does not.
 
 ```mermaid
 flowchart LR
@@ -1688,7 +1398,7 @@ flowchart LR
   A --> G["GitHub release"]
 ```
 
-Notice that the comment is posted by a separate step, so the code of a pull request never gets write access.
+The pull request comment is posted by a separate step, so the code of a pull request never gets write access.
 
 ### What comes next
 

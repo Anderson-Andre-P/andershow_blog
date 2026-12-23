@@ -16,35 +16,27 @@ linkGithub: "https://github.com/Anderson-Andre-P/YardPilot"
 
 ## Visão geral
 
-O YardPilot gerencia **os veículos de um pátio**: um app de celular para os manobristas que dão entrada nos carros e os movimentam, e um painel web para o escritório, que distribui tarefas e acompanha o pátio ao vivo. Todo carro é sempre encontrável e toda movimentação fica registrada.
+O YardPilot gerencia **os veículos de um pátio**. Um app de celular ajuda os manobristas que dão entrada nos carros e os movimentam, e um painel web permite que o escritório distribua tarefas e acompanhe o pátio ao vivo. Todo carro é sempre encontrável e toda movimentação fica registrada.
 
-É um projeto grande, com todas as partes de um produto de verdade: um app mobile, um painel web, um backend, bancos de dados, um contrato de API, uma landing page e o design por trás de tudo isso. Foi inspirado na empresa AutoNation. É um projeto independente de portfólio, sem nenhuma ligação com essa empresa.
+É um produto inteiro, não uma tela isolada: um app Flutter, um painel Angular, cinco serviços Kotlin sobre PostgreSQL com PostGIS, um contrato OpenAPI que todos compartilham, uma landing page e o design por trás de tudo. Foi inspirado na empresa AutoNation. É um projeto independente de portfólio, sem nenhuma ligação com essa empresa.
 
-**Também fui responsável pelo design de UI e UX.** O design do app, do painel e da landing page, em claro e escuro, vem antes do contrato da API e do código: as telas dizem o que o produto precisa fazer, o contrato é escrito a partir delas e as três implementações são construídas em cima desse contrato.
+**Também fui responsável pelo design de UI e UX.** Desenhei todas as telas do app, do painel e da landing page, em claro e escuro, antes de escrever o contrato da API e o código. As telas dizem o que o produto precisa fazer, o contrato é escrito a partir delas e as três implementações são construídas em cima desse contrato.
 
-**Em resumo**
+### O que ele faz
 
-- **Partes:** um app Flutter para Android e iOS, um painel Angular para o escritório, cinco serviços Kotlin sobre PostgreSQL com PostGIS, um contrato OpenAPI e uma landing page (desenhada, não construída).
-- **O contrato:** 124 operações em 98 caminhos, em 19 tags, com 216 schemas. O app, o painel e o backend são construídos em cima desse mesmo arquivo.
-- **O design:** um arquivo de design com o Design System, o app, o painel nas larguras desktop, tablet e celular e a landing page, tudo em claro e escuro.
-- **Offline first:** o app salva toda mudança primeiro no celular, com a hora em que aconteceu, e envia depois em lotes.
-- **Qualidade:** testes automatizados em todas as partes, incluindo testes de integração contra um banco de verdade, e pipelines que rodam a cada mudança.
-
-**Status, com honestidade.** Todas as partes existem e são testadas isoladamente, mas as partes **ainda não estão ligadas de ponta a ponta**. O app roda em repositórios falsos que leem dados mock embutidos, o painel roda em mocks por padrão e pode ser apontado para os serviços reais, e o backend implementa as 124 operações, com algumas respostas preenchidas por seed ou simplificadas, sem push, sem publicador ao vivo e sem armazenamento de objetos. Nenhum teste atravessa duas partes. O objetivo deste estudo de caso é mostrar como o sistema foi projetado e construído, e ser exato sobre o que roda hoje.
-
-### O que o produto faz
-
-O que o produto foi desenhado para fazer (o status acima diz quais partes rodam hoje):
-
-- **Check-in:** o manobrista escaneia o VIN, confirma o veículo, tira as fotos da condição e o veículo é registrado. Cada veículo tem uma etiqueta de VIN no design (QR code e código de barras); o backend devolve um SVG simples com o código da etiqueta e o VIN em texto.
+- **Check-in:** o manobrista escaneia o VIN, confirma o veículo e tira as fotos da condição. O carro vai para a área de triagem.
 - **Tarefas:** o escritório cria tarefas de movimentação e as atribui aos manobristas, que as veem no celular e as cumprem passo a passo.
-- **Pátio ao vivo:** um mapa de satélite com zonas, fileiras, vagas e ocupação, e os manobristas sobre ele (em mocks; o backend real não envia eventos ao vivo).
+- **Pátio ao vivo:** um mapa de satélite com zonas, fileiras, vagas e ocupação, e os manobristas sobre ele.
 - **Offline first:** o app continua funcionando sem sinal, e nada se perde.
-- **Alertas:** carro não encontrado, carro achado em outro lugar, vaga ocupada e VIN já no pátio (gerados pelas mudanças do celular), além de tarefas atrasadas, celulares offline e zonas cheias no design e nos dados de exemplo, decididos pelo escritório.
+- **Alertas:** um carro não encontrado, uma vaga ocupada, um VIN que já está no pátio e outros, para o escritório decidir.
+
+### Onde ele está hoje
+
+Todas as partes existem e são testadas isoladamente, mas as partes **ainda não estão ligadas de ponta a ponta**. O app roda em dados de exemplo, o painel roda em dados de exemplo por padrão e pode ser apontado para o backend de verdade, e o backend implementa as 124 operações do contrato, com algumas respostas populadas. Digo isso logo no início porque este estudo de caso é sobre como o sistema foi projetado e construído, e quero ser exato sobre o que roda hoje.
 
 ### Como ler este estudo de caso
 
-- [Produto e decisões](#produto): o problema, as pessoas, a vida de um veículo e o que o produto deliberadamente não faz.
+- [Produto](#produto): o problema, as pessoas, a vida de um veículo e o que o produto deliberadamente não faz.
 - [Design de UI e UX](#design-de-ui-e-ux): o design de UI e UX, o Design System e a landing page.
 - [O app do manobrista](#o-app-do-manobrista): o que o manobrista faz e como funciona sem sinal.
 - [O painel do escritório](#o-painel-do-escritório): como o escritório vê o pátio e decide, em três larguras de tela.
@@ -52,31 +44,31 @@ O que o produto foi desenhado para fazer (o status acima diz quais partes rodam 
 
 ## Produto
 
-Esta parte explica para que serve o YardPilot, quem o usa, como um veículo e uma tarefa passam por ele e as decisões que tomei ao construí-lo. As afirmações de status seguem o código e o README da raiz de 2026-12-22: todas as partes existem, mas ainda não estão ligadas de ponta a ponta.
+Esta seção mostra para que serve o YardPilot, quem o usa e como um carro passa pelo pátio. Ao final, você consegue acompanhar um veículo do portão até a saída. As afirmações de status seguem o código e o README da raiz de 2026-12-22: todas as partes existem, mas ainda não estão ligadas de ponta a ponta.
 
-### O problema e as pessoas
+### O problema e as pessoas para quem ele serve
 
 Um pátio de veículos recebe centenas ou milhares de carros, estaciona cada um em zonas, fileiras e vagas, move os carros de lugar e despacha cada um por uma área de saída. A falha comum é simples: ninguém sabe exatamente onde um carro está, quem o está movendo ou por que ele não se moveu.
 
-O objetivo da visão geral do produto é que **todo carro seja sempre encontrável e toda movimentação fique registrada**. O manobrista vai direto a qualquer carro, o escritório sabe onde cada carro está e quem trabalha nele, e o trabalho sai no prazo.
+O objetivo é que **todo carro seja sempre encontrável e toda movimentação fique registrada**. O manobrista vai direto a qualquer carro, o escritório sabe onde cada carro está e quem trabalha nele, e o trabalho sai no prazo.
 
 O YardPilot é um projeto full-stack de portfólio, **inspirado** na varejista de veículos AutoNation. Não tem relação com a empresa e não copia nada dela. A inspiração é só o tipo de operação: um grande pátio de carros com pessoas dirigindo-os de um lado para outro.
 
-Há três tipos de pessoa, em dois produtos que compartilham os mesmos dados.
+Três tipos de pessoa usam dois produtos que compartilham os mesmos dados.
 
 | Pessoa | Usa | O que pode fazer |
 |---|---|---|
-| **Manobrista** | O app de celular (Android e iOS) | Dar entrada em veículos, executar tarefas de Move (inclusive até uma área de saída), atualizar o status de um veículo, relatar problemas, encontrar qualquer carro, trabalhar sem sinal. Cada permissão pode ser ligada ou desligada por manobrista |
-| **Despachante ou usuário do escritório** | O painel do escritório (navegador desktop primeiro) | Ver o pátio ao vivo, criar e atribuir tarefas, tratar alertas, gerenciar veículos, editar o mapa do pátio. O **gerente do pátio** também gerencia a equipe e a segurança e é o único papel que convida pessoas. O **visualizador** vê tudo e não altera nada |
-| **Admin** | O painel do escritório | Cria e edita usuários do escritório e manobristas, redefine senhas e pode abrir qualquer pátio. Todos os outros pertencem a um único pátio |
+| **Manobrista** | O app de celular (Android e iOS) | Dar entrada em veículos, executar tarefas de Move, atualizar um status, relatar problemas, encontrar qualquer carro, trabalhar sem sinal. Cada permissão pode ser ligada ou desligada por manobrista |
+| **Despachante ou usuário do escritório** | O painel do escritório (navegador desktop primeiro) | Ver o pátio ao vivo, criar e atribuir tarefas, tratar alertas, gerenciar veículos, editar o mapa do pátio. O **gerente do pátio** também gerencia a equipe e é o único papel que convida pessoas. O **visualizador** vê tudo e não altera nada |
+| **Admin** | O painel do escritório | Cria e edita usuários e manobristas, redefine senhas, abre qualquer pátio. Todos os outros pertencem a um único pátio |
 
 Decidi que **o app de celular é só para manobristas**. Os outros papéis planejam e acompanham, e o painel já tem todos os dados que o app mostra. Assim há um único usuário para quem desenhar o app. O custo é que um gerente no pátio nem consegue olhar o app.
 
 Manobristas entram com o ID de funcionário e usuários do escritório com o e-mail de trabalho. Não há redefinição de senha por conta própria: o admin redefine as senhas pelo painel.
 
-### A ideia
+### A ideia em uma imagem
 
-Em uma frase: **um registro vivo e compartilhado de onde cada veículo está, mantido por quem os move, com um celular que nunca para de funcionar.**
+O produto em uma frase: **um registro vivo e compartilhado de onde cada veículo está, mantido por quem os move, com um celular que nunca para de funcionar.**
 
 ```mermaid
 flowchart LR
@@ -94,11 +86,9 @@ flowchart LR
   C -. "define" .-> GW
 ```
 
-Repare que o app e o painel falam com um só endereço, e o trabalho por trás é dividido em cinco serviços. As linhas pontilhadas são o contrato que todos seguem e a mensageria, que está planejada e ainda não é usada. Para facilitar a leitura o diagrama desenha um banco só; na prática cada serviço tem o seu.
+Repare que o app e o painel falam com um só endereço, e o trabalho por trás é dividido em cinco serviços (identity, yard, operations, notify, insights), cada um com seu banco. O diagrama desenha um banco só para facilitar a leitura. As linhas pontilhadas são o contrato da API, que o app, o painel e o backend seguem, e a mensageria, que está planejada e ainda não é usada.
 
-O **contrato** fica ao lado do sistema de propósito: ele diz o que a API é, e o app, o painel e o backend o seguem. O backend são cinco serviços (identity, yard, operations, notify, insights), cada um com seu banco, atrás de um único endereço.
-
-### A vida de um veículo
+### Como um veículo passa pelo pátio
 
 Um veículo tem um status por vez. As pessoas definem seis deles: Esperado, No pátio, Na área de saída, Pronto para sair, Não encontrado e Removido. Só o servidor define os demais, que pertencem às áreas de triagem, oficina e leilão que um pátio pode definir. Uma entrada nova termina na **área de triagem**, não direto numa vaga.
 
@@ -117,7 +107,7 @@ stateDiagram-v2
   Removido --> [*]
 ```
 
-A saída da triagem é uma simulação projetada: o servidor deveria encerrar a triagem após um temporizador. Nada roda esse temporizador hoje, então o carro fica na triagem até o escritório movê-lo. Selos como "tarefa aberta" ou "mais de 21 dias" são derivados, não armazenados.
+Repare nos dois caminhos de saída, por uma área de saída ou direto de uma vaga, e que Não encontrado sempre volta para No pátio. A saída da triagem é uma simulação projetada: o servidor deveria encerrar a triagem após um temporizador. Nada roda esse temporizador hoje, então o carro fica na triagem até o escritório movê-lo. Selos como "tarefa aberta" ou "mais de 21 dias" são derivados, não armazenados.
 
 ### Um dia no pátio
 
@@ -136,7 +126,7 @@ sequenceDiagram
   S-->>D: Tarefa concluída, local do veículo atualizado
 ```
 
-Algumas regras que o usuário vê:
+Repare que o celular salva primeiro e envia depois, então o manobrista nunca espera por sinal. As regras que o usuário vê:
 
 - Um veículo pode ter só **uma tarefa aberta**, e um manobrista no máximo **5 tarefas abertas**.
 - A sugestão de "manobrista mais próximo" é, na verdade, o manobrista online **com menos carga**. Manobristas offline e os que estão no limite são recusados.
@@ -145,11 +135,11 @@ Algumas regras que o usuário vê:
 
 Hoje, as partes reais desse dia são o quadro de tarefas no painel, as telas de Move e as mudanças salvas no celular, e o tratamento no servidor dos passos de iniciar e estacionar. Faltam as ligações entre elas: não há push e o envio pela rede do celular é um stub, então uma tarefa criada no painel ainda não chega a um celular.
 
-### O que o produto deliberadamente não faz
+### O que o YardPilot deliberadamente não faz
 
 - **Não é um sistema de leilão.** Não há dias de venda, listas de corrida, pistas, compradores nem resultados de venda, não há app de comprador nem acesso para visitantes externos. Um carro sai quando o escritório o remove ou um manobrista o leva a uma área de saída. Por que ele sai está fora do produto (decisão de 2026-12-12).
-- **Sem feed de estoque externo.** Os veículos são criados no YardPilot, cada um com um VIN real de 17 caracteres. No design, cada veículo também ganha uma etiqueta de VIN com QR code e código de barras para colar no para-brisa. No backend a etiqueta é só o VIN em texto, então ler um código está no design, não construído.
-- **Áreas como triagem, oficina e leilão existem, o trabalho nelas não.** O YardPilot só sabe que um carro está numa dessas áreas. O trabalho ali deve ser simulado pelo servidor, o que por enquanto é só uma ideia no papel.
+- **Sem feed de estoque externo.** Os veículos são criados no YardPilot, cada um com um VIN real de 17 caracteres. O design acrescenta uma etiqueta de VIN com QR code e código de barras para colar no para-brisa, mas o backend guarda só o VIN em texto, então ler um código está no design, não construído.
+- **Áreas de triagem, oficina e leilão existem, o trabalho nelas não.** O YardPilot só sabe que um carro está numa dessas áreas. O servidor deve simular o trabalho ali, o que por enquanto é só uma ideia no papel.
 - **Só desenhado, não construído:** a landing page, as notificações push, o armazenamento de fotos e os alertas de tarefa atrasada, celular offline e zona cheia. Esses alertas existem apenas como linhas de dados de exemplo.
 
 ### O que eu revisitaria
@@ -161,87 +151,62 @@ Hoje, as partes reais desse dia são o quadro de tarefas no painel, as telas de 
 - **Decidir como ir para a nuvem** e se há um limite de custo mensal. Hoje roda localmente.
 - **Fechar uma regra pequena:** uma tarefa bloqueada, esperando um carro perdido, conta no limite de tarefas abertas do manobrista? Ainda está em aberto.
 
+Esse é o produto. A seguir, o design de UI e UX mostra como o desenhei antes de construir.
+
 ## Design de UI e UX
 
-Fui o responsável pelo design de UI e UX de todo o produto e desenhei cada tela antes do contrato e antes do código.
+Desenhei cada tela do YardPilot antes do contrato e antes do código. Esta seção mostra como o design funciona, o que o Design System guarda e como seus valores chegam ao código, e termina com a landing page, que está desenhada e não construída.
 
-Foi uma escolha deliberada. Desenhar primeiro significa que uma mudança custa minutos numa tela, e não dias de código. Isso aumenta as chances de sucesso, porque o contrato e o código partem de telas que já concordam entre si. Também agrega valor à solução: o produto desenhado pode ser avaliado, até por quem nunca roda o código.
+### Por que desenhei primeiro
 
-O arquivo de design é a fonte da verdade da interface, e toda mudança de UI é feita nele primeiro. Ele tem 13 páginas: um guia de estilo, uma biblioteca de componentes, o app do manobrista em claro e escuro, o painel do escritório em largura desktop, tablet e celular (cada uma em claro e escuro), as páginas da landing em claro e escuro, e uma página de conceitos e rascunhos descartados. Todo frame tem um número único, então uma tela pode ser citada sem ambiguidade (o detalhe da tarefa no quadro de despacho é `W02.07`, a tela "Concluído" do check-in é `13.03`).
+Desenhar primeiro significa que uma mudança custa minutos numa tela, e não dias de código. O contrato e o código partem de telas que já concordam entre si, e um produto desenhado pode ser avaliado até por quem nunca o executa.
 
-### Princípios de design
+O arquivo de design é a fonte da verdade da interface, e toda mudança de UI é feita nele primeiro. Ele tem 13 páginas: um guia de estilo, uma biblioteca de componentes, o app do manobrista e o painel do escritório (o painel em largura desktop, tablet e celular), ambos em claro e escuro, as páginas da landing e uma página de conceitos e rascunhos descartados. Todo frame tem um número único no nome, como `W02.07` para o detalhe da tarefa no quadro de despacho na web e `13.03` para a tela "Concluído" do check-in no app. O número do módulo é o mesmo no design, nos documentos e na tabela de paridade, então um número significa uma tela para o designer, o desenvolvedor e o revisor.
 
-Os princípios vêm de como cada pessoa trabalha, não de uma preferência de estilo.
+### Projetando para o jeito de trabalhar de cada pessoa
 
-| Quem | Como trabalha | O que o design faz a respeito |
+Os princípios vêm de como as pessoas trabalham, não de uma preferência de estilo.
+
+| Quem | Como trabalha | O que o design faz |
 |---|---|---|
-| **Manobrista** | Ao ar livre, andando e dirigindo, em geral com uma mão livre, muitas vezes sem sinal | Só quatro abas (Mapa do pátio, Check-in, Tarefas, Veículos); cada fluxo é uma sequência curta de passos em tela cheia ("passo 2 de 3"); uma ação principal por tela; todo estado está desenhado, inclusive offline e GPS fraco |
-| **Despachante e gerente do pátio** | Numa mesa, querendo o pátio inteiro de relance e o trabalho atrasado primeiro | Mapa ao vivo e quadro de despacho nas primeiras telas; contagem em cada chip; tabelas densas no desktop |
-| **Visualizador** | Lê, não altera | As mesmas telas sem as ações de edição, e uma página "Sem permissão" que diz o papel e quem pode mudá-lo |
+| **Manobrista** | Ao ar livre, uma mão livre, muitas vezes sem sinal | Quatro abas, passos curtos em tela cheia ("passo 2 de 3"), uma ação principal por tela, todo estado desenhado |
+| **Despachante e gerente do pátio** | Numa mesa, querendo o pátio inteiro e o trabalho atrasado primeiro | Mapa ao vivo e quadro de despacho primeiro, contagem em cada chip, tabelas densas |
+| **Visualizador** | Lê, não altera | As mesmas telas sem ações de edição, e uma página "Sem permissão" que diz o papel |
 
-As decisões por trás desses princípios:
+Cinco decisões decorrem disso.
 
-- **Uma paleta e uma família tipográfica para o app e a web.** Um azul-marinho para texto e superfícies, um rosa para a ação principal, cores de status e Inter em tudo. A web usa uma escala de texto um pouco menor e mais densa que a do app. Escolhi isso para que o manobrista e o escritório leiam o mesmo produto, e para que uma mudança no sistema seja feita uma vez.
-- **As telas do manobrista são as simples.** O texto é curto e na voz do pátio ("Incline o celular, ligue a lanterna ou digite o VIN" quando o reflexo impede a leitura). Todo escaneamento tem uma saída por digitação, então um para-brisa sujo nunca bloqueia um check-in.
-- **Toda lista e todo fluxo têm os estados vazio, carregando, erro e offline desenhados.** O design não para no caminho feliz; o app e o painel têm esses estados no arquivo.
-- **Offline é um estado de design, não um erro.** Todo fluxo do manobrista termina em uma de duas telas "Concluído": sincronizado com o sistema do pátio, ou salvo no celular e enviado quando houver sinal. O manobrista é avisado qual, e nunca precisa se perguntar se o trabalho se perdeu.
-- **Para onde o carro vai é sempre mostrado do mesmo jeito.** Todo mapa de tarefa mostra três coisas: o ponto do manobrista, o pino do carro e uma bandeira verde de destino, com uma folha de rota dizendo De e Para.
-- **Chips de status levam um texto e uma contagem**, então um status nunca é só uma cor. Os chips mantêm fundo com tom suave e texto legível nos dois temas.
-- **Alvos de toque de 44 por 44 em tablet e celular** na web. É o único número de acessibilidade que o design documenta.
-- **O vocabulário é fixo.** "Área de saída" é o destino; leilão é só um status de veículo, então as telas nunca falam de dia de venda.
+- **Uma paleta e uma família tipográfica para o app e a web**, para que o manobrista e o escritório leiam o mesmo produto e uma mudança seja feita uma vez.
+- **Texto curto na voz do pátio.** "Incline o celular, ligue a lanterna ou digite o VIN" aparece quando o reflexo impede a leitura, e todo escaneamento tem uma saída por digitação.
+- **Toda lista e todo fluxo têm os estados vazio, carregando, erro e offline desenhados**, não só o caminho feliz. Offline é um estado de design, não um erro: o manobrista sempre sabe se o trabalho foi sincronizado ou salvo no celular, como a seção do app explica.
+- **Para onde o carro vai sempre tem a mesma cara.** Todo mapa de tarefa mostra o ponto do manobrista, o pino do carro e uma bandeira verde de destino.
+- **Um status nunca é só uma cor.** Os chips levam uma palavra e uma contagem, e os alvos de toque são de 44 por 44 em tablet e celular. É o único número de acessibilidade que o design documenta.
 
-O registro de decisões guarda cada pergunta de design com as opções e a resposta. Dois exemplos: o manobrista pode definir só três status (No pátio, Na área de saída, Pronto para sair), porque triagem, oficina e leilão vêm do check-in e do escritório; e a tabela de veículos mostra o VIN inteiro de 17 caracteres em vez de truncado, depois que o dono viu que a coluna tinha espaço.
+O vocabulário também é fixo: "área de saída" é o destino, e leilão é só um status de veículo. Um registro de decisões guarda cada pergunta de design com as opções e a resposta. Por exemplo, o manobrista pode definir só três status, porque triagem, oficina e leilão vêm do check-in e do escritório.
 
-### Design System
+### O Design System
 
-O design system é a parte que eu mais gostaria que um programador lesse. É ele que faz o app e o painel parecerem um só produto, e que permite fazer uma mudança uma única vez. Ele vive no mesmo arquivo de design das telas, nas páginas Style Guide e Components, e o código lê seus valores. Os boards dessas duas páginas mostram um único tema; os valores escuros ficam no modo Escuro das variáveis de cor, que as telas escuras usam.
+É a parte que eu mais gostaria que um programador lesse. O design system faz o app e o painel parecerem um só produto, e permite fazer uma mudança uma única vez. Ele vive no mesmo arquivo das telas, nas páginas Style Guide e Components, e o código lê seus valores.
 
 #### Fundamentos
 
-**Papéis de cor.** As cores são estilos nomeados por papel, não por matiz, e app e web compartilham uma paleta (onde um valor difere, a amostra no arquivo é dividida). Os valores abaixo são os claros do Style Guide.
+As cores são estilos nomeados por papel, não por matiz, e o app e a web compartilham uma paleta. O rosa é a única cor saturada e marca a ação a tomar. O azul-marinho carrega o texto e a barra lateral do painel.
 
-| Grupo | Papel (estilo) | Valor | Usado para |
-|---|---|---|---|
-| Marca | Destaque | `#E41665` (rosa) | Botões, links, estados selecionados |
-| Marca | Tom de seleção | `#E6ECF2` | Linhas selecionadas, caixas de informação |
-| Marca | Pressionado | `#B10F4D` | Botões pressionados na web |
-| Texto | Primário (tinta) | `#093352` (azul-marinho) | Títulos e texto principal |
-| Texto | Secundário | `#4E4E56` | Subtítulos e metadados |
-| Texto | Suave e desabilitado | `#959595` | Dicas e texto desabilitado |
-| Superfície | Superfície | `#FFFFFF` | Cartões, folhas, painéis |
-| Superfície | Fundo | `#F5F5F5` | A página atrás dos cartões |
-| Superfície | Tom cinza | `#F2F2F2` | Chips, controles segmentados, skeletons |
-| Linhas | Borda | `#CECECF` | Linhas finas |
-| Linhas | Borda forte | `#737373` | Campos e botões com contorno |
-| Só web | Barra lateral | `#093352` | Navegação do painel |
-
-O rosa é a única cor saturada da interface e marca a ação a tomar. O azul-marinho carrega o texto e a barra lateral.
-
-**Cores de status.** Sucesso, alerta e perigo têm cada um uma cor forte, uma cor de texto e um tom. Sucesso é `#12855B` (estacionado, concluído, online), alerta `#E0A008` (a caminho, quase cheio) e perigo `#C2410C` (perdido, atrasado, erros), com cores de texto de cerca de `#0B6646`, `#8A6200` e `#B13A08` e tons de cerca de `#E4F4EC`, `#FEF4DA` e `#FFF1E8`. Chips e mapas também usam um azul (informação, atribuído), um roxo (andamento, oficina, leilão) e um laranja (triagem). Um status é sempre uma pílula com uma palavra, nunca só uma cor.
-
-**Tipografia.** Uma família, Inter, em duas escalas. O app tem 14 estilos, de um overline em caixa alta de 11 px e legendas de 11,5 px, passando por corpo de 13,5 px, títulos de linha de 14 px e subtítulos de 16 px, até um título de 20 px e um display de 26 px. A escala web é um pouco menor para tabelas densas: título de página de 22 px, título de painel de 18 px, seção de 16 px, título de cartão de 15 px, corpo de 13 px e rótulos de 12 px, com um overline de 11 px.
-
-**Espaçamento e layout.** O espaçamento é múltiplo de 4 (4, 8, 12, 16, 24, 32, 40): 12 a 16 dentro dos cartões, 16 a 24 entre cartões, margens de página de 16 no app e 24 na web. O frame do app é 390 por 844 com as ações no rodapé ao alcance do polegar. O frame da web é 1440 por 900: barra lateral de 240, barra superior de 64 e 1200 de conteúdo.
-
-**Raio e elevação.** A escala de raio é 6 (campos, chips pequenos), 8 (botões, blocos, menus), 10 (cartões em listas), 12 (cartões e painéis), 16 (folhas e modais) e total (pílulas e avatares). A elevação tem três níveis: plano (cartões na página, com borda de 1 px), cartão (um segmento selecionado, chips flutuantes) e pop (menus, painéis laterais, modais e toasts).
-
-**Ícones e marca.** Um conjunto de ícones preenchidos e arredondados numa grade de 24 px, nos tamanhos 16 (tabelas, chips), 20 (botões, listas), 24 (barras do app, navegação) e 32 ou mais (estados vazios); a cor segue o texto ao lado. O ícone do app é um pino branco com um carro sobre um degradê azul com três listras rosa, desenhado para iOS, Android (adaptativo, máscaras redonda e squircle), Play Store, favicon e notificações.
-
-#### Inventário de componentes
-
-Toda peça repetida da interface é um componente, desenhado uma vez e usado como instância em todo lugar. Estados e tamanhos são variantes de um só componente, então um botão não são quarenta desenhos separados.
-
-| Família | Componentes | Variantes e estados |
+| Papel | Valor | Usado para |
 |---|---|---|
-| Ações | Botão; botão de ícone | Tipos primário, contorno, fantasma, discreto e perigo em quatro tamanhos (30 a 40), com ícone opcional; um conjunto novo de quatro tipos por seis estados (padrão, hover, pressionado, foco, desabilitado, carregando). Botão de ícone com contorno, fantasma ou preenchido, 28 a 40 |
-| Entradas | Campo de texto, busca, dropdown de filtro | Altura 40; placeholder, preenchido, erro, e os novos padrão, hover, foco, desabilitado, somente leitura, preenchido; ícones opcionais no início e no fim; sobre fundo Tela ou Superfície |
-| Seleção | Checkbox, radio, toggle, controle segmentado, aba, chip | Marcado, parcial, desmarcado; ligado e desligado; selecionado e não; chips com contagem |
-| Status | Pílula de status, chip de status de veículo, status ao vivo, pílula de sync, tag de área, chip de motivo, badge | Pílulas ok, ruim, alerta, info, andamento, rosa e cinza; 15 status de veículo de Expected a Not found; ao vivo, conectando, pausado e rascunho; Synced, Syncing, Offline, Sync failed; tags de área Triage, Workshop, Auction, Parking; origem do motivo Office ou YardPilot |
-| Retorno | Toast, banners, skeleton, estado vazio, folha de permissão | Toasts de sucesso, info, alerta, erro, neutro e sincronizando, com ação e contagem regressiva; banners de consulta de VIN (decodificado, já no pátio, não consultado, falhou) |
-| Navegação | Barra lateral (painel), navegação inferior (app), barras do app, trilho | Barra lateral com uma variante por item ativo e seletor de pátio; cinco abas inferiores (Mapa, Tarefas, Check-in, Veículos, Sync com contador), a ativa numa pílula rosa |
-| Conteúdo | Cartão de veículo, cartão de tarefa, bloco de localização, linhas de lista, avatar, cartão de estatística do perfil | Cartões de tarefa "pegar em" e "depois levar a"; bloco de localização com zona, fileira e vaga; avatares de 24 a 44 |
+| Destaque | `#E41665` (rosa) | Botões, links, estados selecionados |
+| Tinta | `#093352` (azul-marinho) | Títulos, texto principal, barra lateral |
+| Texto secundário | `#4E4E56` | Subtítulos e metadados |
+| Superfície | `#FFFFFF` | Cartões, folhas, painéis |
+| Fundo | `#F5F5F5` | A página atrás dos cartões |
+| Borda | `#CECECF` | Linhas finas |
 
-A planta do pátio tem componentes próprios, porque o produto trata de vagas. Uma **célula de vaga** tem cinco estados (livre, ocupada, bloqueada, reservada, selecionada) em tamanho de app e de web, ao lado de uma faixa de vagas. Um **carro visto de cima** vem em quatro tamanhos (célula, dois níveis de zoom e legenda). O editor de planta acrescenta uma barra de ferramentas com 12 ferramentas (selecionar, mover, zona de estacionamento, rua, fileira, preenchimento em bloco, vaga única, portão, área de serviço, obstáculo, proibido estacionar, medir), uma barra do editor para a visão (planta, planta com satélite, ocupação), unidades, grade, ímã e zoom, um painel de camadas, campos de dimensão, ângulos predefinidos (90, 60, 45 e personalizado), itens de validação, alças de redimensionar e girar, uma escala com seta do norte e uma bolha de contagem. O app tem 32 estados de mapa, do pátio inteiro a uma rota até uma vaga.
+Sucesso, alerta e perigo têm cada um uma cor forte, uma cor de texto e um tom, e chips e mapas acrescentam um azul, um roxo e um laranja. A tipografia é Inter em tudo, em duas escalas: 14 estilos no app, de um overline de 11 px a um display de 26 px, e uma escala menor e mais densa na web para tabelas. O espaçamento é múltiplo de 4. Os raios vão de 6 a 16 mais total, e a elevação tem três níveis: plano, cartão e pop. O frame do app é 390 por 844 e o da web é 1440 por 900. Os ícones são um conjunto preenchido e arredondado numa grade de 24 px, e o ícone do app é um pino branco com um carro sobre um degradê azul, desenhado para todos os tamanhos de loja e plataforma.
+
+#### Componentes
+
+Toda peça repetida da interface é um componente, desenhado uma vez e usado como instância em todo lugar. Estados e tamanhos são variantes de um só componente, então um botão não são quarenta desenhos separados. As famílias são ações (botões, botões de ícone), entradas (texto, busca, filtros), seleção (checkbox, radio, toggle, abas, chips), status (pílulas, os 15 status de veículo, estados ao vivo e de sync, tags de área), retorno (toasts, banners, skeletons, estados vazios, folhas de permissão), navegação (a barra lateral do painel, a barra inferior do app, barras do app, trilhos) e conteúdo (cartões de veículo e de tarefa, blocos de localização, linhas de lista, avatares).
+
+A planta do pátio tem componentes próprios, porque o produto trata de vagas: uma célula de vaga com cinco estados (livre, ocupada, bloqueada, reservada, selecionada), um carro visto de cima em quatro tamanhos, e o kit do editor de planta, com uma barra de 12 ferramentas, camadas, ângulos predefinidos, itens de validação e uma escala com seta do norte.
 
 ![Página Style Guide: a paleta compartilhada. Onde um valor do app e da web difere, a amostra é dividida.](/images/projects/yardpilot/design/design-system-colors.webp)
 ![Página Style Guide: Inter em tudo, os estilos do app à esquerda e a escala web mais densa à direita.](/images/projects/yardpilot/design/design-system-typography.webp)
@@ -267,23 +232,19 @@ A planta do pátio tem componentes próprios, porque o produto trata de vagas. U
 ![Plano do pátio: Menu lateral e tela do editor de plano](/images/projects/yardpilot/design/ds-plan-nav-canvas.webp)
 ![Plano do pátio: Zonas do plano do pátio e seletor de visão](/images/projects/yardpilot/design/ds-plan-yard-map.webp)
 
-#### Nomes e organização do arquivo
+#### Nomes e organização
 
-Um arquivo de design com milhares de frames só é útil se duas pessoas acham a mesma tela pelo nome. O arquivo tem 13 páginas: Style Guide (fundamentos, ícones, ícones de lançamento), Components, o app em claro e escuro, o painel em desktop, tablet e celular (cada um claro e escuro), as páginas da landing (claro e escuro) e uma página de conceitos e rascunhos descartados.
-
-Toda tela tem um número no nome. O formato é `W02.07 · Dispatch board · Task detail` na web (módulo, tela, estado) e `13.03 · Check-in · Done` no app. As páginas da landing são `L07 · Landing · Live yard map`. O módulo é o mesmo no design, nos documentos e na tabela de paridade, então "W02.07" significa uma tela para o designer, o desenvolvedor e o revisor. Uma cópia corrigida assume o número da tela que substitui, e uma pequena legenda acima de cada tela a nomeia.
-
-Cores, tipografia e espaçamento são estilos e variáveis, não valores literais. Os estilos de cor têm nome por papel (`color/accent`, `color/text-secondary`, `color/error-tint`), os ícones do app são componentes nomeados pelo ícone, e as instâncias mantêm o vínculo com o componente principal. Ao lado do arquivo há uma memória escrita: um registro de decisões, um guia de nomes, o layout das páginas, um guia responsivo, um guia da landing e os documentos de auditoria e paridade descritos adiante nesta seção.
+Um arquivo com milhares de frames só é útil se duas pessoas acham a mesma tela pelo nome. As telas se chamam `W02.07 · Dispatch board · Task detail` na web (módulo, tela, estado), `13.03 · Check-in · Done` no app e `L07 · Landing · Live yard map` na landing. Uma cópia corrigida assume o número da tela que substitui. Cores, tipografia e espaçamento são estilos e variáveis, nunca valores literais. Os estilos de cor têm nome por papel (`color/accent`, `color/text-secondary`), os ícones são componentes nomeados pelo ícone, e as instâncias mantêm o vínculo com o componente principal. Ao lado do arquivo ficam notas escritas: um registro de decisões, um guia de nomes, um guia responsivo, um guia da landing e os documentos de auditoria.
 
 #### Claro e escuro: um conjunto de papéis, dois conjuntos de valores
 
-Não desenhei o tema escuro como um segundo design. Há um conjunto de papéis e dois conjuntos de valores. Uma tela escura é a tela clara com a coleção de cores trocada para o modo Escuro, então layout, componentes e espaçamento são idênticos e só os valores mudam. Um componente nunca guarda uma cor literal, então não pode estar certo num tema e errado no outro.
+Não desenhei o tema escuro como um segundo design. Uma tela escura é a tela clara com a coleção de cores trocada para o modo Escuro, então layout, componentes e espaçamento são idênticos e só os valores mudam. Um componente nunca guarda uma cor literal, então não pode estar certo num tema e errado no outro. Toda tela do app e toda tela do painel desktop tem um gêmeo escuro, desenhado desde o início. Os boards do sistema em si mostram só o tema claro.
 
-Alguns papéis mudam de significado, não só de valor. O rosa usado como texto vira branco nas superfícies escuras para passar no contraste, e os preenchimentos sólidos de ação são carmim no modo escuro, onde são azul-marinho no claro. Os chips de status mantêm fundo com tom suave e texto legível nos dois modos. Os boards do sistema em si são desenhados uma vez, no tema claro.
+Alguns papéis mudam de significado, não só de valor. O rosa usado como texto vira branco nas superfícies escuras para passar no contraste, e os preenchimentos sólidos de ação são carmim no modo escuro, onde são azul-marinho no claro.
 
 #### Do design ao código
 
-O arquivo de design é a fonte da verdade da interface. Os mesmos valores chegam a duas implementações.
+Os mesmos valores chegam a duas implementações, e uma revisão contra o design devolve os erros primeiro ao arquivo.
 
 ```mermaid
 flowchart LR
@@ -299,93 +260,54 @@ flowchart LR
   R -->|"design errado: corrigir o arquivo primeiro"| F
 ```
 
-No app do manobrista os tokens viram o tema Flutter: papéis de cor com um conjunto claro e um escuro, estilos de texto, uma escala de espaçamento e uma escala de raio. Os widgets leem um papel e nunca um número ou cor literal, e os tamanhos escalam a partir do frame de design de 390 por 844. No painel, a mesma coleção de cores vira variáveis CSS, e a troca de tema troca seus valores. Os gráficos do painel leem as mesmas variáveis.
+Repare que o ciclo fecha no arquivo: quando o design está errado, o arquivo muda, não só o código.
+
+No app do manobrista os tokens viram o tema Flutter: papéis de cor com um conjunto claro e um escuro, estilos de texto e escalas de espaçamento e de raio. Os widgets leem um papel, nunca um número ou cor literal. No painel, a mesma coleção de cores vira variáveis CSS, e a troca de tema troca seus valores. Os gráficos do painel leem as mesmas variáveis.
 
 | Papel no design | App do manobrista | Painel do escritório |
 |---|---|---|
-| Estilos e variáveis de cor, modos Claro e Escuro | Papéis de cor do tema do app, um conjunto claro e um escuro | Variáveis CSS sob um tema claro e um escuro |
-| Destaque, tom de seleção, pressionado | Cores da ação principal e de links | As variáveis de destaque |
-| Sucesso, alerta, perigo: forte, texto, tom | Um visual por status de veículo | Famílias de sucesso, alerta, erro e informação (forte, tom, borda) |
-| Faixas de ocupação | Cores das faixas de zona no mapa | Variáveis de faixa usadas pelo mapa e pelos gráficos |
-| Escala de texto (Inter, 14 estilos no app, escala web menor) | Estilos de texto no tema | Fonte base e um tamanho menor por componente |
-| Espaçamento em múltiplos de 4 | Escala de espaçamento, nomeada por tamanho | Os mesmos passos nas folhas de estilo |
-| Escala de raio (6 a 16 e total) | Escala de raio, 4 a 24 e total | Três raios (6, 10, 14) e uma pílula |
-| Elevação (plano, cartão, pop) | Sem sombras: bordas e tons | Uma sombra suave para painéis flutuantes e menus |
+| Variáveis de cor, Claro e Escuro | Papéis de cor do tema do app | Variáveis CSS sob um tema claro e um escuro |
+| Sucesso, alerta, perigo | Um visual por status de veículo | Famílias de sucesso, alerta, erro e informação |
+| Escala de texto | Estilos de texto no tema | Fonte base e um tamanho menor por componente |
+| Escala de raio | 4 a 24 e total | Três raios (6, 10, 14) e uma pílula |
+| Elevação | Sem sombras: bordas e tons | Uma sombra suave para painéis flutuantes e menus |
 | Alvo de toque mínimo de 44 px | Não escala com a tela | Aplicado em tablet e celular |
 
-O mapeamento tem limites. As escalas do arquivo de design e do código são próximas, mas não idênticas: o tema do app usa uma escala de raio de 4 a 24 e o painel três raios, e alguns valores do código (o verde de sucesso, por exemplo) diferem um pouco das amostras do Style Guide. O valor escuro do rosa de texto foi clareado no design system depois de uma auditoria, e a landing, que não foi construída, ainda tem rótulos rosa sobre azul-marinho registrados como fracos. Quando o código e o design divergiram, a decisão foi escrita e um dos dois mudou.
+O mapeamento tem limites. As escalas do arquivo e do código são próximas, mas não idênticas, e alguns valores do código, como o verde de sucesso, diferem um pouco das amostras do Style Guide. Quando o código e o design divergiram, a decisão foi escrita e um dos dois mudou.
 
-### Os fluxos que desenhei
+### Um design, três larguras do painel
 
-O app tem 36 módulos numerados (00 a 35), e o painel tem os módulos W00 a W13 mais o conjunto responsivo. Os fluxos abaixo são os que uma pessoa completa do início ao fim.
-
-| Fluxo | Telas | O que o usuário consegue |
-|---|---|---|
-| **Entrar** | ID de funcionário e senha; estados bloqueado e offline; telas de permissão de localização, câmera e notificações; sessão expirada sobre a tela atual | O manobrista entra e sabe que as mudanças não sincronizadas ficam no celular se a sessão acabar. O painel acrescenta login único e esqueci a senha |
-| **Estacionar um veículo (check-in)** | Escanear o VIN, confirmar o veículo decodificado, quatro fotos obrigatórias e avarias, levar à triagem, dirigir com a bandeira de destino, concluído | Um carro novo é registrado com dados completos e deixado na triagem, com aviso se o VIN já estiver no pátio |
-| **Mover um veículo** | Nova vaga (melhor opção ou escolher no mapa), ir até o veículo, dirigir até a vaga, concluído | Um carro estacionado troca de vaga, e a vaga antiga fica livre no mapa de todos. Se o carro não está na vaga, o manobrista pode escanear por perto ou reportar |
-| **Levar à área de saída** | Ir até o veículo, dirigir até a área de saída, deixar as chaves, concluído | Um carro é posicionado para sair do pátio |
-| **Buscar e encontrar** | Busca por VIN, número de estoque ou veículo; veículo encontrado com distância e direção; local das chaves | Qualquer carro é encontrado no pátio, e o manobrista sabe onde estão as chaves |
-| **Despacho (escritório)** | Quadro e tabela de despacho, nova tarefa, detalhe da tarefa, notificações | Uma tarefa é criada, atribuída e acompanhada até o fim |
-| **Estoque (escritório)** | Tabela e painel de veículos, adicionar e editar veículo, troca de status em lote, fotos | O escritório registra carros esperados e lê o que os manobristas registraram |
-| **Mapa do pátio (escritório)** | Visão geral ao vivo, detalhe da zona, editor de mapa com predefinições, rascunho e publicação | O gerente desenha zonas e fileiras e publica uma nova versão do mapa |
-| **Alertas, análises, equipe, configurações** | Alertas, análises, manobristas e seu estado de sincronização, configurações por área, conta e ajuda | O escritório acompanha o pátio, a equipe e as regras |
-
-### Claro e escuro, e três larguras do painel
-
-**Claro e escuro** são um só design, não dois. Toda tela do app e toda tela do painel desktop tem um gêmeo escuro, e o tema escuro vem do modo Escuro das variáveis de cor. O layout não muda entre os temas. Os dois temas foram desenhados desde o início, não acrescentados no fim, então todo componente tem seus valores escuros no sistema.
-
-O painel tem **três layouts** em vez de uma página encolhida:
+O painel tem três layouts em vez de uma página encolhida. Desenhei o desktop em 1440, o tablet em 768 e o celular em 390.
 
 | | Desktop (1280 ou mais) | Tablet (768 a 1279) | Celular (até 767) |
 |---|---|---|---|
 | Navegação | Barra lateral sempre aberta | Trilho de ícones | Barra superior com folha de menu |
-| Painéis de detalhe | Painéis laterais ao lado do conteúdo | Abrem sobre o conteúdo com um véu | Páginas em tela cheia com botão de voltar |
-| Tabelas | Tabela completa | Menos colunas, o resto num menu | Cartões: título, chip de status, dois ou três campos |
-| Quadro de despacho | Quatro colunas mais os manobristas | Duas colunas, rolagem lateral | Abas com uma contagem cada |
-| Formulários | Modal | Modal | Página em tela cheia com rodapé fixo |
-| Editor de mapa | Editor completo | Só na horizontal | Mapa somente leitura e aviso para usar uma tela maior |
+| Painéis de detalhe | Painéis laterais | Sobre o conteúdo com um véu | Páginas em tela cheia |
+| Tabelas | Tabela completa | Menos colunas | Cartões com chip de status |
+| Quadro de despacho | Quatro colunas mais os manobristas | Duas colunas | Abas com uma contagem cada |
+| Editor de mapa | Editor completo | Só na horizontal | Mapa somente leitura e um aviso |
 
-O editor de mapa é a única tela que não é responsiva de propósito: desenhar fileiras exige tela grande, então o celular mostra um mapa somente leitura e avisa. Desenhei o desktop em 1440, o tablet em 768 e o celular em 390. Uma nota honesta: os frames de tablet e celular das telas de lista são rascunhos curtos com três linhas de exemplo, desenhados para fixar as regras de layout, não o conteúdo completo do desktop.
+O editor de mapa é a única tela que não é responsiva de propósito: desenhar fileiras exige tela grande. Os frames de tablet e celular das telas de lista são rascunhos curtos com três linhas de exemplo, desenhados para fixar as regras de layout, e o tema escuro nessas larguras está completo só para conta, configurações e páginas de sistema. Uma passada completa em toda tela de lista nas duas larguras é a próxima tarefa de design.
 
-O que eu revisitaria: os frames de tablet e celular das telas de conteúdo ainda são rascunhos claros em alguns pontos, e o tema escuro nessas larguras está completo só para conta, configurações e páginas de sistema. Uma passada completa em toda tela de lista nas duas larguras é a próxima tarefa de design.
+### Como verifiquei o design
 
-### Verificações pelas quais o design passou
+Não confiei só no meu olho, então o design passou por revisões escritas.
 
-Não confiei só no meu olho. O design passou por revisões, registradas em `design/`:
-
-- **Paridade de telas.** Todo módulo do celular é mapeado a um equivalente web, ou a uma razão escrita de não ter um (a câmera do celular não tem gêmeo web). Nenhum módulo fica sem uma das duas.
-- **Auditorias frame a frame** do painel (128 frames claros), do app, do design system e do tema escuro da web. Encontraram problemas reais: dados de exemplo que divergiam entre app e web (um VIN, contagens de zona), estados de componente faltando, um diálogo desenhado fora do frame, um chip verde "Ao vivo" numa tela de erro. Os achados altos nos frames desenhados na revisão foram corrigidos no arquivo. A maior parte dos achados médios e baixos foi reportada, não corrigida.
-- **Comparação claro e escuro.** Os nomes dos frames dos dois temas foram comparados por módulo, e as contagens batem exceto por duas pequenas lacunas, depois fechadas. A checagem prova que os dois frames existem, não que o conteúdo é idêntico.
-- **Contraste.** A auditoria achou o rosa usado como texto em superfícies escuras fraco demais (2,9 a 4,3 para 1, onde 4,5 é o limite AA). O valor escuro do texto de destaque foi trocado por um rosa mais claro no design system.
-- **Regra quando design e implementação divergem:** quando um mock e o design diferiam, o mock vencia; quando uma falha de design era achada na revisão de código, ela era corrigida primeiro no arquivo.
+- **Paridade de telas.** Todo módulo do celular é mapeado a um equivalente web, ou a uma razão escrita de não ter um (a câmera do celular não tem gêmeo web).
+- **Auditorias frame a frame** do painel (128 frames claros), do app, do design system e do tema escuro. Encontraram problemas reais: dados de exemplo que divergiam entre app e web, estados de componente faltando, um diálogo desenhado fora do frame, um chip verde "Ao vivo" numa tela de erro. Os achados altos foram corrigidos no arquivo, e a maior parte dos médios e baixos foi reportada, não corrigida.
+- **Comparação claro e escuro.** Os nomes dos frames dos dois temas batem por módulo depois que duas pequenas lacunas foram fechadas. Isso prova que os dois frames existem, não que o conteúdo é idêntico.
+- **Contraste.** O texto rosa em superfícies escuras era fraco demais (2,9 a 4,3 para 1, onde 4,5 é o limite AA), então seu valor escuro virou um rosa mais claro.
+- **Quando design e implementação divergem**, o mock vencia; uma falha de design achada na revisão de código era corrigida primeiro no arquivo.
 
 ### A landing page
 
-**Ela está desenhada e documentada, não construída.** As duas páginas de landing do arquivo de design e as notas escritas existem. Não há site de marketing, rota nem componente para ela no repositório, e o endpoint do formulário de demo está descrito mas não existe. O que segue descreve um design.
+**A landing page está desenhada e documentada, não construída.** As duas páginas de landing (claro e escuro) e as notas escritas existem. Não há site de marketing, rota nem componente no repositório, e o endpoint do formulário de demo está descrito mas não existe. O que segue descreve um design.
 
-O **propósito** é explicar em uma tela o que é o YardPilot e levar o visitante a **Book a demo**. O **público** é quem comanda um pátio de veículos (grupos de concessionárias, pátios de recondicionamento, pátios de locação e de frota, pátios de apreensão e de sucata), que julga uma ferramenta por ela substituir rádios, pranchetas e planilhas. A página fala ao gerente que compra e ao manobrista que vai usar.
+O propósito é explicar em uma tela o que é o YardPilot e levar o visitante a **Book a demo**. O público é quem comanda um pátio de veículos (grupos de concessionárias, pátios de recondicionamento, pátios de locação e de frota, pátios de apreensão e de sucata), que julga uma ferramenta por ela substituir rádios, pranchetas e planilhas. Parti da estrutura de dois produtos reais de frota. A primeira versão copiou só essa estrutura e ficou sem graça, então a segunda ganhou um ponto de vista.
 
-Parti da estrutura de dois produtos reais de frota (uma navegação com botão de demo, um hero, linhas de recursos, uma chamada final). A primeira versão copiou só essa estrutura e ficou sem graça, então a segunda ganhou um ponto de vista.
+A ordem da home é o seu argumento. Um cabeçalho com o único botão rosa **Book a demo** leva a um hero ("Know where every car is. Before anyone asks."), depois às três perguntas que todo pátio faz (onde está o carro, quem move o quê, o celular sincronizou). Segue um tour do app, do quadro e do mapa, depois um dia no pátio do check-in das 7h ao resumo da noite, e a promessa offline, a mais forte. Continua com uma comparação com rádios, pranchetas e planilhas, um bloco por papel, as objeções respondidas, e um último "See your yard live in 30 minutes".
 
-A ordem da home é o seu argumento:
-
-| # | Seção | Por que está ali |
-|---|---|---|
-| 1 | Cabeçalho com **Book a demo** | O botão rosa é a única ação do site; Sign in é o único link para dentro do produto |
-| 2 | Hero: "Know where every car is. Before anyone asks." | Uma promessa, dois botões e a visão geral real de Operações com cartões flutuantes |
-| 3 | As três perguntas que todo pátio faz | Começa pela dor diária do visitante: onde está o carro, quem move o quê, o celular sincronizou |
-| 4 | Uma plataforma, três jeitos de trabalhar o pátio | O tour do app, do quadro, do mapa e dos alertas, feito com telas reais |
-| 5 | Um dia no pátio | Seis passos do check-in das 7h ao resumo da noite: o produto como história |
-| 6 | Offline primeiro | A promessa mais forte: um pátio sem sinal continua sendo um pátio sem carros perdidos |
-| 7 | Rádios, pranchetas e planilhas, ou YardPilot | Nomeia o concorrente que o visitante realmente tem, em sete linhas |
-| 8 | Feito para quem encosta num carro | Um bloco por papel |
-| 9 | Perguntas que ouvimos | Tira objeções antes da chamada final |
-| 10 | Faixa final e rodapé | Um último Book a demo: "See your yard live in 30 minutes" |
-
-O **tom do texto** é curto, simples e concreto, na voz do pátio ("Three taps from the gate to the spot"). Ele cuida do que não afirma: os três planos dizem "Talk to us" porque nenhum preço foi dado, nenhum número de clientes é alegado, e blocos cinza marcam as imagens e o caso de cliente que ainda virão.
-
-Visualmente, o site usa o rosa como cor primária, para se distinguir do azul-marinho do produto, com Inter e telas reais do produto como imagem. Toda página desktop tem um gêmeo escuro. Abaixo de 1024 px as páginas são de uma coluna, com o menu numa gaveta e a home reduzida ao hero, às três perguntas, ao tour e à faixa final. A versão tablet é um rascunho: a página mobile alargada. São 23 frames de landing ao todo: home, preços, soluções, contato, demo, três páginas de produto, sobre e recursos, mais as versões mobile.
+O texto é curto e concreto, na voz do pátio ("Three taps from the gate to the spot"). Ele cuida do que não afirma: os três planos dizem "Talk to us" porque nenhum preço foi dado, nenhum número de clientes é alegado, e blocos cinza marcam as imagens e o caso de cliente que ainda virão. O site usa o rosa como cor primária, para se distinguir do azul-marinho do produto, com Inter e telas reais do produto como imagem. Toda página desktop tem um gêmeo escuro, e abaixo de 1024 px as páginas são de uma coluna. A versão tablet é um rascunho, a página mobile alargada. São 23 frames de landing ao todo.
 
 Lacunas conhecidas: alguns rótulos em pílula rosa sobre azul-marinho têm contraste fraco, as imagens de segmento, fotos da equipe e logos não foram desenhadas, e alguns cartões de detalhe usam emoji como ícone.
 
@@ -419,21 +341,19 @@ Lacunas conhecidas: alguns rótulos em pílula rosa sobre azul-marinho têm cont
 ![Offline](/images/projects/yardpilot/landing/section-offline.webp)
 ![Comparação](/images/projects/yardpilot/landing/section-comparison.webp)
 
+O design é só metade da história: o app do manobrista é onde ele encontra o pátio, com um celular numa mão e muitas vezes sem sinal.
+
 ## O app do manobrista
 
-O app do manobrista é a parte do YardPilot que fica no bolso de quem trabalha no pátio, para Android e iOS.
+Esta é a parte do YardPilot que fica no bolso de quem trabalha no pátio, para Android e iOS.
 
-Com ele, o manobrista faz o check-in de um carro na portaria, leva o carro à triagem, move o carro para onde o escritório pedir e encontra qualquer veículo do pátio.
+Você vai ver o que o manobrista faz num turno, como o app continua funcionando quando o sinal cai, como ele é construído e o que é real hoje.
 
-É um app de celular porque o trabalho acontece ao ar livre, a pé ou ao volante, com uma mão livre e um pátio feito de metal e concreto, onde o sinal vai e volta.
+É um app de celular porque o trabalho acontece ao ar livre, a pé ou ao volante, com uma mão livre, num pátio de metal e concreto onde o sinal vai e volta. Gerentes, despachantes e administradores usam o painel do escritório.
 
-Por isso o app é **offline first**: toda mudança é salva primeiro no celular, com a hora em que aconteceu, e enviada depois.
+### O que o manobrista faz num turno
 
-O app é só para manobristas. Gerentes, despachantes e administradores usam o painel do escritório, que tem todos os dados do app e mais.
-
-### Um passeio pelo app, pelo que o manobrista faz
-
-A área logada tem cinco abas, nesta ordem: **Mapa**, **Tarefas**, **Check-in**, **Veículos** e **Sync**.
+A área logada tem cinco abas: **Mapa**, **Tarefas**, **Check-in**, **Veículos** e **Sync**.
 
 Todo o resto (um passo do check-in, um passo de uma movimentação, o perfil, as configurações e a ajuda) abre como tela cheia sobre as abas.
 
@@ -453,15 +373,13 @@ Buscar um VIN encontra o carro e centraliza o mapa nele, com zona, fileira e vag
 
 O mapa mostra mais detalhes conforme o zoom: primeiro o contorno do pátio, depois zonas, ruas, cada vaga, os carros e, por fim, o número de cada vaga.
 
-A planta do pátio é desenhada pelo escritório no painel, e o celular guarda uma cópia da versão mais recente, então o mapa abre mesmo sem sinal.
+O escritório desenha a planta do pátio no painel, e o celular guarda uma cópia da versão mais recente, então o mapa abre mesmo sem sinal.
 
 ![Sign in with the Employee ID](/images/projects/yardpilot/screens/app-sign-in.webp)
 ![The yard map with zones and occupancy](/images/projects/yardpilot/screens/app-yard-map.webp)
 ![A searched vehicle found on the map](/images/projects/yardpilot/screens/app-vehicle-found.webp)
 
-#### Check-in
-
-Um carro chega à portaria.
+#### Check-in de um carro na portaria
 
 A aba Check-in lista os check-ins do dia e começa um novo em quatro passos, com uma barra de progresso em cada tela:
 
@@ -470,11 +388,11 @@ A aba Check-in lista os check-ins do dia e começa um novo em quatro passos, com
 3. **Fotos de condição.** Quatro ângulos são obrigatórios (frente, traseira, lado do motorista, lado do passageiro), mais quantas avarias houver, cada uma com suas fotos.
 4. **Levar à triagem.** O carro vai para a área de triagem e recebe a vaga depois.
 
-As regras que o manobrista encontra: um **VIN não pode estar duas vezes no pátio**, então um VIN que já está lá interrompe o check-in e pergunta o que fazer, em vez de criar um segundo registro.
+Um **VIN não pode estar duas vezes no pátio**, então um VIN que já está lá interrompe o check-in e pergunta o que fazer, em vez de criar um segundo registro.
 
-O VIN é decodificado no próprio celular, então os primeiros passos funcionam sem sinal.
+O próprio celular decodifica o VIN, então os primeiros passos funcionam sem sinal.
 
-A checagem contra o resto do pátio acontece quando o check-in é enviado, e uma duplicidade achada nessa hora vira alerta para o escritório, nunca uma tela de conflito para o manobrista.
+A checagem contra o resto do pátio acontece quando o check-in é enviado. Uma duplicidade achada nessa hora vira alerta para o escritório, nunca uma tela de conflito para o manobrista.
 
 Sem sinal, a última tela diz que o check-in foi **salvo no celular** e será sincronizado quando o sinal voltar.
 
@@ -485,15 +403,13 @@ Sem sinal, a última tela diz que o check-in foi **salvo no celular** e será si
 ![Take the car to the triage area](/images/projects/yardpilot/screens/app-take-to-triage.webp)
 ![Check-in done, saved on the phone while offline](/images/projects/yardpilot/screens/app-check-in-saved-offline.webp)
 
-#### Tarefas e movimentação de um carro
+#### Mover um carro numa tarefa
 
-O escritório envia tarefas ao manobrista e, nesta versão, toda tarefa é uma **movimentação**: levar o veículo V do lugar A ao lugar B, por um motivo escolhido de uma lista fixa.
-
-Um lugar é uma vaga (como `C · R4 · S17`) ou uma área (triagem, oficina, área de saída).
+O escritório envia tarefas ao manobrista. Nesta versão, toda tarefa é uma **movimentação**: levar o veículo V do lugar A ao lugar B, por um motivo escolhido de uma lista fixa. Um lugar é uma vaga (como `C · R4 · S17`) ou uma área (triagem, oficina, área de saída).
 
 A aba Tarefas ordena pelo horário limite, destaca o que está atrasado e filtra por A fazer, Movimentações, Para área de saída e Concluídas.
 
-Um manobrista tem **no máximo 5 tarefas abertas** por vez (o design deixa o escritório mudar esse número, mas hoje o backend usa um 5 fixo), e tarefas não são enviadas a um manobrista com o celular offline, a menos que o escritório permita.
+Um manobrista tem **no máximo 5 tarefas abertas** por vez (o design deixa o escritório mudar esse número, mas hoje o backend usa um 5 fixo). Tarefas não são enviadas a um manobrista com o celular offline, a menos que o escritório permita.
 
 Tocar em Iniciar leva o manobrista pela movimentação:
 
@@ -507,7 +423,7 @@ Três coisas podem sair diferente, e cada uma tem uma regra.
 
 Se o carro **não está na vaga**, o manobrista escaneia por perto: quando o VIN confere, a vaga do carro é corrigida e a movimentação segue dali.
 
-Se o carro **não é encontrado**, "Não encontro" pede confirmação antes, porque o relato chega ao escritório e à equipe toda; confirmado, o carro fica como **Não encontrado**, a tarefa é bloqueada e o manobrista volta à lista para pegar a próxima.
+Se o carro **não é encontrado**, "Não encontro" pede confirmação antes, porque o relato chega ao escritório e à equipe toda. Confirmado, o carro fica como **Não encontrado**, a tarefa é bloqueada e o manobrista volta à lista para pegar a próxima.
 
 Se a **vaga de destino já está ocupada**, "Vaga ocupada" leva o manobrista à próxima vaga livre.
 
@@ -534,15 +450,13 @@ Cada passo é salvo no celular na hora, então o escritório fica sabendo do que
 ![Move: walk to the car, pick up spot and destination](/images/projects/yardpilot/screens/app-move-go-to-vehicle.webp)
 ![Move: drive along the streets to the destination spot](/images/projects/yardpilot/screens/app-move-drive.webp)
 
-#### Encontrar veículos
+#### Encontrar qualquer carro do pátio
 
 A aba Veículos lista os carros do pátio com filtros (todos, no pátio, na área de saída, prontos).
 
 Um carro abre com zona, fileira e vaga, onde estão as chaves (na caixa de chaves, num gancho, ou com o veículo), o histórico de movimentações, **Atualizar status** e **Ver no mapa**.
 
-O manobrista só define os status que descrevem o que ele fez, como estacionado.
-
-Os posteriores (em triagem, na oficina, em leilão, vendido) são definidos pelo servidor ao fim da triagem, de um reparo ou de um leilão.
+O manobrista só define os status que descrevem o que ele fez, como estacionado. O servidor define os posteriores (em triagem, na oficina, em leilão, vendido) ao fim da triagem, de um reparo ou de um leilão.
 
 Atualizar status também funciona sem sinal.
 
@@ -551,15 +465,9 @@ Atualizar status também funciona sem sinal.
 
 #### Sync, perfil e ajuda
 
-A aba Sync é onde o desenho offline fica visível: um cartão de status (tudo sincronizado, mudanças esperando, falhou ou um mapa mais novo baixando), a versão do mapa do pátio guardada no celular e a lista do que está esperando ou foi enviado hoje.
+A aba Sync é onde o desenho offline fica visível: um cartão de status (tudo sincronizado, mudanças esperando, falhou ou um mapa mais novo baixando), a versão do mapa do pátio guardada no celular e a lista do que está esperando ou foi enviado hoje. Uma mudança recusada pelo servidor aparece como falha, com o botão Tentar de novo.
 
-Uma mudança recusada pelo servidor aparece como falha, com o botão Tentar de novo.
-
-O perfil tem os dados do manobrista e o sair, que avisa quando ainda há mudanças esperando envio.
-
-As configurações cobrem notificações, idioma, unidades de distância, a visão padrão do mapa e o tema.
-
-A área de ajuda tem central de ajuda com artigos, contato com o suporte, feedback, relatar um problema, sobre e os documentos legais.
+O perfil tem os dados do manobrista e o sair, que avisa quando ainda há mudanças esperando envio. As configurações cobrem notificações, idioma, unidades de distância, a visão padrão do mapa e o tema. A área de ajuda tem central de ajuda com artigos, contato com o suporte, feedback, relatar um problema, sobre e os documentos legais.
 
 ![Sync tab while offline, with four changes queued](/images/projects/yardpilot/screens/app-sync-offline.webp)
 ![Sync tab with everything sent](/images/projects/yardpilot/screens/app-sync.webp)
@@ -567,41 +475,13 @@ A área de ajuda tem central de ajuda com artigos, contato com o suporte, feedba
 ![Settings](/images/projects/yardpilot/screens/app-settings.webp)
 ![Help center](/images/projects/yardpilot/screens/app-help-center.webp)
 
-### Funciona sem sinal
+Todas essas ações podem acontecer sem sinal, e a próxima parte mostra como.
 
-O manobrista deve poder tocar em "Estacionei aqui" e seguir em frente, com ou sem sinal.
+### Como o app continua funcionando sem sinal
 
-Por isso a mudança é escrita primeiro no celular, marcada com a hora em que o manobrista a fez, e a tela confirma "Salvo neste celular, sincroniza quando o sinal voltar".
+O manobrista deve poder tocar em "Estacionei aqui" e seguir em frente, com ou sem sinal. Por isso o app é **offline first**: a mudança é escrita primeiro no celular, marcada com a hora em que o manobrista a fez, e a tela confirma "Salvo neste celular, sincroniza quando o sinal voltar".
 
-Um **chip de status** ao lado do avatar, em todas as abas, mostra como as coisas estão: verde **Sincronizado**, amarelo **Aguardando** (com o número de mudanças), vermelho quando uma mudança foi recusada, violeta enquanto algo está saindo.
-
-Quando o sinal volta, o celular envia sozinho o que estava esperando.
-
-```mermaid
-flowchart LR
-  A["Manobrista toca<br/>'Estacionei aqui'"] --> B["Salvo no celular<br/>com a hora em que ocorreu"]
-  B --> C["Chip mostra Aguardando"]
-  C -->|"sinal volta"| D["Enviado ao servidor"]
-  D --> E["Chip mostra Sincronizado"]
-```
-
-O chip de status passa por estes estados.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Sincronizado
-  Sincronizado --> Aguardando: uma mudança é salva no celular
-  Aguardando --> Aguardando: sem sinal, nada a enviar ainda
-  Aguardando --> Sincronizado: o servidor confirma as mudanças
-  Aguardando --> Reenviando: o envio falha (erro do servidor, tempo esgotado)
-  Reenviando --> Aguardando: o app espera e tenta de novo
-  Reenviando --> Falhou: o servidor recusa, com um motivo
-  Falhou --> Sincronizado: o manobrista toca em Tentar de novo e passa
-```
-
-Esses são os estados por trás do chip de status e da aba Sync.
-
-Um envio que falha é repetido sozinho, com pausas crescentes; só uma recusa com motivo vira Falhou e espera pelo manobrista.
+Um **chip de status** ao lado do avatar, em todas as abas, mostra como as coisas estão: verde **Sincronizado**, amarelo **Aguardando** (com o número de mudanças), vermelho quando uma mudança foi recusada, violeta enquanto algo está saindo. Quando o sinal volta, o celular envia sozinho o que estava esperando.
 
 Aqui está um check-in feito sem sinal e enviado depois.
 
@@ -636,9 +516,23 @@ flowchart LR
   C --> E["As listas mostram a mudança<br/>antes de o servidor saber"]
 ```
 
-A lista de espera esvazia conforme o servidor confirma.
+A lista de espera esvazia conforme o servidor confirma. Os registros locais ficam, então uma tarefa que o manobrista acabou de estacionar já aparece estacionada em todas as listas.
 
-Os registros locais ficam, então uma tarefa que o manobrista acabou de estacionar já aparece estacionada em todas as listas.
+O chip de status passa por estes estados.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Sincronizado
+  Sincronizado --> Aguardando: uma mudança é salva no celular
+  Aguardando --> Aguardando: sem sinal, nada a enviar ainda
+  Aguardando --> Sincronizado: o servidor confirma as mudanças
+  Aguardando --> Reenviando: o envio falha (erro do servidor, tempo esgotado)
+  Reenviando --> Aguardando: o app espera e tenta de novo
+  Reenviando --> Falhou: o servidor recusa, com um motivo
+  Falhou --> Sincronizado: o manobrista toca em Tentar de novo e passa
+```
+
+Um envio que falha é repetido sozinho, com pausas crescentes. Só uma recusa com motivo vira Falhou e espera pelo manobrista.
 
 Duas promessas vêm junto.
 
@@ -648,13 +542,11 @@ Duas promessas vêm junto.
 
 O app só envia enquanto está aberto; um app fechado envia na próxima vez que abrir.
 
-### Como é construído, em resumo
+Esse é o comportamento. Agora, como o código se organiza para entregá-lo.
 
-O app é dividido por funcionalidade (mapa, check-in, tarefas, veículos, sync e assim por diante), e cada funcionalidade tem as mesmas camadas.
+### Como o app é construído
 
-As telas nunca chegam direto aos dados, e as regras de negócio não dependem dos plugins do celular, então uma fonte de dados falsa troca pelo servidor real em um só lugar.
-
-Verificações automáticas quebram o build se uma funcionalidade viola essa regra.
+O app é dividido por funcionalidade (mapa, check-in, tarefas, veículos, sync e assim por diante), e cada funcionalidade tem as mesmas camadas. As telas nunca chegam direto aos dados, e as regras de negócio não dependem dos plugins do celular, então uma fonte de dados falsa troca pelo servidor real em um só lugar. Verificações automáticas quebram o build se uma funcionalidade viola essa regra.
 
 ```mermaid
 flowchart LR
@@ -665,7 +557,7 @@ flowchart LR
   W -.->|"conecta"| A
 ```
 
-Quando algo dá errado, o app transforma o erro técnico numa mensagem clara para o manobrista.
+Quando algo dá errado, o app transforma o erro técnico numa mensagem clara para o manobrista, como "Sem conexão. Tente de novo em instantes." ou "Sua sessão expirou. Entre de novo.".
 
 ```mermaid
 flowchart LR
@@ -674,26 +566,30 @@ flowchart LR
   RES --> B["A tela mostra o estado<br/>ou a mensagem"]
 ```
 
-Mensagens típicas: "Sem conexão. Tente de novo em instantes.", "Sua sessão expirou. Entre de novo.", "Employee ID ou senha incorretos.", "Tentativas demais. A conta foi bloqueada.".
+Outras mensagens cobrem Employee ID ou senha errados ("Employee ID ou senha incorretos.") e conta bloqueada ("Tentativas demais. A conta foi bloqueada."). Com o app explicado, resta saber quanto dele é real.
 
-### Status
+### O que é real hoje e o que não é
 
 O app está construído e roda, mas **ainda não conversa com o backend**.
 
-Toda tela lê dados de exemplo embutidos no app (um dia feliz, fixado em 10 de dezembro de 2026, 10:52), e a parte que envia as mudanças é um substituto que aceita tudo.
+Toda tela lê dados de exemplo embutidos no app (um dia feliz, fixado em 10 de dezembro de 2026, 10:52), e a parte que envia as mudanças é um substituto que aceita tudo. Nenhuma tarefa chega de um servidor, e nenhuma foto, posição ou mudança chega a um.
 
-Nenhuma tarefa chega de um servidor, e nenhuma foto, posição ou mudança chega a um.
+**Real**:
 
-| | Estado |
-| --- | --- |
-| As telas e os fluxos descritos acima | Real |
-| Salvar mudanças no celular, com a hora, e o chip aguardando ou sincronizado | Real |
-| A fila de envio, as novas tentativas e a aba Sync | Real, testados contra o envio substituto |
-| Mapa, escaneamento e câmera | Real no celular |
-| Enviar ao servidor, receber tarefas, alertas push | Não construído |
-| Upload de fotos, envio de posições GPS | Não construído (as fotos ainda não são guardadas em disco, só a contagem) |
-| Entrar com contas reais | Não construído; em desenvolvimento o app abre direto no mapa |
-| Leitura sem sinal | Funciona só porque os dados de exemplo são embutidos; o app não guarda cópia de dados do servidor |
+- As telas e os fluxos descritos acima.
+- Salvar mudanças no celular, com a hora, e o chip aguardando ou sincronizado.
+- A fila de envio, as novas tentativas e a aba Sync, testados contra o envio substituto.
+- Mapa, escaneamento e câmera, no celular.
+
+**Não construído**:
+
+- Enviar ao servidor, receber tarefas e alertas push.
+- Upload de fotos e envio de posições GPS (as fotos ainda não são guardadas em disco, só a contagem).
+- Entrar com contas reais; em desenvolvimento o app abre direto no mapa.
+
+O offline está provado para **escrita**, não para **leitura**. A leitura sem sinal funciona só porque os dados de exemplo são embutidos; o app não guarda cópia de dados do servidor.
+
+A decodificação de VIN aceita qualquer VIN com cara de válido, mas só os poucos dos dados de exemplo voltam com marca e modelo. A notificação de nova tarefa é local, disparada por uma chave de depuração.
 
 A passagem dos dados de exemplo para o servidor real está planejada como um caminho curto:
 
@@ -705,19 +601,11 @@ flowchart LR
   D --> E["Ligar o login"]
 ```
 
-Os primeiros passos trocam uma peça por trás de cada tela e não mudam nenhuma tela.
-
-O envio e o tratamento de erros são onde está o trabalho de verdade.
-
-O offline está provado para **escrita**, não para **leitura**.
-
-A decodificação de VIN aceita qualquer VIN com cara de válido, mas só os poucos dos dados de exemplo voltam com marca e modelo.
-
-A notificação de nova tarefa é local, disparada por uma chave de depuração.
+Os primeiros passos trocam uma peça por trás de cada tela e não mudam nenhuma tela. O envio e o tratamento de erros são onde está o trabalho de verdade, e a primeira correção é enviar as mudanças na ordem em que aconteceram, entre todos os tipos.
 
 Sobre qualidade, o app tem cerca de 1.600 testes automatizados e um pipeline que checa formatação, análise e testes a cada pull request (contei os testes; não rodei a suíte para esta página).
 
-Ligar o app ao backend real é o próximo marco, e a primeira correção é enviar as mudanças na ordem em que aconteceram, entre todos os tipos.
+Ligar o app ao backend real é o próximo marco, e o painel do escritório é a outra metade dessa história.
 
 <details>
 <summary>Todas as telas do app (132)</summary>
@@ -888,42 +776,24 @@ Ligar o app ao backend real é o próximo marco, e a primeira correção é envi
 
 ## O painel do escritório
 
-### Para que serve
+Os manobristas trabalham no celular, uma tarefa por vez. O escritório precisa do contrário: o pátio inteiro de uma vez e um lugar para transformar o que vê em tarefas. Esta seção percorre o painel como corre um dia no escritório.
 
-O painel do escritório é onde quem trabalha na administração do pátio vê o pátio inteiro de uma vez e decide.
+### Quem usa
 
-Os manobristas trabalham no celular, uma tarefa por vez.
+O painel é um **app web em Angular**, pensado primeiro para o navegador no desktop, com layouts de tablet e celular e tema claro e escuro. Manobristas não entram aqui, eles usam o app do celular. Quatro papéis do escritório usam o painel:
 
-O escritório vê todas as zonas, todos os manobristas e todos os veículos em uma tela e transforma o que vê em tarefas.
-
-É um **painel web em Angular**, pensado primeiro para o navegador no desktop, com layouts de tablet e celular e tema claro e escuro.
-
-Quatro papéis usam o painel:
-
-| Papel | O que pode fazer no painel |
+| Papel | O que pode fazer |
 |---|---|
 | **Viewer** (visualizador) | Vê tudo, não altera nada. |
-| **Dispatcher** (despachante) | Cria, atribui e cancela tarefas, gerencia veículos, resolve alertas, edita e publica o mapa do pátio, gerencia manobristas. As configurações de segurança são só leitura. |
-| **Yard manager** (gerente de pátio) | Tudo o que o despachante faz, mais a equipe (convidar pessoas, mudar papéis) e as configurações de segurança e de login. |
-| **Admin** | Tudo o que o gerente faz, e abre qualquer pátio pelo seletor de pátio. O admin também cria usuários do escritório e redefine senhas, porque não existe redefinição por conta própria. |
+| **Dispatcher** (despachante) | Cuida de tarefas, veículos, alertas, mapa do pátio e manobristas. As configurações de segurança são só leitura. |
+| **Yard manager** (gerente de pátio) | Tudo o que o despachante faz, mais a equipe e as configurações de segurança e de login. |
+| **Admin** | Tudo o que o gerente faz, em qualquer pátio pelo seletor de pátio. Também cria usuários do escritório e redefine senhas. |
 
-Manobristas, gerentes, despachantes e visualizadores pertencem a um só pátio.
+Todos, menos o admin, pertencem a um só pátio. O painel esconde o que um papel não pode usar, e o servidor aplica as mesmas regras.
 
-Só o admin trabalha entre pátios.
+### Um dia no escritório, tela por tela
 
-O painel esconde o que um papel não pode usar, e o servidor aplica as mesmas regras.
-
-Manobristas não entram aqui: eles usam o app do celular.
-
-### Um tour por área
-
-A barra lateral tem sete áreas, mais Settings e Account.
-
-Cada área tem um só trabalho: a visão geral só mostra o mapa ao vivo, os números ficam em Insights e as decisões ficam em Alerts.
-
-As telas abaixo seguem essa ordem.
-
-No carrossel, use as abas **Desktop**, **Tablet** e **Phone** para ver as mesmas telas nas três larguras.
+A barra lateral tem sete áreas, mais Settings e Account, e cada uma tem um só trabalho. O dia abaixo as segue em ordem. No carrossel, use as abas **Desktop**, **Tablet** e **Phone** para ver as mesmas telas nas três larguras.
 
 ![Entrar](/images/projects/yardpilot/web/sign-in.webp)
 ![Entrar (tablet)](/images/projects/yardpilot/web/tablet-sign-in.webp)
@@ -1124,81 +994,17 @@ No carrossel, use as abas **Desktop**, **Tablet** e **Phone** para ver as mesmas
 ![Conta e busca: Busca, sem resultados](/images/projects/yardpilot/web/desktop-search-no-results.webp)
 ![Conta e busca: Atalhos de teclado](/images/projects/yardpilot/web/desktop-account-keyboard-shortcuts.webp)
 
-#### Operations overview
+**Ver o pátio.** O dia começa na visão geral, um mapa ao vivo: imagem de satélite com a planta do pátio por cima. As zonas são coloridas pela lotação, os manobristas se movem como marcadores, e destinos de tarefas e áreas de saída são marcados. Clicar em uma zona abre suas fileiras, vagas livres e veículos mais recentes. Aqui o escritório não decide nada, ele lê o pátio. As posições dos manobristas chegam em lotes, então cada marcador mostra a última posição conhecida com a hora, e um chip "Live" diz se as atualizações estão chegando.
 
-A tela inicial é um **mapa ao vivo do pátio**: imagem de satélite com a planta do pátio desenhada por cima.
+**Decidir quem faz o quê.** O dispatch board é onde o trabalho é distribuído. As tarefas aparecem como quadro (Pending, Assigned, In progress, Done), tabela ou veículos por etapa. Uma coluna "Porters on shift" permite atribuir uma tarefa soltando o cartão sobre um manobrista. As tarefas podem ir para uma vaga, uma área de saída, a oficina ou o leilão, e podem ser atribuídas em lote, reatribuídas ou canceladas. Duas regras aparecem na tela: um manobrista tem no máximo cinco tarefas abertas, e tarefas não são enviadas a manobristas offline, a menos que uma configuração permita.
 
-As zonas são coloridas pela lotação, os manobristas aparecem como marcadores em movimento, e destinos de tarefas e áreas de saída são marcados.
+**Encontrar um veículo.** O inventário lista todos os veículos com chip de status, filtros, seletor de colunas, exportação em CSV e mudança de status em lote. Um veículo é cadastrado digitando o VIN de 17 caracteres, que preenche o formulário, e o mesmo VIN não pode estar duas vezes no pátio. Abrir um veículo mostra a localização, chaves, fotos do check-in, histórico de movimentos e tarefas, com as ações "Create move task" e "Send to exit area".
 
-Clicar em uma zona abre um painel lateral com suas fileiras, vagas livres e veículos mais recentes; com zoom próximo, um painel mostra a vaga individual.
+**Tratar o que deu errado.** Os alertas guardam as decisões: carro não encontrado, VIN já no pátio, tarefa atrasada, celular offline com mudanças esperando, zona quase cheia. Cada alerta tem um mapa pequeno e uma linha do tempo, e o despachante pode pedir a um manobrista que confira, marcar o carro como encontrado ou resolver o alerta.
 
-Um menu de camadas alterna entre satélite com planta, só satélite e só planta.
+**Ler os números.** O Insights separa os números do mapa. Três abas (Yard, Tasks, Porters), três períodos (hoje, 7 dias, 30 dias) e um filtro de zona mostram check-ins por hora, tarefas concluídas no prazo contra atrasadas, ocupação por zona e dias no pátio.
 
-Aqui o escritório não decide clicando; ele lê o pátio.
-
-As posições dos manobristas chegam em lotes, então cada marcador mostra a última posição conhecida com a hora.
-
-Um chip "Live" na barra superior diz se as atualizações estão chegando.
-
-#### Dispatch board
-
-É onde o trabalho é distribuído.
-
-As tarefas aparecem em três visões: um **quadro** (Pending, Assigned, In progress, Done), uma **tabela** com motivo, rota, manobrista e horário limite, e uma visão de **veículos por etapa**.
-
-O quadro tem uma coluna extra, "Porters on shift": soltar um cartão de tarefa sobre um manobrista atribui a tarefa.
-
-O escritório pode criar uma tarefa para uma vaga, uma área de saída, a oficina ou o leilão, atribuir uma ou várias tarefas de uma vez, reatribuir, cancelar e abrir uma gaveta de detalhe.
-
-Regras visíveis: um manobrista tem no máximo cinco tarefas abertas (o design o torna configurável, hoje o backend usa um cinco fixo), e tarefas não são enviadas a manobristas offline, a menos que uma configuração permita.
-
-A sugestão "mais próximo" no backend real escolhe o manobrista online com menos tarefas, não o mais próximo geograficamente.
-
-#### Vehicle inventory
-
-Todos os veículos do pátio, com chip de status, filtros, seletor de colunas, exportação em CSV e mudança de status em lote.
-
-O escritório adiciona, edita e remove veículos.
-
-Um veículo é cadastrado digitando o VIN de 17 caracteres, que é decodificado para preencher o formulário; um VIN não pode estar duas vezes no pátio.
-
-Não existe feed externo de estoque.
-
-Abrir um veículo mostra a localização em um mapa pequeno, chaves, fotos do check-in, histórico de movimentos e tarefas, com as ações "Create move task" e "Send to exit area".
-
-Uma **etiqueta de VIN** imprimível está desenhada com QR code e código de barras; hoje o backend real devolve a etiqueta como texto simples.
-
-#### Alerts
-
-As decisões que o escritório precisa tomar: carro não encontrado, VIN já no pátio, tarefa atrasada, celular offline com mudanças esperando, zona quase cheia.
-
-Cada alerta tem um mapa pequeno e uma linha do tempo.
-
-O despachante pode pedir a um manobrista que confira, marcar o carro como encontrado ou resolver o alerta.
-
-Só os relatos de campo (um manobrista informando carro não encontrado) geram alertas de verdade; alertas de atraso, celular offline e zona cheia existem apenas como linhas de exemplo.
-
-#### Insights
-
-Os números, separados do mapa.
-
-Três abas (Yard, Tasks, Porters), três períodos (hoje, 7 dias, 30 dias) e um filtro de zona.
-
-Cartões e gráficos mostram check-ins por hora, tarefas concluídas por hora no prazo contra atrasadas, ocupação por zona e dias no pátio.
-
-#### Yard map editor
-
-O pátio é desenhado em **versões**.
-
-O editor trabalha sobre um rascunho: zonas, fileiras, vagas, ruas, portões, obstáculos, áreas proibidas para estacionar, áreas de serviço e áreas de saída, com encaixe, preenchimento em bloco, desfazer e refazer.
-
-O rascunho é salvo automaticamente e comparado com a versão publicada; nada muda para os celulares até alguém apertar **Publish**, que fica bloqueado enquanto a planta tiver erros, como zonas sobrepostas.
-
-Uma versão publicada nunca muda, então uma tarefa iniciada em uma versão pode terminar nela.
-
-O editor é só para desktop e tablet na horizontal.
-
-O fluxo de rascunho e publicação do editor de mapa, visto do escritório:
+**Redesenhar o mapa.** Quando o pátio muda, o editor o desenha em **versões**. Zonas, fileiras, vagas, ruas, portões, obstáculos, áreas proibidas para estacionar, áreas de serviço e áreas de saída são editados em um rascunho, com encaixe, preenchimento em bloco, desfazer e refazer. O rascunho é salvo automaticamente e comparado com a versão publicada. A publicação fica bloqueada enquanto a planta tiver erros, como zonas sobrepostas. Uma versão publicada nunca muda, então uma tarefa iniciada em uma versão pode terminar nela. O editor é só para desktop e tablet na horizontal.
 
 ```mermaid
 flowchart LR
@@ -1212,47 +1018,24 @@ flowchart LR
 
 Repare que os celulares mantêm a versão antiga até a nova ser publicada.
 
-#### Porters
-
-A lista de manobristas com status, tarefa atual, última sincronização e o número de mudanças que o celular ainda não enviou.
-
-Uma gaveta mostra um manobrista.
-
-O escritório pode adicionar, editar e remover manobristas e redefinir a senha.
-
-#### Settings e account
-
-Settings tem cinco páginas: pátio, tarefas e alertas (prazos padrão, tarefas abertas por manobrista, limites), notificações, equipe e segurança, cada uma com uma barra para salvar ou descartar.
-
-Equipe e segurança são limitadas ao gerente de pátio e ao admin.
-
-Account reúne o perfil (com a escolha de tema), ajuda e atalhos de teclado.
-
-Busca, painel de notificações e menu do perfil abrem a partir da barra superior, e o login tem estados para conta bloqueada, offline e sessão expirada.
+**Gerenciar a equipe.** A página de manobristas é a lista: status, tarefa atual, última sincronização e as mudanças que ainda esperam em cada celular. O escritório pode adicionar, editar e remover manobristas e redefinir a senha. Settings tem cinco páginas (pátio, tarefas e alertas, notificações, equipe, segurança), e as duas últimas são limitadas ao gerente de pátio e ao admin. Busca, notificações e menu do perfil abrem a partir da barra superior.
 
 ### Três larguras, dois temas
 
 | | Desktop (a partir de 1280 px) | Tablet (768 a 1279) | Celular (até 767) |
 |---|---|---|---|
 | Navegação | Barra lateral sempre aberta | Rail de ícones | Barra superior com menu, busca e sino |
-| Painéis de detalhe | Painel lateral ao lado do conteúdo | Abre sobre o conteúdo com scrim | Página em tela cheia com botão voltar |
+| Painéis de detalhe | Painel lateral ao lado do conteúdo | Abre sobre o conteúdo | Página em tela cheia com botão voltar |
 | Tabelas | Grade completa | Menos colunas | Cartões |
-| Dispatch board | Quatro colunas mais manobristas | Duas colunas, rolagem lateral | Uma coluna por vez, em abas |
 | Editor de mapa | Editor completo | Só na horizontal | Mapa só leitura e um aviso |
 
-Tudo foi desenhado em **tema claro e escuro** com o mesmo layout; o carrossel mostra a versão escura quando o blog está no modo escuro.
+Tudo foi desenhado em **tema claro e escuro** com o mesmo layout. O carrossel mostra a versão escura quando o blog está no modo escuro.
 
-### Status
+### O que roda hoje
 
-O painel está **construído**: cada área tem uma página, em três larguras e dois temas.
+O painel está **construído**: cada área tem uma página, em três larguras e dois temas. Por padrão roda com **dados de exemplo**, em que qualquer senha entra e as mudanças são esquecidas ao recarregar. Pode ser apontado para o backend real, mas **não foi executado contra esse backend como um todo**, e alguns serviços respondem com dados de exemplo ou simplificados (ocupação, insights, notificações). Só relatos de campo criam alertas reais, e os outros tipos de alerta são de exemplo. O envio de fotos e o login único (SSO) são simulados, e o backend real ainda não tem um publicador ao vivo, então as atualizações ao vivo só reproduzem eventos gravados no modo de exemplo. O painel é coberto por cerca de 1.900 testes unitários automatizados, além de testes em navegador que abrem cada área em três larguras e verificam que nada se sobrepõe nem é cortado.
 
-Por padrão roda com **dados de exemplo**, em que qualquer senha entra e as mudanças são esquecidas ao recarregar.
-
-Pode ser apontado para o backend real, mas **não foi executado contra esse backend como um todo**, e alguns serviços respondem com dados de exemplo ou simplificados (ocupação, insights, notificações).
-
-O painel é construído contra um único contrato escrito da API, que também é a origem dos dados de exemplo e do código que fala com o servidor.
-
-Repare que as mesmas telas rodam com dados de exemplo ou com o backend real, e que o build falha se o cliente divergir do contrato.
+O painel é construído contra um único contrato escrito da API, que também alimenta os dados de exemplo.
 
 ```mermaid
 flowchart LR
@@ -1265,27 +1048,17 @@ flowchart LR
   CI["Verificação automática"] -->|"falha se o cliente diferir"| G
 ```
 
-As atualizações ao vivo são um cliente completo, demonstrado no modo de exemplo com a reprodução de 14 eventos gravados; o backend real **ainda não tem um publicador ao vivo**, então nenhum evento chega no modo real.
-
-Só relatos de campo criam alertas reais; os alertas de atraso, celular offline e zona cheia são de exemplo.
-
-As fotos não são enviadas a um armazenamento, o login único (SSO) é simulado e o painel ainda não renova sessões.
-
-Sem uma chave do Google Maps, a planta é desenhada sobre um fundo liso.
-
-O painel é coberto por cerca de 1.900 testes unitários automatizados, além de testes em navegador que abrem cada área em três larguras e verificam que nada se sobrepõe nem é cortado.
+Repare que as mesmas telas rodam com dados de exemplo ou com o backend real, e que o build falha se o cliente divergir do contrato. Esse contrato é onde a próxima seção começa.
 
 ## Nos bastidores: backend, dados e status
 
-Esta parte é para quem quer saber o que está por trás das telas: o que o servidor faz, o que ele guarda e quanto disso é real hoje.
+Esta parte abre o capô. Mostra o que o servidor faz, o que ele guarda e, o mais útil de tudo, quanto disso é real hoje.
 
 A versão curta: o servidor e seus bancos existem e respondem tudo o que o contrato descreve, mas o app do celular e o painel do escritório ainda não estão ligados a eles de ponta a ponta.
 
-### O backend em palavras simples
+### O backend: cinco serviços pequenos atrás de uma porta
 
-O backend são **cinco serviços pequenos atrás de um único endereço**.
-
-O app e o painel só falam com essa porta de entrada, que encaminha cada pedido ao serviço dono da resposta.
+O app e o painel falam com uma única porta de entrada, que encaminha cada pedido ao serviço dono da resposta.
 
 | Serviço | Pelo que responde |
 |---|---|
@@ -1315,73 +1088,17 @@ flowchart LR
   OP -.-> S3["Armazenamento de fotos, planejado"]
 ```
 
-Repare que cada serviço tem seus próprios dados, e que as linhas cheias são o que roda hoje.
+Cada serviço tem seus próprios dados, e as linhas cheias são o que roda hoje. A única chamada entre serviços é a tracejada para o Identity, de onde os outros buscam a chave pública que confere os tokens de login. As outras duas linhas tracejadas são planejadas.
 
-A única chamada entre serviços é a tracejada: os outros pedem ao Identity a chave pública para conferir os tokens de login.
+Dividi os serviços por quem é dono de quais fatos, e nenhum serviço pode ler os dados de outro.
 
-As outras duas linhas tracejadas são planejadas, não construídas.
+A exceção a uma divisão limpa é o Operations: tudo o que o lote de mudanças de um celular toca (veículos, tarefas, alertas, vagas) fica junto, para o lote poder ser gravado como uma unidade só.
 
-**A decisão: dividir por quem é dono de quais fatos.**
+A divisão tem um custo. Para um único pátio ela é discutível: cinco programas para rodar em um notebook, cópias de fatos compartilhados que podem divergir (o Operations guarda uma cópia própria do mapa) e a cola entre serviços que ainda não foi construída. Um único serviço com cinco módulos teria sido mais simples.
 
-A arquitetura do projeto deu a cada serviço seus próprios dados, e mais ninguém pode lê-los ou alterá-los.
+#### Três tarefas, como o backend as vê
 
-A exceção a uma divisão limpa é o Operations: tudo o que o lote de mudanças de um celular toca (veículos, tarefas, alertas, vagas) fica junto, para que esse lote pudesse ser gravado como uma unidade só.
-
-A única chamada entre serviços hoje é os outros buscarem a chave pública do Identity para conferir os tokens de login.
-
-O custo é honesto, e o veredito do próprio projeto é que a divisão é discutível para um único pátio: cinco programas para rodar em um notebook, cópias de fatos compartilhados que podem divergir (o Operations guarda uma cópia própria do mapa, por exemplo) e a cola entre serviços que ainda não foi construída.
-
-Um único serviço com cinco módulos teria sido mais simples.
-
-### O contrato vem primeiro
-
-Antes de qualquer código, o projeto escreveu **um contrato de API** que descreve tudo o que o app e o painel podem pedir ao servidor: **124 operações**, cada uma com entradas, respostas, erros e quem pode chamá-la.
-
-Ele também registra quais operações são só do painel (90), só do app (13) e de ambos (21), e quais papéis do escritório podem usar cada uma.
-
-Desse único arquivo saiu todo o resto.
-
-O app e o painel foram construídos sobre **dados de exemplo** gerados a partir do contrato (um cenário só: um pátio em Orlando numa tarde de dezembro, com mapa, veículos, manobristas, tarefas e alertas que batem entre si), e as interfaces do servidor foram geradas do mesmo arquivo.
-
-Como as três partes dividem um arquivo, uma mudança no contrato quebra o build de quem ainda não acompanhou, em vez de aparecer como bug em produção.
-
-O que os dados de exemplo e as verificações dão:
-
-- **Uma demo funcionando antes de existir servidor.** O app e o painel rodaram inteiros sobre o cenário de exemplo.
-- **Uma garantia de que os exemplos são válidos.** Cada resposta de exemplo é conferida contra o contrato, e as respostas são conferidas entre si (a mesma zona mostra os mesmos números em todo lugar).
-- **Um servidor que não diverge em silêncio.** O roteamento para os cinco serviços é gerado do contrato, e o pipeline falha se a cópia versionada for diferente.
-
-O contrato ainda se chama proposta, e há uma lista corrente do que o painel precisou e ele ainda não oferece (cerca de trinta itens, a maioria detalhes de mapa, configurações e alguns campos faltando).
-
-```mermaid
-flowchart LR
-  C["O contrato da API"] --> B["Gerador de dados de exemplo"]
-  B --> M["Respostas de exemplo: 124 operações"]
-  M --> V["Validador"]
-  C --> V
-  M --> A["App: fontes de dados falsas"]
-  M --> W["Painel: servidor de mentira em desenvolvimento"]
-  C --> N["Painel: tipos gerados"]
-  C --> K["Servidor: interfaces geradas"]
-  K --> S["Os cinco serviços"]
-```
-
-Repare que o contrato é a única fonte escrita à mão: as respostas de exemplo, os tipos do painel e as interfaces do servidor são todos derivados dele, e o validador confere os exemplos contra ele.
-
-| Área | O que cobre |
-|---|---|
-| **Identidade** | Login, sessões, meu perfil, configurações de segurança, a equipe do escritório, pedidos de suporte da tela de login |
-| **Pátio e mapa** | O pátio, seu mapa publicado, o editor de mapa com rascunho, validação e publicação, configurações do pátio |
-| **Veículos e tarefas** | Consultas do check-in, veículos e seu histórico, tarefas (criar, atribuir, cancelar), alertas, manobristas, vagas e ocupação |
-| **Sincronização do celular** | As mudanças do dispositivo, buscar o que mudou no servidor, posição e sinal de vida de cada dispositivo |
-| **Notificações e ao vivo** | As notificações do usuário do escritório e um canal ao vivo com 17 tipos de evento |
-| **Insights** | As abas de pátio, tarefas e manobristas e a exportação em CSV |
-
-#### Três fluxos, como o backend os vê
-
-O primeiro fluxo é o celular de um manobrista enviando o que fez offline.
-
-Repare que cada mudança leva seu próprio identificador, então uma repetição da mesma mudança recebe de volta a primeira resposta em vez de ser aplicada duas vezes, e que uma mudança pode terminar aplicada, aplicada com alerta ou com falha.
+A primeira é o celular de um manobrista enviando o que fez offline. Cada mudança leva seu próprio identificador, então uma repetição recebe de volta a primeira resposta em vez de ser aplicada duas vezes, e uma mudança termina aplicada, aplicada com alerta ou com falha.
 
 ```mermaid
 sequenceDiagram
@@ -1402,11 +1119,7 @@ sequenceDiagram
   O-->>P: Um resultado por mudança: aplicada, aplicada com alerta ou falha
 ```
 
-O segundo fluxo é um despachante criando uma tarefa e atribuindo.
-
-Repare nas regras que o usuário vê: o veículo precisa existir e não ter tarefa aberta, e um manobrista offline ou que já tem 5 tarefas abertas é recusado.
-
-Atribuir "o mais próximo" na prática escolhe o de menor carga.
+A segunda é um despachante criando uma tarefa e atribuindo. O veículo precisa existir e não ter tarefa aberta, e um manobrista offline ou que já tem 5 tarefas abertas é recusado. Atribuir "o mais próximo" na prática escolhe o de menor carga.
 
 ```mermaid
 sequenceDiagram
@@ -1425,11 +1138,7 @@ sequenceDiagram
   O-->>W: Tarefa atribuída, ou recusada se não houver manobrista disponível
 ```
 
-O terceiro fluxo é um gerente publicando um novo mapa.
-
-Repare que o rascunho é conferido duas vezes, que um rascunho baseado em versão antiga é recusado, e que publicar é um passo de tudo ou nada: a nova versão, seu registro de distribuição e um evento para depois são gravados juntos, e então o rascunho é apagado.
-
-Ninguém lê esse evento ainda, então os celulares não são avisados.
+A terceira é um gerente publicando um novo mapa. O rascunho é conferido duas vezes, um rascunho baseado em versão antiga é recusado, e publicar é um passo de tudo ou nada: a nova versão, seu registro de distribuição e um evento para depois são gravados juntos, e então o rascunho é apagado. Ninguém lê esse evento ainda, então os celulares não são avisados.
 
 ```mermaid
 sequenceDiagram
@@ -1447,9 +1156,38 @@ sequenceDiagram
   Y-->>W: Versão 215 publicada
 ```
 
-### Os dados em linguagem simples
+### O contrato vem primeiro
 
-O sistema guarda um conjunto pequeno de coisas, e o diagrama mostra as principais.
+Antes de qualquer código, escrevi **um contrato de API** que descreve tudo o que o app e o painel podem pedir ao servidor: **124 operações**, cada uma com entradas, respostas, erros e quem pode chamá-la. Ele cobre login, o pátio e seu mapa, veículos e tarefas, a sincronização do celular, notificações com um canal ao vivo de 17 tipos de evento e as abas de análise. Também registra quais operações são só do painel (90), só do app (13) e de ambos (21), e quais papéis do escritório podem usar cada uma.
+
+Todo o resto sai desse arquivo. O app e o painel foram construídos sobre **dados de exemplo** gerados a partir dele: um cenário só, um pátio em Orlando numa tarde de dezembro, com mapa, veículos, manobristas, tarefas e alertas que batem entre si. As interfaces do servidor são geradas do mesmo arquivo.
+
+Como as três partes dividem um arquivo, uma mudança no contrato quebra o build de quem ainda não acompanhou, em vez de aparecer como bug em produção. Isso dá três coisas:
+
+- **Uma demo funcionando antes de existir servidor.** O app e o painel rodaram inteiros sobre o cenário de exemplo.
+- **Exemplos válidos.** Cada resposta de exemplo é conferida contra o contrato e contra as outras respostas (a mesma zona mostra os mesmos números em todo lugar).
+- **Um servidor que não diverge em silêncio.** O roteamento para os cinco serviços é gerado do contrato, e o pipeline falha se a cópia versionada for diferente.
+
+O contrato ainda é uma proposta. Há uma lista corrente do que o painel precisou e o contrato ainda não oferece, com cerca de trinta itens, a maioria detalhes de mapa, configurações e alguns campos faltando.
+
+```mermaid
+flowchart LR
+  C["O contrato da API"] --> B["Gerador de dados de exemplo"]
+  B --> M["Respostas de exemplo: 124 operações"]
+  M --> V["Validador"]
+  C --> V
+  M --> A["App: fontes de dados falsas"]
+  M --> W["Painel: servidor de mentira em desenvolvimento"]
+  C --> N["Painel: tipos gerados"]
+  C --> K["Servidor: interfaces geradas"]
+  K --> S["Os cinco serviços"]
+```
+
+O contrato é a única fonte escrita à mão: as respostas de exemplo, os tipos do painel e as interfaces do servidor são derivados dele, e o validador confere os exemplos contra ele.
+
+### Os dados: um banco por serviço
+
+O sistema guarda um conjunto pequeno de coisas: pátios, zonas, vagas, veículos, manobristas, tarefas, alertas e dispositivos. Em volta delas estão as versões do mapa que o pátio publica (os celulares baixam a atual) e as mudanças de sincronização que os celulares enviam, cada uma guardada com seu resultado para que uma repetição seja reconhecida.
 
 ```mermaid
 erDiagram
@@ -1463,35 +1201,19 @@ erDiagram
     MANOBRISTA ||--o{ DISPOSITIVO : carrega
 ```
 
-Um **pátio** tem zonas, uma **zona** tem vagas, e um **veículo** fica em uma vaga.
+Um pátio tem zonas, uma zona tem vagas, e um veículo fica em uma vaga. Uma tarefa move um veículo e pertence a um manobrista. Um alerta diz que algo está errado com um veículo ou uma tarefa, e um dispositivo é o celular que o manobrista carrega.
 
-Uma **tarefa** move um veículo e pertence a um manobrista, um **alerta** diz que algo está errado com um veículo ou uma tarefa, e um **dispositivo** é o celular que o manobrista carrega.
+Cada serviço tem seu banco e seu login, e o servidor de banco recusa a conexão de um serviço ao banco de outro. Uma chave estrangeira nunca cruza bancos, então alguns fatos são copiados e ligados por combinação (o Operations guarda seu próprio registro do pátio).
 
-Em volta disso estão as **versões do mapa** que o pátio publica (os celulares baixam a atual) e as **mudanças de sincronização** que os celulares enviam, cada uma registrada com seu resultado para que uma repetição seja reconhecida.
+O lugar de um veículo no mapa é guardado como formas reais de mapa: cada zona e cada vaga é um polígono em coordenadas do mundo real, com um ponto central. Por isso um mesmo registro pode ser desenhado no mapa de satélite e também responder "qual vaga é esta".
 
-Duas regras que o próprio banco recusa quebrar: um VIN não pode estar duas vezes no mesmo pátio, e um e-mail ou Employee ID não pode ser usado duas vezes.
-
-**Um banco por serviço** é uma decisão com preço visível.
-
-Cada serviço tem seu banco e seu login, e o servidor de banco recusa a conexão de um serviço ao banco de outro.
-
-Uma chave estrangeira nunca cruza bancos, então alguns fatos são copiados (o Operations guarda seu próprio registro do pátio) e ligados por combinação, não por chave.
-
-O lugar de um veículo no mapa é guardado como formas reais de mapa: cada zona e cada vaga é um polígono em coordenadas do mundo real, com um ponto central.
-
-Por isso o mesmo registro pode ser desenhado no mapa de satélite e responder "qual vaga é esta".
+O próprio banco recusa algumas coisas: um VIN duas vezes no mesmo pátio, um e-mail ou Employee ID usado duas vezes, um segundo rascunho de mapa para o mesmo pátio.
 
 #### O modelo, serviço por serviço
 
-Cada diagrama abaixo é o banco de um serviço, com as colunas que ajudam a entender o modelo.
+Um diagrama por serviço, com as colunas que explicam o modelo.
 
-Repare no que cada banco recusa sozinho: e-mail duplicado, um segundo VIN no mesmo pátio, um segundo rascunho de mapa para o mesmo pátio.
-
-**Identity.**
-
-As pessoas são contas, usuários do escritório ou manobristas, ligadas aos pátios que podem abrir.
-
-As sessões guardam só um hash do token, e o histórico de logins e os contadores de bloqueio ficam privados a este serviço.
+**Identity.** Contas, usuários do escritório ou manobristas, ligadas aos pátios que podem abrir. As sessões guardam só um hash do token.
 
 ```mermaid
 erDiagram
@@ -1523,9 +1245,7 @@ erDiagram
     }
 ```
 
-**Yard.**
-
-O pátio guarda suas versões publicadas do mapa, o histórico, quantos celulares já atualizaram para cada uma, e no máximo um rascunho.
+**Yard.** Versões publicadas do mapa, quantos celulares já atualizaram para cada uma, e no máximo um rascunho.
 
 ```mermaid
 erDiagram
@@ -1553,11 +1273,7 @@ erDiagram
     }
 ```
 
-**Operations.**
-
-É o trabalho do dia, e o único lugar que guarda formas do mapa.
-
-Repare nas linhas de histórico (danos, atividade da tarefa, linha do tempo do alerta): nada é sobrescrito sem deixar rastro.
+**Operations.** O trabalho do dia, e o único lugar que guarda formas do mapa. As tabelas de histórico (danos, atividade da tarefa, linha do tempo do alerta) fazem com que nada seja sobrescrito sem deixar rastro.
 
 ```mermaid
 erDiagram
@@ -1603,9 +1319,7 @@ erDiagram
     }
 ```
 
-**Notify e Insights.**
-
-São os menores: notificações por destinatário, e um conjunto de números guardado por aba de análise.
+**Notify e Insights.** Os dois menores: notificações por destinatário, e um conjunto de números guardado por aba de análise.
 
 ```mermaid
 erDiagram
@@ -1636,11 +1350,11 @@ flowchart TB
   CHK["Verificador de banco"] -->|"nomes, sem editar migrações antigas, aplica em servidor novo"| MIG
 ```
 
-Repare que as migrações são a única forma de a estrutura mudar, e que uma migração que já rodou nunca é editada: uma mudança é uma nova.
+As migrações são a única forma de a estrutura mudar, e uma que já rodou nunca é editada: uma mudança é uma nova. Todo banco também tem duas tabelas de outbox para eventos, embora nada as leia ainda.
 
-Todo banco também tem as duas tabelas de outbox para eventos, embora nada as leia ainda.
+### O que é real hoje
 
-### O que é real, o que é dado de exemplo, o que falta
+Esta tabela é o único lugar que diz o que funciona, o que roda sobre dados de exemplo, o que está só desenhado e o que é planejado.
 
 | Parte | Funcionando | Dados de exemplo | Só desenhado | Planejado |
 |---|---|---|---|---|
@@ -1651,25 +1365,21 @@ Todo banco também tem as duas tabelas de outbox para eventos, embora nada as le
 | **Landing page** | Nada construído | | A página completa e as páginas de produto | Construir e publicar |
 | **CI** | Pipelines de app, painel, backend e banco em todo pull request, e um release Android | | | |
 
-Alguns detalhes que um leitor atento deve saber:
+Quatro detalhes que importam:
 
 - **Alertas.** Só os relatos de campo do celular criam alertas (carro não encontrado, achado em outro lugar, vaga ocupada, VIN já no pátio). Tarefas atrasadas, celulares offline e zonas cheias aparecem só como linhas semeadas.
-- **Atribuição.** O backend dá a tarefa ao manobrista com menos carga, não ao mais próximo.
 - **Sync.** Um lote de mudanças do celular não é gravado como uma unidade, e a regra "o celular vence quando o manobrista tocou o registro" está decidida, mas não implementada no servidor.
-- **Etiqueta de VIN.** O backend devolve uma etiqueta simples com o código e o VIN em texto; o QR code e o código de barras estão só no design.
+- **Etiqueta de VIN.** O backend devolve uma etiqueta simples com o código e o VIN em texto. O QR code e o código de barras estão só no design.
 - **Ligação.** As partes **não estão conectadas de ponta a ponta**: uma mudança no celular não chega ao painel, uma tarefa não chega a um celular e uma publicação de mapa não chega aos celulares.
 
-O que uma demo pode mostrar com verdade: o painel sobre o cenário de exemplo, o painel contra os serviços reais (a demo honesta mais forte), o celular sobre o cenário de exemplo e o servidor sozinho com seus testes.
+Assim, a demo mais forte hoje é o painel contra os serviços reais. O celular sobre o cenário de exemplo e o servidor sozinho com seus testes também se sustentam por conta própria.
 
 ### Qualidade
 
-- **Backend:** 77 testes de integração rodam contra um PostGIS real em contêiner, não um substituto em memória, com nomes que dizem o comportamento ("uma zona que ainda tem carros não pode ser apagada").
-- **App:** cerca de 1.600 testes automatizados, rodados nos temas claro e escuro.
-- **Painel:** cerca de 1.900 testes unitários e de componente, mais testes no navegador que procuram elementos sobrepostos e texto cortado nas larguras de desktop, tablet e celular.
+- **Backend:** 77 testes de integração rodam contra um PostGIS real em contêiner, não um substituto em memória.
+- **App e painel:** cerca de 1.600 e 1.900 testes automatizados. O painel também tem testes no navegador que procuram elementos sobrepostos e texto cortado nas larguras de desktop, tablet e celular.
 - **Nenhum teste cruza duas partes.** Um payload do celular nunca é enviado ao servidor real em um teste, e essa é a prova que falta.
-- **Pipelines em todo pull request:** um para o app, um para o painel, um para o backend e um para o banco. Eles checam formatação, tipos, testes e um build de produção, confirmam que os arquivos gerados batem com o contrato, procuram segredos vazados e dependências vulneráveis, e aplicam todas as migrações em um banco novo. Um pipeline separado gera o release Android. Todo portão roda até o fim, então o comentário do pull request lista todas as falhas de uma vez.
-- **Regras de arquitetura checadas por scripts:** a camada de domínio do app não pode depender da camada de telas, nenhuma feature do painel importa outra feature, e uma migração que já rodou não pode ser editada. Pessoas esquecem, e um script não.
-- **Nem tudo o que foi planejado está construído.** Algumas ideias existem só como proposta, e a tabela de status acima é a conferência.
+- **Scripts guardam as regras.** Pipelines rodam em todo pull request, conferem que os arquivos gerados batem com o contrato e aplicam todas as migrações em um banco novo. As regras de arquitetura (nenhuma tela importada pelo domínio do app, nenhuma feature do painel importando outra, nenhuma edição em migração que já rodou) são checadas por script, porque pessoas esquecem e um script não.
 
 ```mermaid
 flowchart LR
@@ -1688,7 +1398,7 @@ flowchart LR
   A --> G["Release no GitHub"]
 ```
 
-Repare que o comentário é postado por uma etapa separada, para que o código de um pull request nunca ganhe permissão de escrita.
+O comentário do pull request é postado por uma etapa separada, para que o código de um pull request nunca ganhe permissão de escrita.
 
 ### O que vem a seguir
 
