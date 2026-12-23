@@ -649,6 +649,8 @@ a.chip:hover {
 	max-height: 560px;
 	margin: 0;
 	border-radius: var(--radius-sm);
+	/* Design boards are exported on a transparent background: give them a light one so they read on the dark theme too. */
+	background: #f5f6f8;
 }
 .prose .slides__stage img[hidden] {
 	display: none;
