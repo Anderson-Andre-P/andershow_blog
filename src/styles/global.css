@@ -609,6 +609,22 @@ a.chip:hover {
 	height: auto;
 	border-radius: 16px;
 }
+/* Mermaid diagrams (drawn by MermaidDiagrams.astro, which hides the code block it replaces) */
+.prose figure.mermaid {
+	margin: 24px 0;
+	padding: 20px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	overflow-x: auto;
+	text-align: center;
+}
+.prose figure.mermaid svg {
+	display: block;
+	margin: 0 auto;
+	max-width: 100%;
+	height: auto;
+}
 /* Shiki emits both themes as CSS variables */
 .astro-code,
 .astro-code span {

@@ -1,0 +1,66 @@
+---
+// Draws ```mermaid code blocks as diagrams. The Mermaid library is only downloaded on pages that
+// have one, the colours follow the site theme, and a diagram that fails to parse stays as code.
+---
+
+<script>
+	const blocks = Array.from(document.querySelectorAll<HTMLPreElement>('.prose pre[data-language="mermaid"]'));
+
+	if (blocks.length) {
+		const root = document.documentElement;
+		const { default: mermaid } = await import('mermaid');
+		const figures = new Map<HTMLPreElement, HTMLElement>();
+		const sources = new Map(blocks.map((pre) => [pre, (pre.textContent ?? '').trim()]));
+		let runs = 0;
+
+		const token = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+
+		function configure() {
+			mermaid.initialize({
+				startOnLoad: false,
+				securityLevel: 'strict',
+				theme: 'base',
+				fontFamily: token('--font-sans') || 'system-ui, sans-serif',
+				themeVariables: {
+					darkMode: root.dataset.theme === 'dark',
+					background: token('--card'),
+					primaryColor: token('--primary-tint'),
+					primaryTextColor: token('--ink'),
+					primaryBorderColor: token('--primary'),
+					secondaryColor: token('--card'),
+					tertiaryColor: token('--screen'),
+					lineColor: token('--muted-strong'),
+					textColor: token('--ink'),
+					noteBkgColor: token('--card'),
+					noteTextColor: token('--ink'),
+				},
+			});
+		}
+
+		async function draw() {
+			configure();
+			for (const pre of blocks) {
+				try {
+					const { svg } = await mermaid.render(`mermaid-${runs++}`, sources.get(pre)!);
+					let figure = figures.get(pre);
+					if (!figure) {
+						figure = document.createElement('figure');
+						figure.className = 'mermaid';
+						pre.before(figure);
+						figures.set(pre, figure);
+					}
+					figure.innerHTML = svg;
+					pre.hidden = true;
+				} catch {
+					// Leave the code block visible so the source can still be read.
+					figures.get(pre)?.remove();
+					figures.delete(pre);
+					pre.hidden = false;
+				}
+			}
+		}
+
+		await draw();
+		new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	}
+</script>
