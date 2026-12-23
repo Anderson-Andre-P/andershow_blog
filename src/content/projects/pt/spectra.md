@@ -1,6 +1,6 @@
 ---
 title: "SPECTRA"
-order: 1
+order: 11
 featured: true
 category: "Mobile"
 icon: "signal"

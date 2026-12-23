@@ -26,7 +26,7 @@ const projects = defineCollection({
 	loader: glob({ base: './src/content/projects', pattern: '**/*.md' }),
 	schema: z.object({
 		title: z.string(),
-		order: z.number().default(99),
+		order: z.number().default(0),
 		featured: z.boolean().default(false),
 		category: z.string().default('Mobile'),
 		icon: z.string().default('navigation'),

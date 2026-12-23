@@ -23,9 +23,10 @@ export async function getPosts(locale: Locale): Promise<Post[]> {
 		.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** Projects, highest `order` first: a new project takes the next number up and appears at the top. */
 export async function getProjects(locale: Locale): Promise<Project[]> {
 	const all = await getCollection('projects', (p) => inLocale(p.id, locale));
-	return all.map((p) => ({ ...p, slug: slugOf(p.id) })).sort((a, b) => a.data.order - b.data.order);
+	return all.map((p) => ({ ...p, slug: slugOf(p.id) })).sort((a, b) => b.data.order - a.data.order);
 }
 
 /** Posts of one series, in reading order. */

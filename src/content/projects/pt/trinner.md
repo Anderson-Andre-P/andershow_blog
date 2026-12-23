@@ -1,6 +1,6 @@
 ---
 title: "Trinner"
-order: 2
+order: 10
 featured: true
 category: "Mobile"
 icon: "pin"

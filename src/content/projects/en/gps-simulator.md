@@ -1,6 +1,6 @@
 ---
 title: "GPS Simulator"
-order: 4
+order: 8
 featured: true
 category: "Mobile"
 icon: "navigation"
