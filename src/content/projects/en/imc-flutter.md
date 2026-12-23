@@ -9,6 +9,7 @@ year: 2023
 type: "Personal project"
 stack: ["Flutter","Provider","SharedPreferences","Firebase Crashlytics","Firebase Analytics"]
 cover: "/images/covers/project-imc-flutter.webp"
+banner: "/images/banners/imc-flutter.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/imc_flutter"
 ---
 

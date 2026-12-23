@@ -9,6 +9,7 @@ year: 2023
 type: "Technical challenge"
 stack: ["Flutter","MVVM","MobX","Provider","GetIt","Dio","mobile_scanner","Syncfusion Charts"]
 cover: "/images/covers/project-vibraguard.webp"
+banner: "/images/banners/vibraguard.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/vibraguard"
 ---
 

@@ -9,6 +9,7 @@ year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","MVVM","MobX","GetIt","Firebase Cloud Messaging"]
 cover: "/images/covers/project-zaffre-imoveis-pt.webp"
+banner: "/images/banners/zaffre-imoveis.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/Imobis-Flutter"
 ---
 

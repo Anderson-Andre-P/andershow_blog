@@ -10,6 +10,7 @@ type: "Research project"
 stack: ["Flutter","Computer vision","Design system"]
 previewScreens: ["/images/projects/panelsight/screens/vehicles.webp","/images/projects/panelsight/screens/detections.jpg","/images/projects/panelsight/screens/camera.jpg"]
 cover: "/images/covers/project-panelsight.webp"
+banner: "/images/banners/panelsight.webp"
 ---
 
 ## Overview

@@ -10,6 +10,7 @@ type: "Projeto pessoal"
 stack: ["Flutter","Dart","Kotlin","Bloc","Clean Architecture","GetIt","go_router","Design system"]
 previewScreens: ["/images/projects/flutter-scope/screens/apps-flutter.webp","/images/projects/flutter-scope/screens/detail-overview.webp","/images/projects/flutter-scope/screens/insights.webp"]
 cover: "/images/covers/project-flutter-scope-pt.webp"
+banner: "/images/banners/flutter-scope.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/flutter_Scope"
 ---
 

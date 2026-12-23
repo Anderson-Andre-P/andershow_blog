@@ -11,6 +11,7 @@ stack: ["Flutter","Kotlin","BLoC","Clean Architecture","flutter_foreground_task"
 previewScreens: ["/images/projects/gps-simulator/screens/route.webp","/images/projects/gps-simulator/screens/floating-panel.webp","/images/projects/gps-simulator/screens/widget-map.webp"]
 series: "GPS Simulator"
 cover: "/images/covers/project-gps-simulator.webp"
+banner: "/images/banners/gps-simulator.webp"
 ---
 
 ## Overview

@@ -9,6 +9,7 @@ year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","Validação de formulários"]
 cover: "/images/covers/project-strong-password-pt.webp"
+banner: "/images/banners/strong-password.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/strong_password"
 ---
 

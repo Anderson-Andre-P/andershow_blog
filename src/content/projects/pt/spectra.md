@@ -10,6 +10,7 @@ type: "Projeto pessoal"
 stack: ["Flutter","Kotlin","BLoC","Clean Architecture","fl_chart","go_router","get_it"]
 previewScreens: ["/images/projects/spectra/screens/home-top.webp","/images/projects/spectra/screens/battery.webp","/images/projects/spectra/screens/tests-top.webp"]
 cover: "/images/covers/project-spectra-pt.webp"
+banner: "/images/banners/spectra.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/spectra"
 ---
 

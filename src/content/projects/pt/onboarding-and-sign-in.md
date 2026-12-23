@@ -9,6 +9,7 @@ year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","Validação de formulários"]
 cover: "/images/covers/project-onboarding-and-sign-in-pt.webp"
+banner: "/images/banners/onboarding-and-sign-in.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/onboarding_and_signin"
 ---
 

@@ -9,6 +9,7 @@ year: 2023
 type: "Personal project"
 stack: ["Flutter","BLoC","mobile_scanner","qr_flutter","permission_handler"]
 cover: "/images/covers/project-qr-code-scanner.webp"
+banner: "/images/banners/qr-code-scanner.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/qr_code_scanner"
 ---
 
