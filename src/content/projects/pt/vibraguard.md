@@ -8,7 +8,7 @@ description: "Gestão de ativos e ordens de serviço para equipes de manutençã
 year: 2023
 type: "Desafio técnico"
 stack: ["Flutter","MVVM","MobX","Provider","GetIt","Dio","mobile_scanner","Syncfusion Charts"]
-cover: "/images/projects/vibraguard-banner.png"
+cover: "/images/covers/project-vibraguard-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/vibraguard"
 ---
 

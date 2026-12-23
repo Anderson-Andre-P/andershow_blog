@@ -8,7 +8,7 @@ description: "Mostra se a senha é forte ou fraca, com validação dos campos e 
 year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","Validação de formulários"]
-cover: "/images/projects/strong-password-banner.png"
+cover: "/images/covers/project-strong-password-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/strong_password"
 ---
 

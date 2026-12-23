@@ -8,7 +8,7 @@ description: "Um fluxo de onboarding seguido de uma tela de login, com validaç�
 year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","Validação de formulários"]
-cover: "/images/projects/onboarding-and-sign-in-banner.png"
+cover: "/images/covers/project-onboarding-and-sign-in-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/onboarding_and_signin"
 ---
 

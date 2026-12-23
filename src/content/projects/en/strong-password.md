@@ -8,7 +8,7 @@ description: "Tells users whether their password is strong or weak, with field v
 year: 2023
 type: "Personal project"
 stack: ["Flutter","Form validation"]
-cover: "/images/projects/strong-password-banner.png"
+cover: "/images/covers/project-strong-password.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/strong_password"
 ---
 

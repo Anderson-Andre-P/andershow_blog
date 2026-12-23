@@ -8,7 +8,7 @@ description: "Um app imobiliário para buscar imóveis com filtros, publicar an�
 year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","MVVM","MobX","GetIt","Firebase Cloud Messaging"]
-cover: "/images/projects/zaffre/Zaffre-banner.jpg"
+cover: "/images/covers/project-zaffre-imoveis-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/Imobis-Flutter"
 ---
 

@@ -8,7 +8,7 @@ description: "A BMI calculator that explains the result, suggests an ideal weigh
 year: 2023
 type: "Personal project"
 stack: ["Flutter","Provider","SharedPreferences","Firebase Crashlytics","Firebase Analytics"]
-cover: "/images/projects/imc-banner.png"
+cover: "/images/covers/project-imc-flutter.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/imc_flutter"
 ---
 

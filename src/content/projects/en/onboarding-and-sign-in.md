@@ -8,7 +8,7 @@ description: "An onboarding flow followed by a sign-in screen, with email and pa
 year: 2023
 type: "Personal project"
 stack: ["Flutter","Form validation"]
-cover: "/images/projects/onboarding-and-sign-in-banner.png"
+cover: "/images/covers/project-onboarding-and-sign-in.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/onboarding_and_signin"
 ---
 

@@ -8,7 +8,7 @@ description: "Uma calculadora de IMC que explica o resultado, sugere um peso ide
 year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","Provider","SharedPreferences","Firebase Crashlytics","Firebase Analytics"]
-cover: "/images/projects/imc-banner.png"
+cover: "/images/covers/project-imc-flutter-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/imc_flutter"
 ---
 

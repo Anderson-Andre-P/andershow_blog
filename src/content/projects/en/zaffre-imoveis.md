@@ -8,7 +8,7 @@ description: "A real estate app to search properties with filters, publish listi
 year: 2023
 type: "Personal project"
 stack: ["Flutter","MVVM","MobX","GetIt","Firebase Cloud Messaging"]
-cover: "/images/projects/zaffre/Zaffre-banner.jpg"
+cover: "/images/covers/project-zaffre-imoveis.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/Imobis-Flutter"
 ---
 

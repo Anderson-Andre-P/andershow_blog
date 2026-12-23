@@ -8,7 +8,7 @@ description: "Lê QR codes com a câmera e cria códigos personalizados para lin
 year: 2023
 type: "Projeto pessoal"
 stack: ["Flutter","BLoC","mobile_scanner","qr_flutter","permission_handler"]
-cover: "/images/projects/qrcode-banner.png"
+cover: "/images/covers/project-qr-code-scanner-pt.webp"
 linkGithub: "https://github.com/Anderson-Andre-P/qr_code_scanner"
 ---
 
