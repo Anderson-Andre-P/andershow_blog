@@ -208,30 +208,6 @@ Toda peça repetida da interface é um componente, desenhado uma vez e usado com
 
 A planta do pátio tem componentes próprios, porque o produto trata de vagas: uma célula de vaga com cinco estados (livre, ocupada, bloqueada, reservada, selecionada), um carro visto de cima em quatro tamanhos, e o kit do editor de planta, com uma barra de 12 ferramentas, camadas, ângulos predefinidos, itens de validação e uma escala com seta do norte.
 
-![Paleta de cores do app e do painel: marca, texto, superfícies e status, com valores hex](/images/projects/yardpilot/design/design-system-colors.webp)
-![Estilos de texto Inter do app e do painel, cada um com tamanho e uso](/images/projects/yardpilot/design/design-system-typography.webp)
-![Peças da planta do pátio: vagas por estado e ângulo, corredores, portões e fileiras](/images/projects/yardpilot/design/design-system-plan-components.webp)
-![Editor de planta desenhando um bloco de vagas em ângulo, com camadas e ajustes](/images/projects/yardpilot/design/concept-plan-editor.webp)
-![Fundamentos: Paleta de cores, escala tipográfica, espaçamentos e raios](/images/projects/yardpilot/design/ds-foundations.webp)
-![Fundamentos: Regras de ícones: um conjunto, quatro tamanhos, cor do texto](/images/projects/yardpilot/design/ds-iconography.webp)
-![Fundamentos: Conjunto de ícones compartilhado pelo app e pelo painel](/images/projects/yardpilot/design/ds-icon-set.webp)
-![Fundamentos: Ícone do app e marca para iOS, Android e web](/images/projects/yardpilot/design/ds-launcher-icons.webp)
-![Componentes: Botões e seus estados](/images/projects/yardpilot/design/ds-buttons.webp)
-![Componentes: Campos de texto com ícones e estados de erro e desativado](/images/projects/yardpilot/design/ds-inputs.webp)
-![Componentes: Chips de status](/images/projects/yardpilot/design/ds-status-chips.webp)
-![Componentes: Indicador de conexão ao vivo e seus quatro estados](/images/projects/yardpilot/design/ds-live-status.webp)
-![Componentes: Etiquetas de área com contagem de veículos](/images/projects/yardpilot/design/ds-area-tags.webp)
-![Componentes: Barra lateral do painel com cada seção selecionada](/images/projects/yardpilot/design/ds-web-sidebar.webp)
-![Componentes: Interruptores, controles segmentados, barras e linhas de lista](/images/projects/yardpilot/design/ds-controls-navigation.webp)
-![Componentes: Chips de sincronização e de veículo, avisos e navegação inferior](/images/projects/yardpilot/design/ds-auction-yard-status-snackbars-nav.webp)
-![Componentes: Linha de veículo, bloco da vaga, mapa, pedido de localização e cartões de movimentação](/images/projects/yardpilot/design/ds-auction-yard-vehicle-map-permission.webp)
-![Componentes: Mensagens da consulta de VIN, ícones de status e mapas de vagas](/images/projects/yardpilot/design/ds-auction-yard-feedback-icons-maps.webp)
-![Planta do pátio: Visões de mapa do app, do pátio inteiro até uma vaga](/images/projects/yardpilot/design/ds-app-maps.webp)
-![Planta do pátio: Paleta de ferramentas do editor, com uma ferramenta por vez](/images/projects/yardpilot/design/ds-plan-toolbar.webp)
-![Planta do pátio: Cabeçalho, barra de ferramentas, camadas e mensagens de validação do editor](/images/projects/yardpilot/design/ds-plan-editor-panels.webp)
-![Planta do pátio: Barra de navegação do editor e área de desenho com régua](/images/projects/yardpilot/design/ds-plan-nav-canvas.webp)
-![Planta do pátio: Zonas coloridas por ocupação e seletor de visão do mapa](/images/projects/yardpilot/design/ds-plan-yard-map.webp)
-
 #### Nomes e organização
 
 Um design com milhares de telas só é útil se duas pessoas acham a mesma tela pelo nome. Cada tela se chama pela sua área, pelo seu nome e pelo seu estado, por exemplo o quadro de despacho com uma tarefa aberta, um check-in concluído ou a página do mapa do pátio ao vivo da landing, e uma cópia corrigida assume o lugar da tela que substitui. Cores, tipografia e espaçamento são estilos e variáveis, nunca valores literais. Os estilos de cor têm nome por papel, por exemplo a cor de destaque ou a cor do texto secundário, os ícones são componentes nomeados pelo ícone, e as instâncias mantêm o vínculo com o componente principal. Ao lado do arquivo ficam notas escritas: um registro de decisões, um guia de nomes, um guia responsivo, um guia da landing e os documentos de auditoria.

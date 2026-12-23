@@ -208,30 +208,6 @@ Every repeated piece of interface is a component, drawn once and used as an inst
 
 The yard plan has its own components, because the product is about parking spots: a spot cell with five states (free, taken, blocked, reserved, selected), a car seen from above in four sizes, and the plan editor kit, with a 12-tool toolbar, layers, angle presets, validation items and a scale with a north arrow.
 
-![Colour palette for app and panel: brand, text, surfaces and status, with hex values](/images/projects/yardpilot/design/design-system-colors.webp)
-![Inter type styles for the app and the panel, each with size and use](/images/projects/yardpilot/design/design-system-typography.webp)
-![Yard plan pieces: stalls by state and angle, aisles, gate markers, row labels](/images/projects/yardpilot/design/design-system-plan-components.webp)
-![Plan editor drawing a block of angled stalls, with layers and stall settings](/images/projects/yardpilot/design/concept-plan-editor.webp)
-![Foundations: Colour palette, type scale, spacing and radii](/images/projects/yardpilot/design/ds-foundations.webp)
-![Foundations: Icon rules: one set, four sizes, colour follows text](/images/projects/yardpilot/design/ds-iconography.webp)
-![Foundations: Shared icon set used by the app and the panel](/images/projects/yardpilot/design/ds-icon-set.webp)
-![Foundations: App icon and brand mark for iOS, Android and web](/images/projects/yardpilot/design/ds-launcher-icons.webp)
-![Components: Buttons and their states](/images/projects/yardpilot/design/ds-buttons.webp)
-![Components: Text fields with icons, error and disabled states](/images/projects/yardpilot/design/ds-inputs.webp)
-![Components: Status chips](/images/projects/yardpilot/design/ds-status-chips.webp)
-![Components: Live connection indicator and its four states](/images/projects/yardpilot/design/ds-live-status.webp)
-![Components: Area tags with vehicle counts](/images/projects/yardpilot/design/ds-area-tags.webp)
-![Components: Office panel sidebar with each section selected](/images/projects/yardpilot/design/ds-web-sidebar.webp)
-![Components: Switches, segmented controls, app bars and list rows](/images/projects/yardpilot/design/ds-controls-navigation.webp)
-![Components: Sync and vehicle status chips, snackbars, bottom navigation](/images/projects/yardpilot/design/ds-auction-yard-status-snackbars-nav.webp)
-![Components: Vehicle row, spot block, yard map, location prompt, move cards](/images/projects/yardpilot/design/ds-auction-yard-vehicle-map-permission.webp)
-![Components: VIN lookup messages, status icons and spot maps](/images/projects/yardpilot/design/ds-auction-yard-feedback-icons-maps.webp)
-![Yard plan: App map views, from yard overview to a single spot](/images/projects/yardpilot/design/ds-app-maps.webp)
-![Yard plan: Plan editor tool palette, one tool selected at a time](/images/projects/yardpilot/design/ds-plan-toolbar.webp)
-![Yard plan: Editor header, toolbar, layers list and validation messages](/images/projects/yardpilot/design/ds-plan-editor-panels.webp)
-![Yard plan: Editor navigation rail and ruled drawing canvas](/images/projects/yardpilot/design/ds-plan-nav-canvas.webp)
-![Yard plan: Zones coloured by occupancy and the map view switch](/images/projects/yardpilot/design/ds-plan-yard-map.webp)
-
 #### Naming and organisation
 
 A design with thousands of screens is only useful if two people find the same screen from its name. Every screen is named by its area, its name and its state, for example the dispatch board with a task open, a check-in that is done, or the live yard map page of the landing, and a corrected copy takes the place of the screen it replaces. Colours, type and spacing are styles and variables, never literal values. Colour styles are named by role, for example the accent colour or the secondary text colour, icons are components named by icon, and instances keep the link to their main component. Beside the file sit written notes: a decisions log, a naming guide, a responsive guide, a landing guide and the audit documents.
