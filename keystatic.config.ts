@@ -43,6 +43,7 @@ const projectFields = {
 			{ label: 'IoT', value: 'IoT' },
 			{ label: 'Web', value: 'Web' },
 			{ label: 'Backend', value: 'Backend' },
+			{ label: 'Fullstack', value: 'Fullstack' },
 		],
 		defaultValue: 'Mobile',
 	}),
