@@ -11,7 +11,6 @@ stack: ["Flutter","Dart","Bloc","Drift","Angular","TypeScript","Kotlin","Spring 
 previewScreens: ["/images/projects/yardpilot/screens/app-yard-map.webp","/images/projects/yardpilot/screens/app-my-tasks.webp","/images/projects/yardpilot/screens/app-check-in-home.webp"]
 cover: "/images/covers/project-yardpilot.webp"
 banner: "/images/banners/yardpilot.webp"
-linkGithub: "https://github.com/Anderson-Andre-P/YardPilot"
 ---
 
 ## Overview
