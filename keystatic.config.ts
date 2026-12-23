@@ -64,6 +64,7 @@ const projectFields = {
 		publicPath: '/images/banners/',
 	}),
 	previewScreens: fields.array(fields.text({ label: 'Image path' }), { label: 'Preview screens', itemLabel: (p) => p.value }),
+	privateRepo: fields.checkbox({ label: 'Private repository', description: 'Shows "Private project" instead of a GitHub link.', defaultValue: false }),
 	linkGithub: fields.url({ label: 'GitHub URL' }),
 	linkPlayStore: fields.url({ label: 'Google Play URL' }),
 	linkAppStore: fields.url({ label: 'App Store URL' }),

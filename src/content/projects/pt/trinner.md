@@ -10,6 +10,7 @@ type: "Projeto pessoal"
 stack: ["Flutter","Dart","BLoC","Clean Architecture","drift","Google Maps","OSRM","Nominatim","go_router","get_it"]
 previewScreens: ["/images/projects/trinner/screens/my-trips.webp","/images/projects/trinner/screens/trip-overview-top.webp","/images/projects/trinner/screens/live-trip.webp"]
 cover: "/images/covers/project-trinner-pt.webp"
+privateRepo: true
 banner: "/images/banners/trinner.webp"
 ---
 

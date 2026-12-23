@@ -76,6 +76,7 @@ const links = [
 			<p class="page-lead">{data.description}</p>
 			<ul class="facts">
 				<li><Icon name="info" /><span>{t.projects.type}</span><strong>{data.type}</strong></li>
+				{data.privateRepo && <li><Icon name="lock" /><strong>{t.projects.privateProject}</strong></li>}
 				<li><Icon name="calendar" /><span>{t.projects.year}</span><strong>{data.year}</strong></li>
 				{data.stack.length > 0 && <li><Icon name="layers" /><a href="#stack">{t.projects.technologies(data.stack.length)}</a></li>}
 			</ul>

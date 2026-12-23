@@ -38,6 +38,8 @@ const projects = defineCollection({
 		/** Banner at the top of the project page: one image from the "Project banner" template (light and `-dark` files). */
 		banner: z.string().optional(),
 		previewScreens: z.array(z.string()).default([]),
+		/** The source code is not public: the page says so instead of linking to a repository. */
+		privateRepo: z.boolean().default(false),
 		linkGithub: z.string().optional(),
 		linkPlayStore: z.string().optional(),
 		linkAppStore: z.string().optional(),

@@ -10,6 +10,7 @@ type: "Projeto pessoal"
 stack: ["Flutter","Dart","Bloc","Drift","Angular","TypeScript","Kotlin","Spring Boot","PostgreSQL","PostGIS","OpenAPI","Docker","GitHub Actions","FigCraft"]
 previewScreens: ["/images/projects/yardpilot/screens/app-yard-map.webp","/images/projects/yardpilot/screens/app-my-tasks.webp","/images/projects/yardpilot/screens/app-check-in-home.webp"]
 cover: "/images/covers/project-yardpilot-pt.webp"
+privateRepo: true
 banner: "/images/banners/yardpilot.webp"
 ---
 
