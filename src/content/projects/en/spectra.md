@@ -52,7 +52,7 @@ flowchart LR
 - **Hardware:** CPU and its cores, GPU, memory, storage, battery, display, cameras and thermal state, each with its own detail screen.
 - **Sensors:** the phone's sensors, updated live.
 - **System:** software, device, network, wireless, installed apps and capability checks.
-- **Hardware tests:** the System tab lists more than twenty tests in groups (screen, sound, buttons, sensors, connectivity, camera and security), with a "Run all" button and a pass count. Some end when you confirm, others decide on their own.
+- **Hardware tests:** the System tab lists more than twenty tests in groups (screen, sound, buttons, sensors, connectivity, camera and security), with a "Test all" button and a pass count. Some end when you confirm, others decide on their own.
 - **History in the background:** a foreground service keeps the readings while the app is closed. It is turned on and off in the settings, and its notification has a stop button.
 - **Settings:** theme (light, dark or system), language, background history, terms, privacy, a help center with a searchable FAQ and an about page.
 

@@ -96,7 +96,7 @@ stateDiagram-v2
 
 - **Explorar:** destinos, explorar por tipo, melhor época para ir agrupada por estação e lugares populares.
 - **Artigos, Hoje e Salvos:** artigos de viagem, o dia da viagem em andamento (ou as viagens prontas que ainda virão) e lugares, destinos e artigos salvos.
-- **Viagens:** roteiros de exemplo recomendados que podem ser copiados, além de duplicar, excluir e foto de capa.
+- **Viagens:** roteiros de exemplo recomendados que podem ser copiados, além de duplicar ou excluir uma viagem e definir uma foto de capa.
 - **Perfil e ajuda:** tema, idioma, notificações, um Trip Pass (hoje uma compra simulada), central de ajuda, contato, relatar um problema, termos e privacidade.
 
 ![Explorar](/images/projects/trinner/screens/explore.webp)

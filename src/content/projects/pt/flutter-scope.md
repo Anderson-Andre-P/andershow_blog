@@ -24,7 +24,6 @@ Tudo é lido dos arquivos APK do seu próprio celular. O app não tem conta nem 
 - **Plataforma:** Android para a detecção, feito com Flutter e uma camada nativa em Kotlin. No iOS o app roda, mas o iOS não deixa um app ler o que mais está instalado, então ele escaneia um aparelho de mentira.
 - **Detecção:** Flutter, React Native ou nativo, decidido a partir das marcas encontradas dentro de cada APK.
 - **Telas:** Apps, Escaneamento, Detalhes do app, Insights, Compartilhar e Configurações, nos temas claro e escuro.
-- **Privacidade:** sem conta, sem backend, nada sai do aparelho.
 - **Qualidade:** 85 arquivos de teste, com as regras de detecção testadas em Dart puro, sem aparelho.
 
 ![Apps](/images/projects/flutter-scope/screens/apps-flutter.webp)
@@ -67,7 +66,7 @@ Tudo é lido dos arquivos APK do seu próprio celular. O app não tem conta nem 
 
 O projeto segue uma Clean Architecture organizada por feature: o domínio é Dart puro, a interface é Flutter, e o Kotlin é usado só para o que o Dart não consegue fazer, que é listar os apps instalados e ler seus APKs. O estado é gerenciado com Bloc, as dependências são ligadas com GetIt e a navegação usa go_router.
 
-A `MainActivity` lista os apps e informa fatos sobre cada APK por um method channel, e o `AppClassifier`, escrito em Dart puro, decide com o que cada app foi feito. Em qualquer outro lugar, e nos testes, um repositório falso escaneia um aparelho de mentira, então as regras podem ser testadas sem celular. As preferências ficam no shared_preferences.
+A `MainActivity` e o `ApkInspector` listam os apps e informam fatos sobre cada APK por um method channel, e o `AppClassifier`, escrito em Dart puro, decide com o que cada app foi feito. No iOS e nos testes, um repositório falso escaneia um aparelho de mentira, então as regras podem ser testadas sem celular. As preferências ficam no shared_preferences.
 
 A versão do Flutter vem de uma tabela no código, que precisa de uma linha nova a cada novo stable.
 

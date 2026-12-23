@@ -96,7 +96,7 @@ stateDiagram-v2
 
 - **Explore:** destinations, explore by type, best time to go grouped by season and popular places.
 - **Articles, Today and Saved:** travel articles, the day of the trip in progress (or the ready trips still ahead) and saved places, destinations and articles.
-- **Trips:** recommended sample itineraries that can be copied, duplicate, delete and a cover photo.
+- **Trips:** recommended sample itineraries that can be copied, plus duplicating or deleting a trip and setting a cover photo.
 - **Profile and help:** theme, language, notifications, a Trip Pass (a fake purchase today), a help centre, contact, report a problem, terms and privacy.
 
 ![Explore](/images/projects/trinner/screens/explore.webp)

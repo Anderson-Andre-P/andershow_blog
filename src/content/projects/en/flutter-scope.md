@@ -24,7 +24,6 @@ Everything is read from the APK files on your own phone. The app has no account 
 - **Platform:** Android for the detection, built with Flutter and a native Kotlin layer. On iOS the app runs, but iOS does not let an app read what else is installed, so it scans a pretend device.
 - **Detection:** Flutter, React Native or native, decided from marks found inside each APK.
 - **Screens:** Apps, Scanning, App details, Insights, Share and Settings, in a light and a dark theme.
-- **Privacy:** no account, no backend, nothing leaves the device.
 - **Quality:** 85 test files, with the detection rules tested in pure Dart without a device.
 
 ![Apps](/images/projects/flutter-scope/screens/apps-flutter.webp)
@@ -67,7 +66,7 @@ Everything is read from the APK files on your own phone. The app has no account 
 
 The project follows a feature-first Clean Architecture: the domain is pure Dart, the interface is Flutter, and Kotlin is used only for what Dart cannot do, which is listing the installed apps and reading their APKs. State is managed with Bloc, dependencies are wired with GetIt and navigation uses go_router.
 
-`MainActivity` lists the apps and reports facts about each APK over a method channel, and `AppClassifier`, written in pure Dart, decides what each app was built with. Everywhere else, and in tests, a fake repository scans a pretend device, so the rules can be tested without a phone. Preferences are kept with shared_preferences.
+`MainActivity` and `ApkInspector` list the apps and report facts about each APK over a method channel, and `AppClassifier`, written in pure Dart, decides what each app was built with. On iOS and in tests, a fake repository scans a pretend device, so the rules can be tested without a phone. Preferences are kept with shared_preferences.
 
 The Flutter version comes from a table in the code that needs a new line for each new stable release.
 

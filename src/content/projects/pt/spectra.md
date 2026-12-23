@@ -52,7 +52,7 @@ flowchart LR
 - **Hardware:** CPU e seus núcleos, GPU, memória, armazenamento, bateria, tela, câmeras e estado térmico, cada um com sua tela de detalhes.
 - **Sensores:** os sensores do celular, atualizados ao vivo.
 - **Sistema:** software, aparelho, rede, conexões sem fio, apps instalados e verificações de capacidades.
-- **Testes de hardware:** a aba Sistema lista mais de vinte testes em grupos (tela, som, botões, sensores, conectividade, câmera e segurança), com um botão "Run all" e a contagem de aprovados. Alguns terminam quando você confirma, outros decidem sozinhos.
+- **Testes de hardware:** a aba Sistema lista mais de vinte testes em grupos (tela, som, botões, sensores, conectividade, câmera e segurança), com um botão "Testar tudo" e a contagem de aprovados. Alguns terminam quando você confirma, outros decidem sozinhos.
 - **Histórico em segundo plano:** um serviço em primeiro plano guarda as leituras com o app fechado. Ele é ligado e desligado nos ajustes, e a notificação tem um botão para parar.
 - **Ajustes:** tema (claro, escuro ou do sistema), idioma, histórico em segundo plano, termos, privacidade, uma central de ajuda com FAQ pesquisável e a tela Sobre.
 
