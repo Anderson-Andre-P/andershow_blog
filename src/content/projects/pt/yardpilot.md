@@ -29,7 +29,6 @@ O YardPilot gerencia **os veículos de um pátio**: um app de celular para os ma
 - **O design:** um arquivo de design com o Design System, o app, o painel nas larguras desktop, tablet e celular e a landing page, tudo em claro e escuro.
 - **Offline first:** o app salva toda mudança primeiro no celular, com a hora em que aconteceu, e envia depois em lotes.
 - **Qualidade:** testes automatizados em todas as partes, incluindo testes de integração contra um banco de verdade, e pipelines que rodam a cada mudança.
-- **Decisões:** toda decisão importante está escrita com os seus motivos, e as principais são contadas nesta página.
 
 **Status, com honestidade.** Todas as partes existem e são testadas isoladamente, mas as partes **ainda não estão ligadas de ponta a ponta**. O app roda em repositórios falsos que leem dados mock embutidos, o painel roda em mocks por padrão e pode ser apontado para os serviços reais, e o backend implementa as 124 operações, com algumas respostas preenchidas por seed ou simplificadas, sem push, sem publicador ao vivo e sem armazenamento de objetos. Nenhum teste atravessa duas partes. O objetivo deste estudo de caso é mostrar como o sistema foi projetado e construído, e ser exato sobre o que roda hoje.
 
@@ -45,14 +44,13 @@ O que o produto foi desenhado para fazer (o status acima diz quais partes rodam 
 
 ### Como ler este estudo de caso
 
-- [Produto e decisões](#produto-e-decisões): o problema, as pessoas, a vida de um veículo e as decisões que tomei.
-- [Requisitos](#requisitos): os requisitos funcionais e não funcionais, cada um com o seu status real.
+- [Produto e decisões](#produto): o problema, as pessoas, a vida de um veículo e o que o produto deliberadamente não faz.
 - [Design de UI e UX](#design-de-ui-e-ux): o design de UI e UX, o Design System e a landing page.
 - [O app do manobrista](#o-app-do-manobrista): o que o manobrista faz e como funciona sem sinal.
 - [O painel do escritório](#o-painel-do-escritório): como o escritório vê o pátio e decide, em três larguras de tela.
 - [Nos bastidores: backend, dados e status](#nos-bastidores-backend-dados-e-status): o backend, o contrato da API, os dados, o que é real hoje e o que vem a seguir.
 
-## Produto e decisões
+## Produto
 
 Esta parte explica para que serve o YardPilot, quem o usa, como um veículo e uma tarefa passam por ele e as decisões que tomei ao construí-lo. As afirmações de status seguem o código e o README da raiz de 2026-12-22: todas as partes existem, mas ainda não estão ligadas de ponta a ponta.
 
@@ -72,7 +70,7 @@ Há três tipos de pessoa, em dois produtos que compartilham os mesmos dados.
 | **Despachante ou usuário do escritório** | O painel do escritório (navegador desktop primeiro) | Ver o pátio ao vivo, criar e atribuir tarefas, tratar alertas, gerenciar veículos, editar o mapa do pátio. O **gerente do pátio** também gerencia a equipe e a segurança e é o único papel que convida pessoas. O **visualizador** vê tudo e não altera nada |
 | **Admin** | O painel do escritório | Cria e edita usuários do escritório e manobristas, redefine senhas e pode abrir qualquer pátio. Todos os outros pertencem a um único pátio |
 
-Decidi que **o app de celular é só para manobristas** (ADR-0013). Os outros papéis planejam e acompanham, e o painel já tem todos os dados que o app mostra. Assim há um único usuário para quem desenhar o app. O custo é que um gerente no pátio nem consegue olhar o app.
+Decidi que **o app de celular é só para manobristas**. Os outros papéis planejam e acompanham, e o painel já tem todos os dados que o app mostra. Assim há um único usuário para quem desenhar o app. O custo é que um gerente no pátio nem consegue olhar o app.
 
 Manobristas entram com o ID de funcionário e usuários do escritório com o e-mail de trabalho. Não há redefinição de senha por conta própria: o admin redefine as senhas pelo painel.
 
@@ -102,7 +100,7 @@ O **contrato** fica ao lado do sistema de propósito: ele diz o que a API é, e 
 
 ### A vida de um veículo
 
-Um veículo tem um status por vez. As pessoas definem seis deles: Esperado, No pátio, Na área de saída, Pronto para sair, Não encontrado e Removido. Só o servidor define os demais, que pertencem às áreas de triagem, oficina e leilão que um pátio pode definir. Uma entrada nova termina na **área de triagem**, não direto numa vaga (ADR-0015).
+Um veículo tem um status por vez. As pessoas definem seis deles: Esperado, No pátio, Na área de saída, Pronto para sair, Não encontrado e Removido. Só o servidor define os demais, que pertencem às áreas de triagem, oficina e leilão que um pátio pode definir. Uma entrada nova termina na **área de triagem**, não direto numa vaga.
 
 ```mermaid
 stateDiagram-v2
@@ -151,103 +149,8 @@ Hoje, as partes reais desse dia são o quadro de tarefas no painel, as telas de 
 
 - **Não é um sistema de leilão.** Não há dias de venda, listas de corrida, pistas, compradores nem resultados de venda, não há app de comprador nem acesso para visitantes externos. Um carro sai quando o escritório o remove ou um manobrista o leva a uma área de saída. Por que ele sai está fora do produto (decisão de 2026-12-12).
 - **Sem feed de estoque externo.** Os veículos são criados no YardPilot, cada um com um VIN real de 17 caracteres. No design, cada veículo também ganha uma etiqueta de VIN com QR code e código de barras para colar no para-brisa. No backend a etiqueta é só o VIN em texto, então ler um código está no design, não construído.
-- **Áreas como triagem, oficina e leilão existem, o trabalho nelas não.** O YardPilot só sabe que um carro está numa dessas áreas. O trabalho ali deve ser simulado pelo servidor, o que é uma decisão no papel (os ADRs ainda estão propostos).
+- **Áreas como triagem, oficina e leilão existem, o trabalho nelas não.** O YardPilot só sabe que um carro está numa dessas áreas. O trabalho ali deve ser simulado pelo servidor, o que por enquanto é só uma ideia no papel.
 - **Só desenhado, não construído:** a landing page, as notificações push, o armazenamento de fotos e os alertas de tarefa atrasada, celular offline e zona cheia. Esses alertas existem apenas como linhas de dados de exemplo.
-
-### Decisões que tomei
-
-Cada item traz a decisão, o porquê e o que ela custou.
-
-#### 1. Design antes do código
-
-Desenhei o app, o painel e a landing page em um único arquivo FigCraft antes de escrever o contrato ou qualquer código, e declarei esse arquivo a verdade para a interface (ADR-0038). Toda mudança de interface entra primeiro no arquivo (ADR-0008). Cada dúvida que surgiu ao desenhar fica registrada com as opções e a resposta.
-
-*Custo:* começo mais lento, e as auditorias acharam divergências reais (dados de exemplo diferentes entre app e painel, estados de componente faltando) que em sua maioria apenas relatei, sem corrigir.
-
-![Style Guide: a paleta compartilhada. Onde o app e o painel usam valores diferentes, a amostra é dividida.](/images/projects/yardpilot/design/design-system-colors.webp)
-![Página de conceitos: o editor da planta do pátio, um bloco de vagas anguladas desenhado sobre imagem de satélite, o design que o editor do painel segue.](/images/projects/yardpilot/design/concept-plan-editor.webp)
-
-#### 2. Contrato primeiro, com mocks
-
-Escrevi o contrato da API antes do código (ADR-0077), com respostas de exemplo ao lado. O painel e o app foram construídos sobre esses mocks, então nenhum esperou o backend, e o backend depois implementou o mesmo contrato.
-
-*Custo:* os mocks precisam acompanhar o contrato, e alguns dados de mock divergiram do design pelo caminho. Quando divergiram, o mock venceu.
-
-```mermaid
-flowchart LR
-  DS["Design (FigCraft)"] --> DOC["Docs de produto e da API"]
-  DOC --> C["Contrato da API"]
-  C --> M["Respostas de exemplo (mocks)"]
-  M --> A["App do manobrista"]
-  M --> W["Painel do escritório"]
-  C --> B["Backend"]
-```
-
-Repare que o app e o painel partem dos mocks, em paralelo com o backend, não depois dele.
-
-#### 3. O celular é a verdade até o servidor receber a mudança
-
-O app é **offline first**. Cada ação é salva no celular com a hora em que aconteceu e enviada depois. Uma mudança nunca é descartada antes de subir, por mais antiga que seja, e enviar a mesma mudança duas vezes a aplica uma vez. Quando o celular e o escritório mexeram no mesmo registro, decidi que o celular vence (ADR-0078).
-
-*Custo:* a complexidade vai para o servidor. Essa regra de conflito está decidida, mas não implementada lá: hoje uma mudança sobrescreve os campos que cita. As mudanças salvas no celular são reais e testadas. A parte que as envia é a que falta.
-
-```mermaid
-flowchart LR
-  A["Manobrista age, com ou sem sinal"] --> B["Salvo no celular com a hora"]
-  B --> C["Enviado quando há sinal"]
-  C --> D["Servidor aplica cada mudança"]
-  D --> E["Escritório vê o resultado"]
-```
-
-Repare que a ação do manobrista nunca espera pela rede: o segundo passo sempre acontece, o terceiro acontece quando dá.
-
-#### 4. Um lugar para cada fato
-
-Os veículos, seus lugares, as tarefas e a sincronização vivem em um único serviço, o **operations**, para que o lote de mudanças de um manobrista possa ser aplicado em conjunto (ADR-0058).
-
-*Custo:* o lote ainda não é aplicado de forma atômica. Cada mudança tem sucesso ou falha sozinha, com seu próprio resultado, então uma mudança ruim não trava as boas que vêm depois (ADR-0063).
-
-#### 5. Um banco por serviço
-
-Cada um dos cinco serviços tem seu banco e seu usuário num mesmo servidor PostgreSQL, então um serviço não lê as tabelas de outro (ADR-0080). Escolhi PostgreSQL com PostGIS porque zonas são polígonos e manobristas enviam pontos de GPS, então "em que zona está" e "qual vaga livre é a mais próxima" são perguntas para o banco.
-
-*Custo:* uma imagem de banco mais pesada, e os serviços precisam conversar por eventos em vez de atalhos. O repasse de eventos está planejado, não construído.
-
-#### 6. Um mapa desenhado em versões que são publicadas
-
-O mapa do pátio é desenhado como uma planta, primeiro as zonas, sobre imagem de satélite, e editado como **rascunho**. O painel o valida, mostra a diferença para a versão publicada e só então publica (ADR-0019, ADR-0040).
-
-*Custo:* é preciso uma chave do Google Maps, com um fundo simples como alternativa. A publicação funciona no painel, mas nenhum celular recebe o novo mapa ainda.
-
-#### 7. Claro e escuro desde o início
-
-Os dois temas estão no design do app, do painel e da landing page. As cores são papéis nomeados, então a versão escura é a mesma tela com outro conjunto de valores, não um segundo desenho (registro de decisões, 2026-12-19).
-
-*Custo:* toda tela é revisada duas vezes. A auditoria do escuro achou problemas, por exemplo no controle segmentado do mapa.
-
-#### 8. O painel é desktop primeiro, com layouts de tablet e celular
-
-O escritório trabalha numa mesa, então o painel é desenhado primeiro para desktop e cada tela completa tem versão de tablet e de celular. Tabelas viram cartões e o quadro vira abas. O editor de mapa é só para desktop e tablet na horizontal.
-
-*Custo:* os quadros de tablet e celular das telas de lista são rascunhos curtos com três linhas de exemplo. Eles fixam as regras de layout, não o conteúdo completo.
-
-#### 9. Autenticação e papéis
-
-Uma pessoa pertence a um pátio, tirado do login dela, e toda requisição é limitada a ele (ADR-0079). O painel esconde o que um papel não pode fazer, e o servidor também recusa. O admin é o único que atravessa pátios, e o primeiro admin é criado à mão com uma senha inicial que precisa ser trocada no primeiro login.
-
-*Custo:* um fluxo de renovação de token está proposto mas não aplicado, e algumas operações ainda não são recusadas para papéis que o contrato esqueceu de nomear.
-
-#### 10. O que deixei de fora de propósito
-
-O projeto decidiu deixar de fora leilões, feeds de estoque externos, app de comprador, redefinição de senha por conta própria, rastreio de posição fora do turno e push para qualquer coisa além de tarefas novas. O resto, como uma tarefa cancelada, aparece no app na próxima sincronização.
-
-*Custo:* um produto menor, mas com as lacunas escritas.
-
-#### 11. Um repositório, todas as partes mudam juntas
-
-Mantive design, documentação, app, painel, backend e banco em um único repositório (ADR-0076). Uma correção num cliente altera o backend no mesmo commit, então as partes não se afastam. Cada parte tem seu próprio pipeline automatizado.
-
-*Custo:* nenhum teste cruza duas partes ainda, então uma mudança do celular aparecendo no painel não pode ser demonstrada.
 
 ### O que eu revisitaria
 
@@ -257,158 +160,6 @@ Mantive design, documentação, app, painel, backend e banco em um único reposi
 - **Rodar o trabalho simulado** na triagem, na oficina e no leilão, ou eliminar esses status.
 - **Decidir como ir para a nuvem** e se há um limite de custo mensal. Hoje roda localmente.
 - **Fechar uma regra pequena:** uma tarefa bloqueada, esperando um carro perdido, conta no limite de tarefas abertas do manobrista? Ainda está em aberto.
-
-## Requisitos
-
-Cada requisito abaixo tem um status tirado do código: **Working** (o código faz e um teste ou uma chamada real comprova), **Mocked** (roda com dados de mock embutidos ou interceptados, ou com linhas de seed), **Planned** (escrito nos docs ou nos ADRs, ainda não construído) ou **Design only** (desenhado no arquivo de design, sem código). Onde os docs e o código divergem, a tabela segue o código.
-
-### Requisitos funcionais
-
-#### App do manobrista
-
-| ID | Requisito | Como se comporta | Status |
-|---|---|---|---|
-| FR-APP-01 | O manobrista pode entrar com o Employee ID e uma senha. | A tela e a regra de acesso (`resolveRedirect`) existem, mas o login está desligado (`signInRequired` é false) e o repositório aceita qualquer ID. O endpoint do backend é real. | Mocked |
-| FR-APP-02 | O manobrista vê o mapa do pátio com as zonas coloridas pela ocupação. | Imagem de satélite com a planta do pátio desenhada por cima. Os dados vêm de mocks embutidos. | Mocked |
-| FR-APP-03 | O manobrista pode achar um veículo no mapa pelo VIN ou pelo número de estoque. | A busca foca o mapa no carro, com zona, fila e vaga. | Mocked |
-| FR-APP-04 | O manobrista pode escanear o VIN com a câmera ou digitá-lo. | O VIN precisa ter 17 caracteres válidos. O dígito verificador é calculado, mas não é usado para rejeitar um VIN. | Working |
-| FR-APP-05 | O manobrista vê os dados do veículo decodificados a partir do VIN. | Só os VINs dos mocks embutidos são decodificados. Qualquer outro VIN é aceito sem marca e modelo. | Mocked |
-| FR-APP-06 | O manobrista é avisado quando o VIN já está no pátio. | Um estado "VIN duplicado" pergunta o que fazer. Nenhum segundo registro é criado. | Mocked |
-| FR-APP-07 | O manobrista deve tirar quatro fotos de ângulo e pode registrar avarias. | Frente, traseira, lado do motorista e lado do passageiro são obrigatórios. Cada avaria tem suas próprias fotos. | Working |
-| FR-APP-08 | O check-in termina na área de triagem, não em uma vaga. | A vaga é escolhida depois, em uma tarefa Move (ADR-0015). | Working |
-| FR-APP-09 | O manobrista vê as tarefas atribuídas a ele, ordenadas pelo prazo. | Tarefas atrasadas são sinalizadas. Filtros: To do, Moves, To exit area, Done. As tarefas vêm de mocks, porque nenhuma tarefa chega ao celular vinda de um servidor. | Mocked |
-| FR-APP-10 | O manobrista pode executar um Move: ir até o carro, pegá-lo, dirigir e estacionar. | Cada passo tem sua tela e grava sua própria mudança. Ao dirigir, a rota segue as ruas e as mãos únicas. A pé, mostra só distância e direção. | Working |
-| FR-APP-11 | O manobrista pode confirmar que está com o carro certo escaneando por perto. | Reaproveita o escaneamento do VIN. Se o carro estiver em outra vaga, o app grava `vehicle_found_elsewhere`. | Working |
-| FR-APP-12 | O manobrista pode reportar que um carro não foi encontrado. | Primeiro um diálogo de confirmação, depois `vehicle_reported_missing`. | Working |
-| FR-APP-13 | O manobrista é levado à próxima vaga livre quando a vaga de destino está ocupada. | O app grava `spot_taken` e continua a condução. | Working |
-| FR-APP-14 | O manobrista pode listar veículos com filtros e abrir um detalhe. | Filtros: all, in yard, in exit area, ready. O detalhe mostra localização, chaves e histórico. | Mocked |
-| FR-APP-15 | O manobrista pode atualizar o status de um veículo. | O app grava `vehicle_status_changed`. Os status a partir de `in_triage` só o servidor define. | Working |
-| FR-APP-16 | O manobrista vê o que espera envio, o que falhou e o que foi enviado. | A aba Sync mostra o estado, a fila e a versão do mapa guardada no celular. | Working |
-| FR-APP-17 | Toda mudança deve ser salva no celular antes de a tela confirmá-la. | A linha do outbox é gravada com a hora em que a mudança aconteceu. A tela só diz "Saved on this phone" depois que a linha está em disco. | Working |
-| FR-APP-18 | O app deve continuar funcionando sem sinal. | As leituras usam dados embutidos e as escritas vão para o outbox. Nada se perde offline. | Working |
-| FR-APP-19 | Mudanças não enviadas devem ficar no celular até o servidor confirmá-las. | O syncer remove só o que o servidor confirmou. A regra dos docs de guardar 7 dias após o envio ainda não tem código. | Working |
-| FR-APP-20 | O app deve enviar o outbox quando a conexão voltar. | Um temporizador em primeiro plano dispara a cada 10 segundos e ao reconectar. O remetente é um substituto que aceita tudo. | Mocked |
-| FR-APP-21 | O manobrista pode abrir perfil, configurações, ajuda e páginas legais. | Configurações: notificações, idioma, unidades de distância, visão do mapa, modo de tema. Ajuda e páginas legais abrem sem sessão. | Mocked |
-| FR-APP-22 | O manobrista pode sair e é avisado sobre mudanças pendentes. | O aviso aparece quando o outbox não está vazio. | Working |
-| FR-APP-23 | O manobrista recebe uma notificação push de nova tarefa. | Não há push no celular nem no servidor. | Planned |
-| FR-APP-24 | O celular envia sua posição em lotes. | Decidido nos docs (amostra a cada segundo, envio a cada 5 minutos, retenção de 30 dias). O servidor tem um endpoint de heartbeat, o celular não envia. | Planned |
-
-#### Painel do escritório
-
-| ID | Requisito | Como se comporta | Status |
-|---|---|---|---|
-| FR-WEB-01 | Um usuário do escritório pode entrar com e-mail e senha. | Cinco erros bloqueiam a conta por 15 minutos (configuração do pátio). Os estados bloqueado, offline e sessão expirada têm telas próprias. Chamada real ao `identity`, mock por padrão. | Working |
-| FR-WEB-02 | Um usuário do escritório pode entrar com SSO da empresa. | O fluxo existe, mas o servidor aceita qualquer e-mail em base64 como asserção. | Mocked |
-| FR-WEB-03 | O painel deve mostrar só o que o papel permite. | Papéis: yard manager, dispatcher, viewer, admin. O viewer só lê. As páginas de equipe e segurança são do manager e do admin. O painel esconde por mapa de capacidades. O servidor faz valer a regra. | Working |
-| FR-WEB-04 | O admin pode abrir qualquer pátio pelo seletor de pátio. | O seletor existe. O backend funciona para um pátio (`yrd_0412`). | Mocked |
-| FR-WEB-05 | O usuário vê o mapa ao vivo do pátio com ocupação, manobristas e tarefas. | Imagem de satélite sob a planta. Sem chave do Google, a planta é desenhada em um fundo liso. Camadas, visões do mapa, painel de zona e de vaga a partir do zoom 20. | Working |
-| FR-WEB-06 | O dispatcher pode criar uma tarefa Move para uma vaga, uma área de saída, a oficina ou o leilão. | Um veículo com tarefa aberta não recebe uma segunda (409). Um veículo removido é recusado. | Working |
-| FR-WEB-07 | O dispatcher pode atribuir uma tarefa arrastando, em lote ou ao manobrista mais próximo. | "Nearest" é o manobrista online com menos carga. Manobristas offline ou com 5 tarefas abertas são recusados (422). | Working |
-| FR-WEB-08 | O dispatcher pode reatribuir, editar, cancelar e ver uma tarefa. | Uma tarefa fechada ou em andamento não pode ser atribuída. Cancelar pede um motivo. | Working |
-| FR-WEB-09 | O usuário vê as tarefas em quadro, tabela ou por etapa do veículo. | O quadro tem Pending, Assigned, In progress, Done e uma coluna de manobristas. | Working |
-| FR-WEB-10 | O usuário pode buscar e filtrar veículos no inventário. | Um AG Grid com chips de status, filtros, seletor de colunas e colunas salvas. | Working |
-| FR-WEB-11 | O usuário pode adicionar, editar e remover um veículo. | O VIN é decodificado para preencher o formulário (o servidor preenche só o ano). Remover cancela a tarefa aberta. | Working |
-| FR-WEB-12 | O usuário pode mudar o status de vários veículos de uma vez. | A mudança de status em lote é o único caminho para mudar status no painel. | Working |
-| FR-WEB-13 | O usuário pode exportar o inventário em CSV. | As abas de Insights também exportam CSV. | Working |
-| FR-WEB-14 | O usuário pode imprimir uma etiqueta de VIN. | O backend devolve um SVG com o código da etiqueta e o VIN em texto. | Mocked |
-| FR-WEB-15 | O usuário vê os alertas e decide sobre eles. | Marcar como encontrado, resolver, resolver VIN duplicado, "Ask porter to check" (monta a mensagem, não envia nada). | Working |
-| FR-WEB-16 | O usuário vê insights por aba e período. | Abas Yard, Tasks, Porters. Períodos Today, 7 days, 30 days. Filtro de zona e gráficos. O servidor devolve valores de seed. | Mocked |
-| FR-WEB-17 | O usuário do editor de mapa pode editar um rascunho do mapa do pátio. | Zonas, fileiras, vagas, ruas, portões, obstáculos, no-parking, áreas e áreas de saída. Desfazer, refazer e autosave. Só desktop e tablet na horizontal. | Working |
-| FR-WEB-18 | O usuário pode validar um rascunho, ver o diff contra o mapa publicado e publicar. | A validação confere sobreposições e fileiras dentro das zonas. Publicar grava uma linha de outbox que ninguém lê ainda, então nenhum celular recebe o mapa. | Working |
-| FR-WEB-19 | Presets, tipos de área próprios e parâmetros de bloco podem ser compartilhados pela equipe. | Vivem no navegador (`localStorage`). Não há endpoint. | Planned |
-| FR-WEB-20 | O usuário pode listar manobristas, ver o status e gerenciá-los. | Adicionar, editar, remover (devolve as tarefas dele para Pending) e redefinir senha (senha temporária de 12 caracteres). | Working |
-| FR-WEB-21 | O usuário vê os dispositivos e a versão do mapa em cada celular. | O endpoint existe e devolve dados de seed. | Mocked |
-| FR-WEB-22 | O usuário lê as notificações e os contadores da barra lateral. | O sino lê linhas de seed. O servidor não cria nenhuma. | Mocked |
-| FR-WEB-23 | O painel deve se atualizar ao vivo por WebSocket. | Reconecta com backoff e recarrega o snapshot após uma lacuna. Em desenvolvimento, um arquivo reproduzido faz o papel do servidor. O hub do servidor não tem publicador. | Mocked |
-| FR-WEB-24 | O yard manager pode alterar as configurações de pátio, tarefas e alertas, notificações, equipe e segurança. | Uma barra de rascunho salva ou descarta. Equipe e segurança são do manager e do admin. | Working |
-| FR-WEB-25 | O usuário pode abrir Meu perfil, Ajuda e Atalhos de teclado, e trocar entre tema claro e escuro. | A escolha de tema fica no armazenamento local. | Working |
-| FR-WEB-26 | Uma pessoa sem sessão pode pedir ajuda pela tela de login. | O pedido é guardado em `support_request`. Nenhum e-mail é enviado e não há caixa de entrada. | Working |
-| FR-WEB-27 | O painel deve mostrar páginas claras para 403, 500, manutenção, offline e 404. | O 404 mantém a navegação quando há sessão. | Working |
-
-#### Backend e contrato
-
-| ID | Requisito | Como se comporta | Status |
-|---|---|---|---|
-| FR-API-01 | O sistema deve expor todas as operações do contrato. | 124 operações, divididas entre `identity`, `yard`, `operations`, `notify` e `insights` atrás do NGINX. | Working |
-| FR-API-02 | O sistema deve autenticar usuários e emitir tokens. | Os tokens de acesso duram 15 minutos. Os refresh tokens rotacionam e valem uma vez. Sair revoga a sessão. Toda tentativa é registrada. | Working |
-| FR-API-03 | Um token de manobrista deve ser recusado em toda operação do escritório. | Os papéis vêm do contrato. Um viewer só lê. Um caminho com `{yardId}` precisa ser o pátio de quem chama. | Working |
-| FR-API-04 | Um manobrista pode entrar com Employee ID e PIN. | O endpoint é real. O celular ainda não o chama. | Working |
-| FR-API-05 | O sistema deve aplicar de uma vez um lote de mudanças do celular. | Até 100 mudanças. Cada uma tem seu resultado, então uma mudança ruim não derruba o lote. | Working |
-| FR-API-06 | Aplicar a mesma mudança duas vezes não deve ter efeito extra. | Um `clientChangeId` repetido devolve o primeiro resultado. | Working |
-| FR-API-07 | O sistema deve aceitar mudanças atrasadas. | A mudança é aplicada com o `occurredAt` original. | Working |
-| FR-API-08 | O sistema deve tratar 12 tipos de mudança. | `check_in` cria o veículo em triagem com o código de etiqueta `YP-<vin>` e sem vaga. `vehicle_parked` define `parked` ou `staged`, fecha a tarefa e grava o histórico. | Working |
-| FR-API-09 | Um relato de campo deve abrir um alerta. | Só `vehicle_reported_missing`, `vehicle_found_elsewhere` e `spot_taken` abrem. | Working |
-| FR-API-10 | O sistema deve gerar alertas de tarefa atrasada, celular offline e zona cheia. | Existem só como linhas de seed. Não há temporizador nem regra. | Planned |
-| FR-API-11 | Um lote deve ser aplicado em uma única transação de banco. | Cada escrita é sua própria transação. | Planned |
-| FR-API-12 | Quando o manobrista tocou em um registro, os dados do celular devem prevalecer. | Não implementado. Uma mudança sobrescreve os campos que cita. | Planned |
-| FR-API-13 | Um celular pode puxar suas tarefas abertas. | `GET /v1/sync/pull` devolve todas as tarefas abertas e seus veículos. Não há delta. | Working |
-| FR-API-14 | O sistema deve sugerir a vaga livre mais próxima de uma área de saída. | O PostGIS acha as vagas livres mais próximas, em metros. A lista de vagas livres é um snapshot de seed. | Working |
-| FR-API-15 | O sistema deve dizer em que zona um manobrista está. | A posição do heartbeat é comparada com as zonas pelo PostGIS. Fora de todas as zonas, é null. | Working |
-| FR-API-16 | A ocupação deve acompanhar estacionamentos e movimentos. | Os números são um snapshot de seed e não mudam quando um carro é estacionado. | Mocked |
-| FR-API-17 | O sistema deve manter uma tarefa aberta por veículo e um limite por manobrista. | O limite é 5. A configuração `maxOpenTasksPerPorter` não é lida. | Working |
-| FR-API-18 | O sistema deve decodificar um VIN com a NHTSA. | Não é chamada. O ano vem do décimo caractere. | Planned |
-| FR-API-19 | O sistema deve guardar fotos. | A URL de envio é inventada e nenhum armazenamento roda. | Planned |
-| FR-API-20 | O sistema deve enviar eventos entre serviços e push aos celulares. | Não há cliente de broker, relay do outbox nem push. | Planned |
-| FR-API-21 | O sistema deve publicar eventos ao vivo para o painel. | O hub é real e testado. Nada publica nele. | Planned |
-| FR-API-22 | O sistema deve suportar vários pátios. | `yrd_0412` está escrito em vários lugares do `operations`. | Planned |
-| FR-API-23 | Os erros devem ter um único formato. | `application/problem+json` com os códigos do contrato. | Working |
-
-#### Landing page
-
-| ID | Requisito | Como se comporta | Status |
-|---|---|---|---|
-| FR-LND-01 | O visitante pode ler o que o YardPilot faz. | A home: hero, três perguntas do pátio, um tour pelo produto, um dia no pátio, offline, comparação com rádios e pranchetas, papéis, FAQ. | Design only |
-| FR-LND-02 | O visitante pode ver os planos, as soluções e as páginas de funcionalidades. | Pricing tem três planos e nenhum preço ("Talk to us"). Páginas de funcionalidades: mapa ao vivo, app do manobrista, quadro de despacho. | Design only |
-| FR-LND-03 | O visitante pode pedir uma demo. | O formulário pede nome, e-mail de trabalho, nome do pátio e veículos por dia, e depois mostra uma confirmação. Precisa de `POST /v1/public/demo-requests`, que não está no contrato. | Design only |
-| FR-LND-04 | A página deve funcionar em desktop, tablet e celular. | Desktop a partir de 1024, uma coluna abaixo disso. As páginas mobile e um rascunho de tablet estão desenhados. | Design only |
-
-### Requisitos não funcionais
-
-| ID | Qualidade | Requisito | Como é atendido | Status |
-|---|---|---|---|---|
-| NFR-REL-01 | Confiabilidade e offline | Uma mudança deve sobreviver ao fechamento do app, a uma queda ou à falta de sinal. | Toda escrita vai primeiro para um outbox em banco local. | Working |
-| NFR-REL-02 | Confiabilidade e offline | Um envio que falha deve ser repetido sem inundar o servidor. | Backoff exponencial de 5 segundos até 5 minutos, mais até 1 segundo de jitter, guardado por entrada. | Working |
-| NFR-REL-03 | Confiabilidade e offline | Só mudanças que o servidor confirmou podem sair do outbox. | Resultados: tudo aceito, aceito em parte, repetível, permanente. | Working |
-| NFR-REL-04 | Confiabilidade e offline | Uma repetição deve ser segura. | O id da mudança é criado no celular e serve de chave de idempotência no servidor. | Working |
-| NFR-REL-05 | Confiabilidade e offline | O painel deve se recuperar de uma conexão ao vivo perdida. | Reconecta com backoff e recarrega o snapshot REST. | Working |
-| NFR-REL-06 | Confiabilidade e offline | O outbox deve manter a ordem das mudanças. | O syncer esvazia um tipo por vez, então tipos misturados podem sair fora de ordem. | Planned |
-| NFR-SEC-01 | Segurança | Senhas nunca devem ser guardadas em texto puro. | Hashes BCrypt. | Working |
-| NFR-SEC-02 | Segurança | O login deve resistir a tentativas de adivinhação. | Bloqueio por tentativas e minutos das configurações de segurança do pátio, com `attemptsLeft` e `lockedUntil` na resposta. | Working |
-| NFR-SEC-03 | Segurança | Os tokens devem ser curtos e revogáveis. | Tokens de acesso assinados de 15 minutos. Refresh tokens guardados como hash, com rotação. | Working |
-| NFR-SEC-04 | Segurança | O acesso deve seguir o papel e o pátio. | Um interceptador lê os papéis do texto do contrato. Nenhuma checagem de papel em controller. | Working |
-| NFR-SEC-05 | Segurança | Cada serviço deve verificar o token por conta própria. | O NGINX não checa tokens. Os serviços buscam as chaves públicas no `identity`. | Working |
-| NFR-SEC-06 | Segurança | Um serviço não deve ler os dados de outro. | Um banco e um usuário por serviço. | Working |
-| NFR-SEC-07 | Segurança | Nenhum segredo pode estar no repositório. | As senhas de desenvolvimento são padrões locais. Segredos reais vêm de variáveis de ambiente. | Working |
-| NFR-SEC-08 | Segurança | O SSO deve verificar a asserção do provedor de identidade. | A asserção não é verificada hoje. | Planned |
-| NFR-SEC-09 | Segurança | A sessão do painel não deve ser legível por scripts. | Os tokens ficam no session storage hoje. Um cookie que scripts não leem está planejado (ADR 0048). | Planned |
-| NFR-PERF-01 | Desempenho | O build do painel deve continuar pequeno. | Budgets de build: o bundle inicial avisa em 900 kB e falha em 1,5 MB. O estilo de um componente falha em 16 kB. | Working |
-| NFR-PERF-02 | Desempenho | Listas grandes devem continuar utilizáveis. | AG Grid no inventário e nas tarefas. Gráficos carregam sob demanda. Cada área é uma rota lazy. | Working |
-| NFR-PERF-03 | Desempenho | Consultas de vaga e zona devem usar índices espaciais. | Índices GiST nas zonas e nos centros das vagas. | Working |
-| NFR-PERF-04 | Desempenho | O celular deve enviar lotes pequenos. | No máximo 100 mudanças por requisição. O tamanho por tipo de rede não está definido. | Working |
-| NFR-UX-01 | Usabilidade e acessibilidade | Os apps devem ter tema claro e escuro. | Os dois estão no design. O app segue o celular e o painel guarda uma escolha. As cores vêm de tokens de design. | Working |
-| NFR-UX-02 | Usabilidade e acessibilidade | O painel deve se adaptar às larguras de desktop, tablet e celular. | Layouts responsivos. O editor de mapa é só desktop e tablet na horizontal. | Working |
-| NFR-UX-03 | Usabilidade e acessibilidade | O painel deve ser utilizável pelo teclado. | Uma página de atalhos de teclado, uma busca global e menus em overlay com scrim. | Working |
-| NFR-UX-04 | Usabilidade e acessibilidade | Cada estado de veículo deve mostrar um ícone e um rótulo. | Um ícone de status para cada estado (ADR-0026). | Working |
-| NFR-UX-05 | Usabilidade e acessibilidade | O mapa do pátio deve mostrar o detalhe conforme o zoom. | O nível de zoom decide o que o mapa mostra (ADR-0020). | Working |
-| NFR-MNT-01 | Manutenibilidade e testabilidade | O código deve ter camadas com dependências em um só sentido. | O app usa Clean Architecture com Bloc. O painel é organizado por área. Um script de verificação de camadas roda antes de cada commit e no CI. | Working |
-| NFR-MNT-02 | Manutenibilidade e testabilidade | O teste vem antes do código. | ADR-0001. Cerca de 1.630 casos no app, cerca de 1.910 no painel, 77 testes de integração em um PostGIS real. | Working |
-| NFR-MNT-03 | Manutenibilidade e testabilidade | Os testes do backend devem rodar no banco real. | Testcontainers com uma imagem PostGIS. | Working |
-| NFR-MNT-04 | Manutenibilidade e testabilidade | Uma migração que já rodou nunca pode mudar. | Checksums do Flyway mais um verificador que compara com a branch principal. | Working |
-| NFR-MNT-05 | Manutenibilidade e testabilidade | Toda tabela deve ter chave e suas relações. | O verificador aplica todas as migrações em bancos descartáveis. | Working |
-| NFR-MNT-06 | Manutenibilidade e testabilidade | Toda decisão deve ficar registrada. | Architecture decision records. | Working |
-| NFR-MNT-07 | Manutenibilidade e testabilidade | O arquivo de design deve mudar a cada mudança de UI. | ADR-0008 e ADR-0038. | Working |
-| NFR-MNT-08 | Manutenibilidade e testabilidade | O estado de tela deve ser pequeno e testável. | Signals e stores pequenos no painel. Um Bloc por tela no app. | Working |
-| NFR-CMP-01 | Compatibilidade com o contrato | Um só contrato deve guiar todos os clientes e serviços. | O contrato é escrito primeiro. O cliente do painel é gerado dele. As interfaces do backend são geradas dele. | Working |
-| NFR-CMP-02 | Compatibilidade com o contrato | Os mocks devem bater com o contrato. | Um script valida cada resposta de mock contra o contrato. Uma checagem de quebra de contrato nos pull requests está planejada. | Working |
-| NFR-CMP-03 | Compatibilidade com o contrato | Os payloads do app devem bater com o contrato. | O app grava payloads planos e `photos` em vez de `photos_added`. Nunca grava `task_started`. | Planned |
-| NFR-CMP-04 | Compatibilidade com o contrato | Os clientes devem rodar antes de o backend existir. | O app lê mocks embutidos. O painel serve mocks por um interceptador HTTP. | Working |
-| NFR-OBS-01 | Observabilidade | O sistema deve registrar logs e rastrear requisições. | O app tem um logger e um gancho de monitoramento. Traces, logs em JSON e métricas estão planejados para os serviços. | Planned |
-| NFR-DEP-01 | Portabilidade e implantação | A stack completa deve rodar localmente com um comando. | O Docker Compose sobe os bancos e o NGINX. Um script sobe os serviços. | Working |
-| NFR-DEP-02 | Portabilidade e implantação | Um pull request deve ser compilado e testado por parte. | Workflows para backend, banco, painel e testes ponta a ponta, mais um workflow de release. | Working |
-| NFR-DEP-03 | Portabilidade e implantação | O app deve rodar em Android e iOS. | Uma base de código Flutter, com ícones de launcher e splash. | Working |
-| NFR-DEP-04 | Portabilidade e implantação | Os serviços devem ser entregues como imagens e rodar em produção. | Sem Dockerfile, sem TLS, sem backups. Kubernetes e nuvem são os próximos passos. | Planned |
-
-Ainda não especificado: internacionalização (as configurações do app oferecem um idioma, mas não foram encontrados arquivos de tradução no código), metas numéricas de desempenho para o backend e o app (só o build do painel tem budgets), um padrão formal de acessibilidade e de contraste, e metas de disponibilidade ou backup.
 
 ## Design de UI e UX
 
@@ -924,50 +675,6 @@ flowchart LR
 ```
 
 Mensagens típicas: "Sem conexão. Tente de novo em instantes.", "Sua sessão expirou. Entre de novo.", "Employee ID ou senha incorretos.", "Tentativas demais. A conta foi bloqueada.".
-
-### Decisões que moldaram o app
-
-**Offline first, com o celular vencendo os conflitos.**
-
-Decidi que o manobrista nunca vê um conflito e que uma mudança nunca é descartada antes de ser enviada.
-
-Se o manobrista tocou num registro, a versão do celular vence uma edição feita no web nesse meio tempo; uma mudança atrasada ainda é aplicada com a hora original.
-
-O custo: um celular que fica dias offline pode desfazer uma correção do escritório sem alerta, e a metade da regra que cabe ao servidor ainda não foi construída.
-
-**Escanear para confirmar o carro.**
-
-Escolhi reaproveitar o escaneamento de VIN do check-in para o "Escanear por perto" de uma movimentação, em vez de uma segunda tela de scan: uma tela de câmera, um fluxo de permissão, e uma leitura que confere vale como "Estou com o carro".
-
-O custo é que a tela de scan agora tem dois modos para manter.
-
-**O check-in termina na triagem, não numa vaga.**
-
-O desenho anterior terminava o check-in com o manobrista escolhendo uma vaga.
-
-Mudei porque todo carro que chega é inspecionado antes de estacionar, então a ordem no app agora segue a ordem real: chegar, inspecionar, estacionar.
-
-O custo são duas viagens e duas tarefas por carro que chega, e as telas antigas de "escolher vaga" ficaram no arquivo de design como substituídas.
-
-**O seletor de vaga vive na movimentação.**
-
-A sugestão de vaga saiu do check-in e foi para a movimentação que vem depois da triagem: o seletor abre na melhor opção com o motivo do escritório, e o manobrista pode escolher outra vaga na planta.
-
-Escolher a vaga de destino com o motivo do escritório à vista funciona melhor do que adivinhar na portaria.
-
-**"Não encontrado" pergunta antes.**
-
-Como o relato chega à equipe toda, escolhi uma janela de confirmação antes de salvar.
-
-Custa um toque a mais em cada relato real, e poupa o tempo dos outros num toque por engano.
-
-**O app é só para manobristas.**
-
-Decidi que os outros perfis ganham seus próprios apps depois, se precisarem, em vez de um app com telas por perfil.
-
-Um gerente no pátio não consegue usar o app, nem para olhar, e uma conta que não é de manobrista é recusada com uma mensagem clara.
-
-Em troca, há um único usuário para desenhar.
 
 ### Status
 
@@ -1535,15 +1242,6 @@ Busca, painel de notificações e menu do perfil abrem a partir da barra superio
 
 Tudo foi desenhado em **tema claro e escuro** com o mesmo layout; o carrossel mostra a versão escura quando o blog está no modo escuro.
 
-### Decisões que moldaram o painel
-
-- **Desktop primeiro.** Desenhei o painel em 1440 px e só depois os layouts de tablet e celular. O custo é que os layouts de celular são simplificados, e o editor de mapa não existe no celular: desenhar com precisão ali é uma experiência ruim, então o celular recebe um mapa só leitura.
-- **Atribuir arrastando a tarefa para um manobrista.** O quadro tem uma coluna de manobristas para que atribuir seja um gesto só. Também dá para atribuir em lote e pela gaveta de detalhe.
-- **O mapa é a tela inicial, e só o mapa.** Cada área tem um só trabalho: números vão para Insights, decisões para Alerts. O preço é um clique a mais para chegar aos números.
-- **O mapa do pátio em versões que são publicadas.** As edições ficam em rascunho até a publicação, e versões publicadas são imutáveis, então os manobristas nunca veem um pátio pela metade. Os celulares mantêm a versão anterior até a nova estar disponível.
-- **O admin é mais que um visualizador.** O projeto primeiro fez do admin um papel só de leitura entre pátios e depois o ampliou: o admin cria usuários do escritório e redefine senhas, porque não existe redefinição por conta própria.
-- **Zonas de estacionamento e áreas de serviço são ferramentas separadas no editor.** O projeto fez isso porque usuários desenhavam um pátio de triagem como zona de estacionamento e recebiam vagas numeradas que não queriam.
-
 ### Status
 
 O painel está **construído**: cada área tem uma página, em três larguras e dois temas.
@@ -1971,7 +1669,7 @@ O que uma demo pode mostrar com verdade: o painel sobre o cenário de exemplo, o
 - **Nenhum teste cruza duas partes.** Um payload do celular nunca é enviado ao servidor real em um teste, e essa é a prova que falta.
 - **Pipelines em todo pull request:** um para o app, um para o painel, um para o backend e um para o banco. Eles checam formatação, tipos, testes e um build de produção, confirmam que os arquivos gerados batem com o contrato, procuram segredos vazados e dependências vulneráveis, e aplicam todas as migrações em um banco novo. Um pipeline separado gera o release Android. Todo portão roda até o fim, então o comentário do pull request lista todas as falhas de uma vez.
 - **Regras de arquitetura checadas por scripts:** a camada de domínio do app não pode depender da camada de telas, nenhuma feature do painel importa outra feature, e uma migração que já rodou não pode ser editada. Pessoas esquecem, e um script não.
-- **As decisões ficam escritas** em registros curtos (ADRs) que dizem o que foi decidido e por quê. Nem todas foram construídas: algumas são propostas, e a tabela de status acima é a conferência.
+- **Nem tudo o que foi planejado está construído.** Algumas ideias existem só como proposta, e a tabela de status acima é a conferência.
 
 ```mermaid
 flowchart LR

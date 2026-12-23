@@ -29,7 +29,6 @@ It has every part of a real product: a mobile app, a web panel, a backend, datab
 - **The design:** one design file with the Design System, the app, the panel at desktop, tablet and phone widths and the landing page, all in light and dark.
 - **Offline first:** the app saves every change on the phone first, with the time it happened, and uploads it later in batches.
 - **Quality:** automated tests in every part, including integration tests against a real database, and pipelines that run on every change.
-- **Decisions:** every important decision is written down with its reasons, and the main ones are told in this page.
 
 **Honest status.** Every part exists and is tested on its own, but the parts are **not wired together end to end yet**. The app runs on fake repositories that read bundled mock data, the panel runs on mocks by default and can be pointed at the real services, and the backend implements all 124 operations with some seeded or simplified answers, with no push, no live publisher and no object storage. No test crosses two parts. I say this up front because the point of this case study is to show how the system is designed and built, and to be exact about what runs today.
 
@@ -45,14 +44,13 @@ What the product is designed to do (the status above says which parts run today)
 
 ### How to read this case study
 
-- [Product and decisions](#product-and-decisions): the problem, the people, the life of a vehicle and the decisions I made.
-- [Requirements](#requirements): the functional and non-functional requirements, each with its real status.
+- [Product and decisions](#product): the problem, the people, the life of a vehicle and what the product deliberately does not do.
 - [UI and UX design](#ui-and-ux-design): the UI and UX design, the Design System and the landing page.
 - [The porter app](#the-porter-app): what the porter does, and how it works without signal.
 - [The office panel](#the-office-panel): how the office sees the yard and decides, at three screen widths.
 - [Behind the scenes: backend, data and status](#behind-the-scenes-backend-data-and-status): the backend, the API contract, the data, what is real today, and what comes next.
 
-## Product and decisions
+## Product
 
 This part explains what YardPilot is for, who uses it, how a vehicle and a task move through it, and the decisions I made while building it. Status claims follow the code and the root README of 2026-12-22: every part exists, but the parts are not wired together end to end yet.
 
@@ -72,7 +70,7 @@ There are three kinds of people, in two products that share one set of data.
 | **Dispatcher or office user** | The office panel (desktop browser first) | See the yard live, create and assign tasks, handle alerts, manage vehicles, edit the yard map. A **yard manager** also manages the team and security settings and is the only role that invites people. A **viewer** sees everything and changes nothing |
 | **Admin** | The office panel | Creates and edits office users and porters, resets passwords, and can open every yard. Everyone else belongs to one yard |
 
-I decided that **the phone app is only for porters** (ADR-0013). The other roles plan and watch, and the panel already holds every piece of data the app shows. That leaves one user to design the app for. The cost is that a manager standing on the lot cannot even look in the app.
+I decided that **the phone app is only for porters**. The other roles plan and watch, and the panel already holds every piece of data the app shows. That leaves one user to design the app for. The cost is that a manager standing on the lot cannot even look in the app.
 
 Porters sign in with an employee ID and office users with a work email. There is no self-service password reset: the admin resets passwords from the panel.
 
@@ -102,7 +100,7 @@ The **contract** sits beside the system on purpose: it says what the API is, and
 
 ### The life of a vehicle
 
-A vehicle has one status at a time. People set six of them: Expected, In yard, In exit area, Ready to leave, Not found and Removed. The server alone sets the others, which belong to the triage, workshop and auction areas a yard can define. A fresh check-in ends in the **triage area**, not straight in a spot (ADR-0015).
+A vehicle has one status at a time. People set six of them: Expected, In yard, In exit area, Ready to leave, Not found and Removed. The server alone sets the others, which belong to the triage, workshop and auction areas a yard can define. A fresh check-in ends in the **triage area**, not straight in a spot.
 
 ```mermaid
 stateDiagram-v2
@@ -151,103 +149,8 @@ Today the real parts of this day are the task board in the panel, the Move scree
 
 - **It is not an auction system.** There are no sale days, run lists, lanes, buyers or sale results, no buyer app and no access for outside visitors. A car leaves when the office removes it or a porter takes it to an exit area. Why it leaves is outside the product (decision of 2026-12-12).
 - **No outside inventory feed.** Vehicles are created in YardPilot, each with a real 17-character VIN. In the design, each vehicle also gets a VIN tag with a QR code and a barcode to stick on the windshield. In the backend the tag is only the VIN as text, so scanning a code is designed, not built.
-- **Areas such as triage, workshop and auction exist, the work in them does not.** YardPilot only knows a car is in such an area. The work there is meant to be simulated by the server, which is a decision on paper (the ADRs are still proposed).
+- **Areas such as triage, workshop and auction exist, the work in them does not.** YardPilot only knows a car is in such an area. The work there is meant to be simulated by the server, which is only an idea on paper for now.
 - **Designed, not built:** the landing page, push notifications, photo storage, and alerts for overdue tasks, offline phones and full zones. Those alerts exist only as seeded rows.
-
-### Decisions I made
-
-Each entry gives the decision, why, and what it cost.
-
-#### 1. Design before code
-
-I drew the app, the panel and the landing page in one FigCraft file before writing the contract or any code, and I declared that file the truth for the UI (ADR-0038). Every UI change goes into the file first (ADR-0008). Every question that came up while drawing is logged with its options and answer.
-
-*Cost:* slower start, and the audits found real mismatches (sample data that disagreed between app and panel, missing component states) that I mostly reported rather than fixed.
-
-![Style Guide: the shared palette. Where the app and the panel use different values, the swatch is split.](/images/projects/yardpilot/design/design-system-colors.webp)
-![Concepts page: the yard plan editor, a block of angled stalls drawn over satellite imagery, the design the panel's editor follows.](/images/projects/yardpilot/design/concept-plan-editor.webp)
-
-#### 2. Contract first, with mocks
-
-I wrote the API contract before the code (ADR-0077), with example responses next to it. The panel and the app were built against those mocks, so neither waited for the backend, and the backend then implemented the same contract.
-
-*Cost:* the mocks must be kept in step with the contract, and some mock data disagreed with the design along the way. When it did, the mock won.
-
-```mermaid
-flowchart LR
-  DS["Design (FigCraft)"] --> DOC["Product and API docs"]
-  DOC --> C["API contract"]
-  C --> M["Example responses (mocks)"]
-  M --> A["Porter app"]
-  M --> W["Office panel"]
-  C --> B["Backend"]
-```
-
-Notice that the app and the panel start from the mocks, in parallel with the backend, not after it.
-
-#### 3. The phone is the truth until the server has the change
-
-The app is **offline first**. Every action is saved on the phone with the time it happened and uploaded later. A change is never thrown away before it uploads, however old it is, and sending the same change twice does it once. When the phone and the office touched the same record, I decided the phone wins (ADR-0078).
-
-*Cost:* the complexity moves to the server. That conflict rule is decided but not implemented there: today a change overwrites the fields it names. The saved changes on the phone are real and tested. The part that sends them is the missing one.
-
-```mermaid
-flowchart LR
-  A["Porter acts, with or without signal"] --> B["Saved on the phone with the time"]
-  B --> C["Uploaded when there is signal"]
-  C --> D["Server applies each change"]
-  D --> E["Office sees the result"]
-```
-
-Notice that the porter's action never waits for the network: step two always happens, step three happens when it can.
-
-#### 4. One place for each fact
-
-The vehicles, their places, the tasks and the sync all live in one service, **operations**, so a porter's batch of changes can be applied together (ADR-0058).
-
-*Cost:* the batch is not applied atomically yet. Each change succeeds or fails on its own, with its own result, so one bad change does not stop the good ones behind it (ADR-0063).
-
-#### 5. One database per service
-
-Each of the five services has its own database and user on one PostgreSQL server, so a service cannot read another's tables (ADR-0080). I chose PostgreSQL with PostGIS because zones are polygons and porters send GPS points, so "which zone is this" and "which free spot is nearest" are database questions.
-
-*Cost:* a heavier database image, and services must talk through events instead of shortcuts. The event relay is planned, not built.
-
-#### 6. A map drawn as versions that are published
-
-The yard map is drawn as a plan, zone first, over satellite imagery, and edited as a **draft**. The panel validates it, shows the difference from the published version, and only then publishes (ADR-0019, ADR-0040).
-
-*Cost:* a Google Maps key is needed, with a plain backdrop as fallback. Publishing works in the panel, but no phone receives the new map yet.
-
-#### 7. Light and dark from the start
-
-Both themes are in the design for the app, the panel and the landing page. Colours are named roles, so a dark twin is the same screen with another set of values, not a second drawing (decisions log, 2026-12-19).
-
-*Cost:* every screen is reviewed twice. The dark audit found issues, for example in the map's segment control.
-
-#### 8. The panel is desktop first, with tablet and phone layouts
-
-The office works at a desk, so the panel is drawn for desktop first and every full screen has a tablet and a phone version. Tables become cards and the board becomes tabs. The map editor is for desktop and landscape tablet only.
-
-*Cost:* the tablet and phone frames for list screens are short drafts with three sample rows. They fix the layout rules, not the full content.
-
-#### 9. Authentication and roles
-
-A person belongs to one yard, taken from their sign-in, and every request is scoped to it (ADR-0079). The panel hides what a role cannot do, and the server refuses it as well. The admin is the only one who crosses yards, and the first admin is created by hand with a seed password that must change at first sign-in.
-
-*Cost:* a token renewal flow is proposed but not applied, and some operations are not yet refused for roles the contract forgot to name.
-
-#### 10. What I left out on purpose
-
-The project decided to leave out auctions, outside inventory feeds, a buyer app, self-service password reset, position tracking outside the work shift, and push for anything except new tasks. Everything else, such as a cancelled task, shows in the app on the next sync.
-
-*Cost:* a smaller product, but one whose gaps are written down.
-
-#### 11. One repository, every part changed together
-
-I kept the design, docs, app, panel, backend and database in one repository (ADR-0076). A fix to a client changes the backend in the same commit, so the parts cannot drift apart. Each part has its own automated pipeline.
-
-*Cost:* no test crosses two parts yet, so a phone change appearing in the panel cannot be shown.
 
 ### What I would revisit
 
@@ -257,158 +160,6 @@ I kept the design, docs, app, panel, backend and database in one repository (ADR
 - **Run the simulated work** in triage, workshop and auction, or drop those statuses.
 - **Decide how to move to the cloud,** and whether a monthly cost limit applies. It runs locally today.
 - **Settle one small rule:** does a blocked task, waiting for a missing car, count toward a porter's limit of open tasks? It is still open.
-
-## Requirements
-
-Each requirement below has a status taken from the code: **Working** (the code does it and a test or a real call backs it), **Mocked** (it runs on bundled or intercepted mock data, or on seeded rows), **Planned** (written in the docs or the ADRs, not built) or **Design only** (drawn in the design file, no code). Where the docs and the code differ, the table follows the code.
-
-### Functional requirements
-
-#### Porter app
-
-| ID | Requirement | How it behaves | Status |
-|---|---|---|---|
-| FR-APP-01 | The porter can sign in with an Employee ID and a password. | The screen and the access rule (`resolveRedirect`) exist, but sign-in is switched off (`signInRequired` is false) and the repository accepts any ID. The backend endpoint is real. | Mocked |
-| FR-APP-02 | The porter sees the yard map with zones coloured by occupancy. | Satellite imagery with the yard plan drawn over it. Data comes from bundled mocks. | Mocked |
-| FR-APP-03 | The porter can find a vehicle by VIN or stock number on the map. | The search focuses the map on the car with its zone, row and spot. | Mocked |
-| FR-APP-04 | The porter can scan a VIN with the camera or type it. | The VIN must have 17 valid characters. The check digit is calculated but not used to reject a VIN. | Working |
-| FR-APP-05 | The porter sees the vehicle data decoded from the VIN. | Only the VINs in the bundled mocks decode. Any other VIN is accepted without make and model. | Mocked |
-| FR-APP-06 | The porter is warned when the VIN is already in the yard. | A "duplicate VIN" state asks what to do. No second record is created. | Mocked |
-| FR-APP-07 | The porter must take four angle photos and can add damages. | Front, rear, driver side and passenger side are required. Each damage has its own photos. | Working |
-| FR-APP-08 | A check-in ends in the triage area, not in a spot. | The spot is chosen later, in a Move task (ADR-0015). | Working |
-| FR-APP-09 | The porter sees the tasks assigned to them, sorted by due time. | Overdue tasks are flagged. Filters: To do, Moves, To exit area, Done. Tasks come from mocks, because no task reaches the phone from a server. | Mocked |
-| FR-APP-10 | The porter can run a Move: go to the car, pick it up, drive it, park it. | Each step has its own screen and writes its own change. Driving follows the streets and one-way rules. Walking shows only distance and direction. | Working |
-| FR-APP-11 | The porter can confirm they hold the right car by scanning nearby. | It reuses the VIN scan. If the car is in another spot, the app records `vehicle_found_elsewhere`. | Working |
-| FR-APP-12 | The porter can report that a car was not found. | A confirmation dialog first, then `vehicle_reported_missing`. | Working |
-| FR-APP-13 | The porter is moved to the next free spot when the target spot is taken. | The app records `spot_taken` and keeps driving. | Working |
-| FR-APP-14 | The porter can list vehicles with filters and open a detail. | Filters: all, in yard, in exit area, ready. The detail shows location, keys and history. | Mocked |
-| FR-APP-15 | The porter can update a vehicle status. | The app writes `vehicle_status_changed`. Statuses from `in_triage` on are set by the server only. | Working |
-| FR-APP-16 | The porter can see what waits to upload, what failed and what was sent. | The Sync tab shows the state, the queue and the map version kept on the phone. | Working |
-| FR-APP-17 | Every change must be saved on the phone before the screen confirms it. | The outbox row is written with the time the change happened. The screen says "Saved on this phone" only after the row is on disk. | Working |
-| FR-APP-18 | The app must keep working with no signal. | Reads use bundled data and writes go to the outbox. Nothing is lost while offline. | Working |
-| FR-APP-19 | Unsent changes must stay on the phone until the server confirms them. | The syncer removes only what the server confirmed. The 7-day keep-after-upload rule of the docs has no code yet. | Working |
-| FR-APP-20 | The app must upload the outbox when the connection returns. | A foreground timer ticks every 10 seconds and on reconnect. The sender is a stand-in that accepts everything. | Mocked |
-| FR-APP-21 | The porter can open the profile, settings, help and legal pages. | Settings: notifications, language, distance units, map view, theme mode. Help and legal pages open without a session. | Mocked |
-| FR-APP-22 | The porter can sign out and is warned about pending changes. | The warning appears when the outbox is not empty. | Working |
-| FR-APP-23 | The porter receives a push notification for a new task. | No push is implemented on the phone or the server. | Planned |
-| FR-APP-24 | The phone uploads its position in batches. | Decided in the docs (sample every second, upload every 5 minutes, keep 30 days). The server has a heartbeat endpoint, the phone does not send. | Planned |
-
-#### Office panel
-
-| ID | Requirement | How it behaves | Status |
-|---|---|---|---|
-| FR-WEB-01 | An office user can sign in with email and password. | Five wrong tries lock the account for 15 minutes (yard settings). The locked, offline and session-expired states have their own screens. Real call to `identity`, mock by default. | Working |
-| FR-WEB-02 | An office user can sign in with company SSO. | The flow exists, but the server accepts any base64 email as an assertion. | Mocked |
-| FR-WEB-03 | The panel must show only what the role allows. | Roles: yard manager, dispatcher, viewer, admin. A viewer only reads. Team and security pages are for the manager and the admin. Hiding is by capability map. The server enforces it. | Working |
-| FR-WEB-04 | The admin can open any yard with the yard switcher. | The switcher exists. The backend works for one yard (`yrd_0412`). | Mocked |
-| FR-WEB-05 | The user can see the live yard map with occupancy, porters and tasks. | Satellite imagery under the plan. Without a Google key the plan is drawn on a plain backdrop. Layers, map views, zone panel and spot panel from zoom 20. | Working |
-| FR-WEB-06 | The dispatcher can create a Move task to a spot, an exit area, the workshop or the auction. | A vehicle with an open task cannot get a second one (409). A removed vehicle is refused. | Working |
-| FR-WEB-07 | The dispatcher can assign a task by drag and drop, in bulk, or to the nearest porter. | "Nearest" is the least loaded online porter. Offline porters and porters with 5 open tasks are refused (422). | Working |
-| FR-WEB-08 | The dispatcher can reassign, edit, cancel and see a task. | A closed or in-progress task cannot be assigned. Cancel needs a reason. | Working |
-| FR-WEB-09 | The user can see tasks as a board, a table or by vehicle stage. | The board has Pending, Assigned, In progress, Done and a porters column. | Working |
-| FR-WEB-10 | The user can search and filter vehicles in the inventory. | An AG Grid with status chips, filters, column chooser and saved columns. | Working |
-| FR-WEB-11 | The user can add, edit and remove a vehicle. | The VIN is decoded to pre-fill the form (the server fills only the year). Remove cancels the open task. | Working |
-| FR-WEB-12 | The user can change the status of several vehicles at once. | Bulk status change is the only way to change a status in the panel. | Working |
-| FR-WEB-13 | The user can export the inventory as CSV. | The Insights tabs export CSV as well. | Working |
-| FR-WEB-14 | The user can print a VIN tag. | The backend returns an SVG with the tag code and the VIN as text. | Mocked |
-| FR-WEB-15 | The user can see alerts and decide on them. | Mark as found, resolve, resolve a duplicate VIN, "Ask porter to check" (builds the message, sends nothing). | Working |
-| FR-WEB-16 | The user can see insights by tab and range. | Tabs Yard, Tasks, Porters. Ranges Today, 7 days, 30 days. Zone filter and charts. The server returns seeded values. | Mocked |
-| FR-WEB-17 | The map editor user can edit a draft of the yard map. | Zones, rows, spots, streets, gates, obstacles, no-parking, areas and exit areas. Undo, redo and autosave. Desktop and landscape tablet only. | Working |
-| FR-WEB-18 | The user can validate a draft, see the diff against the published map and publish. | Validation checks overlaps and rows inside zones. Publish writes an outbox row that nothing reads yet, so no phone gets the map. | Working |
-| FR-WEB-19 | Presets, custom area kinds and block parameters can be shared by the team. | They live in the browser (`localStorage`). No endpoint exists. | Planned |
-| FR-WEB-20 | The user can list porters, see their status and manage them. | Add, edit, remove (returns their tasks to Pending) and reset password (12-character temporary password). | Working |
-| FR-WEB-21 | The user can see devices and the map version on each phone. | The endpoint exists and returns seeded data. | Mocked |
-| FR-WEB-22 | The user can read notifications and the sidebar counts. | The bell reads seeded rows. The server creates none. | Mocked |
-| FR-WEB-23 | The panel must update live over a WebSocket. | It reconnects with a backoff and reloads the snapshot after a gap. In development a replayed file stands in. The server hub has no publisher. | Mocked |
-| FR-WEB-24 | The yard manager can change yard, tasks and alerts, notification, team and security settings. | A draft bar saves or discards. Team and security are for the manager and the admin. | Working |
-| FR-WEB-25 | The user can open My profile, Help and Keyboard shortcuts, and switch light or dark theme. | The theme choice is kept in local storage. | Working |
-| FR-WEB-26 | A person without a session can ask for help from the sign-in screen. | The request is stored in `support_request`. No email is sent and there is no inbox. | Working |
-| FR-WEB-27 | The panel must show clear pages for 403, 500, maintenance, offline and 404. | The 404 keeps the navigation when signed in. | Working |
-
-#### Backend and contract
-
-| ID | Requirement | How it behaves | Status |
-|---|---|---|---|
-| FR-API-01 | The system must expose every operation of the contract. | 124 operations, split across `identity`, `yard`, `operations`, `notify` and `insights` behind NGINX. | Working |
-| FR-API-02 | The system must sign users in and issue tokens. | Access tokens live 15 minutes. Refresh tokens rotate and work once. Sign-out revokes the session. Every attempt is logged. | Working |
-| FR-API-03 | A porter token must be refused on every office operation. | Roles come from the contract. A viewer can only read. A path with `{yardId}` must be the caller's yard. | Working |
-| FR-API-04 | A porter can sign in with an Employee ID and a PIN. | The endpoint is real. The phone does not call it yet. | Working |
-| FR-API-05 | The system must apply a batch of phone changes at once. | Up to 100 changes. Each gets its own result, so one bad change does not fail the batch. | Working |
-| FR-API-06 | Applying the same change twice must have no extra effect. | A repeated `clientChangeId` returns the first result. | Working |
-| FR-API-07 | The system must accept late changes. | A change is applied with its original `occurredAt`. | Working |
-| FR-API-08 | The system must handle 12 change types. | `check_in` creates the vehicle in triage with tag code `YP-<vin>` and no spot. `vehicle_parked` sets `parked` or `staged`, closes the task and writes the history. | Working |
-| FR-API-09 | A field report must open an alert. | Only `vehicle_reported_missing`, `vehicle_found_elsewhere` and `spot_taken` do. | Working |
-| FR-API-10 | The system must raise alerts for overdue tasks, offline phones and full zones. | They exist only as seeded rows. There is no timer or rule. | Planned |
-| FR-API-11 | A batch must be applied in one database transaction. | Each write is its own transaction. | Planned |
-| FR-API-12 | When the porter touched a record, the phone's data must win. | Not implemented. A change overwrites the fields it names. | Planned |
-| FR-API-13 | A phone can pull its open tasks. | `GET /v1/sync/pull` returns all open tasks and their vehicles. There is no delta. | Working |
-| FR-API-14 | The system must suggest the free spot nearest to an exit area. | PostGIS finds the closest free spots in meters. The free-spot list is a seeded snapshot. | Working |
-| FR-API-15 | The system must tell which zone a porter is in. | A heartbeat position is matched to a zone with PostGIS. It is null outside every zone. | Working |
-| FR-API-16 | Occupancy must follow parking and moves. | The numbers are a seeded snapshot and do not change when a car is parked. | Mocked |
-| FR-API-17 | The system must keep one open task per vehicle and a limit per porter. | The limit is 5. The `maxOpenTasksPerPorter` setting is not read. | Working |
-| FR-API-18 | The system must decode a VIN with NHTSA. | Not called. The year comes from the tenth character. | Planned |
-| FR-API-19 | The system must store photos. | The upload URL is made up and no storage runs. | Planned |
-| FR-API-20 | The system must send events between services and push to phones. | No broker client, no relay for the outbox, no push. | Planned |
-| FR-API-21 | The system must publish live events to the panel. | The hub is real and tested. Nothing publishes into it. | Planned |
-| FR-API-22 | The system must support several yards. | `yrd_0412` is written into several places in `operations`. | Planned |
-| FR-API-23 | Errors must use one shape. | `application/problem+json` with codes from the contract. | Working |
-
-#### Landing page
-
-| ID | Requirement | How it behaves | Status |
-|---|---|---|---|
-| FR-LND-01 | The visitor can read what YardPilot does. | The home page: hero, three yard questions, a tour of the product, a day in the yard, offline, comparison with radios and clipboards, roles, FAQ. | Design only |
-| FR-LND-02 | The visitor can see the plans, the solutions and the feature pages. | Pricing has three plans and no prices ("Talk to us"). Feature pages: live map, porter app, dispatch board. | Design only |
-| FR-LND-03 | The visitor can request a demo. | The form asks name, work email, yard name and vehicles per day, then shows a confirmation. It needs `POST /v1/public/demo-requests`, which is not in the contract. | Design only |
-| FR-LND-04 | The page must work on desktop, tablet and phone. | Desktop from 1024, one column below. The mobile pages and a tablet draft are drawn. | Design only |
-
-### Non-functional requirements
-
-| ID | Quality | Requirement | How it is met | Status |
-|---|---|---|---|---|
-| NFR-REL-01 | Reliability and offline | A change must survive an app close, a crash or no signal. | Every write goes to a local database outbox first. | Working |
-| NFR-REL-02 | Reliability and offline | A failed upload must retry without flooding the server. | Exponential backoff from 5 seconds up to 5 minutes, plus up to 1 second of jitter, stored per entry. | Working |
-| NFR-REL-03 | Reliability and offline | Only changes the server confirmed may leave the outbox. | Outcomes: all accepted, partly accepted, retryable, permanent. | Working |
-| NFR-REL-04 | Reliability and offline | A retry must be safe. | The change id is made on the phone and doubles as the idempotency key on the server. | Working |
-| NFR-REL-05 | Reliability and offline | The panel must recover from a lost live connection. | Reconnect with a backoff, then reload the REST snapshot. | Working |
-| NFR-REL-06 | Reliability and offline | The outbox must keep the order of changes. | The syncer drains one type at a time, so mixed types can be sent out of order. | Planned |
-| NFR-SEC-01 | Security | Passwords must never be stored in clear. | BCrypt hashes. | Working |
-| NFR-SEC-02 | Security | Sign-in must resist guessing. | Lockout by attempts and minutes from the yard security settings, `attemptsLeft` and `lockedUntil` in the answer. | Working |
-| NFR-SEC-03 | Security | Tokens must be short-lived and revocable. | Signed access tokens of 15 minutes. Refresh tokens stored as a hash, rotating. | Working |
-| NFR-SEC-04 | Security | Access must follow the role and the yard. | One interceptor reads the roles from the contract text. No role check in a controller. | Working |
-| NFR-SEC-05 | Security | Each service must verify the token itself. | NGINX does not check tokens. The services fetch the public keys from `identity`. | Working |
-| NFR-SEC-06 | Security | A service must not read another service's data. | One database and one user per service. | Working |
-| NFR-SEC-07 | Security | No secret may be in the repository. | Development passwords are defaults. Real secrets come from environment variables. | Working |
-| NFR-SEC-08 | Security | SSO must verify the identity provider's assertion. | The assertion is not verified today. | Planned |
-| NFR-SEC-09 | Security | The panel session must not be readable by scripts. | Tokens are in session storage today. A cookie that scripts cannot read is planned (ADR 0048). | Planned |
-| NFR-PERF-01 | Performance | The panel build must stay small. | Build budgets: initial bundle warns at 900 kB and fails at 1.5 MB. A component style fails at 16 kB. | Working |
-| NFR-PERF-02 | Performance | Large lists must stay usable. | AG Grid for the inventory and tasks. Charts load lazily. Every area is a lazy route. | Working |
-| NFR-PERF-03 | Performance | Spot and zone queries must use spatial indexes. | GiST indexes on zones and spot centres. | Working |
-| NFR-PERF-04 | Performance | The phone must send small batches. | At most 100 changes per request. The size per network type is not defined. | Working |
-| NFR-UX-01 | Usability and accessibility | The apps must have a light and a dark theme. | Both are in the design. The app follows the phone and the panel keeps a choice. Colours come from design tokens. | Working |
-| NFR-UX-02 | Usability and accessibility | The panel must adapt to desktop, tablet and phone widths. | Responsive layouts. The map editor is desktop and landscape tablet only. | Working |
-| NFR-UX-03 | Usability and accessibility | The panel must be usable by keyboard. | A keyboard shortcuts page, a global search and overlay menus with a scrim. | Working |
-| NFR-UX-04 | Usability and accessibility | Every vehicle state must show one icon and one label. | One status icon for every state (ADR-0026). | Working |
-| NFR-UX-05 | Usability and accessibility | The yard map must show detail by zoom level. | The zoom level decides what the map shows (ADR-0020). | Working |
-| NFR-MNT-01 | Maintainability and testability | The code must be layered with one-way dependencies. | The app uses Clean Architecture with Bloc. The panel is organised by area. A layer-check script runs before every commit and in CI. | Working |
-| NFR-MNT-02 | Maintainability and testability | Tests come before code. | ADR-0001. About 1,630 cases in the app, about 1,910 in the panel, 77 integration tests on a real PostGIS. | Working |
-| NFR-MNT-03 | Maintainability and testability | Backend tests must run on the real database. | Testcontainers with a PostGIS image. | Working |
-| NFR-MNT-04 | Maintainability and testability | A migration that ran must never change. | Flyway checksums plus a checker that compares with the main branch. | Working |
-| NFR-MNT-05 | Maintainability and testability | Every table must have a key and its relations. | The checker applies every migration on throwaway databases. | Working |
-| NFR-MNT-06 | Maintainability and testability | Every decision must be written down. | Architecture decision records. | Working |
-| NFR-MNT-07 | Maintainability and testability | The design file must change with every UI change. | ADR-0008 and ADR-0038. | Working |
-| NFR-MNT-08 | Maintainability and testability | Screen state must be small and testable. | Signals and small stores in the panel. Bloc per screen in the app. | Working |
-| NFR-CMP-01 | Compatibility with the contract | One contract must drive all clients and services. | The contract is written first. The panel client is generated from it. The backend interfaces are generated from it. | Working |
-| NFR-CMP-02 | Compatibility with the contract | The mocks must match the contract. | A script validates every mock response against the contract. A breaking-change check on the spec for pull requests is planned. | Working |
-| NFR-CMP-03 | Compatibility with the contract | The app's payloads must match the contract. | The app writes flat payloads and `photos` instead of `photos_added`. It never writes `task_started`. | Planned |
-| NFR-CMP-04 | Compatibility with the contract | Clients must run before the backend exists. | The app reads bundled mocks. The panel serves mocks through an HTTP interceptor. | Working |
-| NFR-OBS-01 | Observability | The system must log and trace requests. | The app has a logger and a monitoring hook. Traces, JSON logs and metrics are planned for the services. | Planned |
-| NFR-DEP-01 | Portability and deployment | The full stack must run locally with one command. | Docker Compose starts the databases and NGINX. A script starts the services. | Working |
-| NFR-DEP-02 | Portability and deployment | A pull request must be built and tested per part. | Workflows for backend, database, panel and end-to-end tests, plus a release workflow. | Working |
-| NFR-DEP-03 | Portability and deployment | The app must target Android and iOS. | One Flutter code base, with launcher icons and a splash. | Working |
-| NFR-DEP-04 | Portability and deployment | The services must ship as images and run in production. | No Dockerfile, no TLS, no backups. Kubernetes and cloud are the next steps. | Planned |
-
-Not specified yet: internationalisation (the app settings offer a language, but no translation files were found in the code), numeric performance targets for the backend and the app (only the panel build has budgets), a formal accessibility standard and contrast target, and availability or backup targets.
 
 ## UI and UX design
 
@@ -924,50 +675,6 @@ flowchart LR
 ```
 
 Typical messages: "No connection. Try again in a moment.", "Your session expired. Sign in again.", "Employee ID or password is incorrect.", "Too many tries. The account is locked.".
-
-### Decisions that shaped the app
-
-**Offline first, with the phone winning conflicts.**
-
-I decided that the porter never sees a conflict and that a change is never discarded before it uploads.
-
-If the porter has touched a record, the phone's version wins over a web edit made meanwhile; a late change is still applied with its original time.
-
-The cost: a phone that stays offline for days can undo an office correction without an alert, and the server half of this rule is not built yet.
-
-**Scanning to confirm the car.**
-
-I chose to reuse the VIN scan of check-in for "Scan nearby" in a move, instead of a second scan screen: one camera screen, one permission flow, and a match counts as "I have the car".
-
-The cost is that the scan screen now has two modes to maintain.
-
-**Check-in ends in triage, not in a spot.**
-
-The earlier design ended check-in with the porter assigning a spot.
-
-I changed it because every arriving car is inspected before it is parked, so the order in the app now follows the real order: arrive, inspect, park.
-
-It costs two trips and two tasks per arriving car, and the old "choose spot" screens were kept in the design file as superseded.
-
-**The spot picker lives in the Move flow.**
-
-The spot suggestion moved from check-in to the move that follows triage: the picker opens on the best match with the office's reason, and the porter can pick another spot on the plan.
-
-Choosing the spot where the car goes next, with the office's reason in view, fits better than guessing at the gate.
-
-**Report "not found" asks first.**
-
-Because a report reaches the whole team, I chose a confirmation dialog before saving it.
-
-It costs one more tap on every real report, and saves other people's time on a mistaken one.
-
-**The app is for porters only.**
-
-I decided that other roles get their own apps later, if they need them, rather than one app with screens per role.
-
-A manager on the lot cannot use the phone app, not even to look, and a non-porter account that signs in is refused with a clear message.
-
-In exchange there is one user to design for.
 
 ### Status
 
@@ -1535,15 +1242,6 @@ Search, the notifications panel and the profile menu open from the top bar, and 
 
 Everything is designed in a **light and a dark theme** with the same layout; the carousel shows the dark version when the blog is in dark mode.
 
-### Decisions that shaped it
-
-- **Desktop first.** I designed the panel at 1440 px and drew tablet and phone layouts afterwards. The cost is that the phone layouts are simplified, and the map editor does not exist on a phone: precise drawing there is a poor experience, so the phone gets a read-only map.
-- **Assign by dragging a task onto a porter.** The board has a porters column so assignment is one gesture. Assigning is also possible in bulk and from the detail drawer.
-- **The map is the home screen, and only the map.** Each area has one job: numbers go to Insights, decisions to Alerts. The price is one more click to reach figures.
-- **The yard map as versions that are published.** Edits stay in a draft until published, and published versions are immutable, so porters never see a half-drawn yard. Phones keep the previous version until the new one is available.
-- **Admin is more than a viewer.** The project first made the admin a read-only role across yards, then extended it: the admin creates office users and resets passwords, because there is no self-service reset.
-- **Parking zones and service areas are separate tools in the editor.** The project did this because users drew a triage lot as a parking zone and got numbered spots they did not want.
-
 ### Status
 
 The panel is **built**: every area has a page, in three widths and two themes.
@@ -1971,7 +1669,7 @@ What a demo can truthfully show: the panel on the sample scenario, the panel aga
 - **No test crosses two parts.** A phone payload is never sent to the real server in a test, which is the missing proof.
 - **Pipelines on every pull request:** one each for the app, the panel, the backend and the database. They check formatting, types, tests and a production build, confirm that generated files match the contract, scan for leaked secrets and vulnerable dependencies, and apply every database migration to a fresh database. A separate pipeline builds the Android release. Every gate runs to the end, so the pull request comment lists all failures at once.
 - **Architecture rules checked by scripts:** the app's domain layer cannot depend on the screen layer, no feature of the panel imports another feature, and a migration that has already run cannot be edited. People forget, and a script does not.
-- **Decisions are written down** as short decision records (ADRs) that say what was decided and why. Not all are built: some are proposals, and the status table above is the check.
+- **Not everything planned is built.** Some ideas exist only as proposals, and the status table above is the check.
 
 ```mermaid
 flowchart LR
