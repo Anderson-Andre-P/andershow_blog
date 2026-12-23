@@ -806,6 +806,24 @@ a.chip:hover {
 	opacity: 0.35;
 	cursor: default;
 }
+.prose figure.mermaid.mermaid--loading {
+	min-height: 220px;
+	background: linear-gradient(100deg, var(--card) 30%, var(--primary-tint) 50%, var(--card) 70%) 0 0 / 200% 100%;
+	animation: mermaid-wait 1.4s linear infinite;
+}
+.prose figure.mermaid.mermaid--loading .mermaid__tools {
+	visibility: hidden;
+}
+@keyframes mermaid-wait {
+	to {
+		background-position: -200% 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.prose figure.mermaid.mermaid--loading {
+		animation: none;
+	}
+}
 /* Shiki emits both themes as CSS variables */
 .astro-code,
 .astro-code span {

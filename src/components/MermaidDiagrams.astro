@@ -200,27 +200,62 @@
 			});
 		}
 
-		async function draw() {
+		// A page can hold dozens of diagrams: each one is drawn only when it comes close to the screen, one at a
+		// time, and a placeholder keeps its place (and hides the raw code) until then.
+		const drawn = new Set<HTMLPreElement>();
+		const queued = new Set<HTMLPreElement>();
+		let chain: Promise<void> = Promise.resolve();
+
+		async function renderOne(pre: HTMLPreElement) {
 			configure();
-			for (const pre of blocks) {
-				try {
-					const { svg } = await mermaid.render(`mermaid-${runs++}`, sources.get(pre)!);
-					const v = views.get(pre) ?? enhance(pre);
-					views.set(pre, v);
-					v.canvas.innerHTML = svg;
-					paint(v);
-					pre.hidden = true;
-				} catch {
-					// Leave the code block visible so the source can still be read.
-					views.get(pre)?.figure.remove();
-					views.delete(pre);
-					pre.hidden = false;
-				}
+			const v = views.get(pre)!;
+			try {
+				const { svg } = await mermaid.render(`mermaid-${runs++}`, sources.get(pre)!);
+				v.canvas.innerHTML = svg;
+				v.figure.classList.remove('mermaid--loading');
+				paint(v);
+				drawn.add(pre);
+			} catch {
+				// Leave the code block visible so the source can still be read.
+				v.figure.remove();
+				views.delete(pre);
+				pre.hidden = false;
 			}
+			queued.delete(pre);
 		}
 
-		await draw();
-		new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-		addEventListener('resize', () => views.forEach(paint));
+		const enqueue = (pre: HTMLPreElement) => {
+			if (queued.has(pre) || !views.has(pre)) return;
+			queued.add(pre);
+			chain = chain.then(() => renderOne(pre));
+		};
+
+		const isNear = (el: Element) => {
+			const { top, bottom } = el.getBoundingClientRect();
+			return bottom > -1200 && top < innerHeight + 1200;
+		};
+		const check = () => blocks.forEach((pre) => views.has(pre) && !drawn.has(pre) && isNear(views.get(pre)!.figure) && enqueue(pre));
+
+		blocks.forEach((pre) => {
+			const v = enhance(pre);
+			v.figure.classList.add('mermaid--loading');
+			views.set(pre, v);
+			pre.hidden = true;
+		});
+
+		let timer: number | undefined;
+		const later = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(check, 100);
+		};
+		addEventListener('scroll', later, { passive: true });
+		addEventListener('resize', () => {
+			later();
+			views.forEach(paint);
+		});
+		check();
+
+		// A theme change redraws the diagrams that are already on the page; the others pick it up when drawn.
+		new MutationObserver(() => drawn.forEach(enqueue)).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 	}
 </script>
