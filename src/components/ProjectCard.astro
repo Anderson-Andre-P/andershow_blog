@@ -131,6 +131,8 @@ const preview = data.cover ?? data.previewScreens[0];
 			padding: 14px;
 		}
 		.project-card--wide .cover {
+			/* The 46% basis only makes sense in a row; in a column it distorts the height and clips the card */
+			flex: 0 0 auto;
 			height: auto;
 			aspect-ratio: 322 / 168;
 		}
