@@ -304,6 +304,19 @@ const jsonLd = [website(t.site.name, t.home.intro, locale, Astro.site!), { '@con
 		.profile {
 			width: 300px;
 		}
+		/* GitHub and LinkedIn share the first row 50/50, the resume download takes the full row below */
+		.hero__actions {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-self: stretch;
+		}
+		.hero__actions .btn {
+			justify-content: center;
+		}
+		.hero__actions .btn--primary {
+			grid-column: 1 / -1;
+			order: 1;
+		}
 	}
 	@media (max-width: 767px) {
 		.hero {
@@ -316,10 +329,6 @@ const jsonLd = [website(t.site.name, t.home.intro, locale, Astro.site!), { '@con
 		}
 		.hero__lead {
 			font-size: 16px;
-		}
-		.hero__actions .btn {
-			flex: 1 1 auto;
-			justify-content: center;
 		}
 		.profile {
 			width: auto;
