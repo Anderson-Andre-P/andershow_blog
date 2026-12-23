@@ -35,6 +35,8 @@ const projects = defineCollection({
 		type: z.string(),
 		stack: z.array(z.string()).default([]),
 		cover: z.string().optional(),
+		/** Banner at the top of the project page: one image from the "Project banner" template (light and `-dark` files). */
+		banner: z.string().optional(),
 		previewScreens: z.array(z.string()).default([]),
 		linkGithub: z.string().optional(),
 		linkPlayStore: z.string().optional(),

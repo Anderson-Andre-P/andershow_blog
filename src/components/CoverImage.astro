@@ -10,11 +10,13 @@ interface Props {
 }
 const { src, alt = '', width, height, loading = 'lazy', fetchpriority, class: className } = Astro.props;
 
-// Covers made from the templates live in /images/covers and come in two files: `name.webp` for the
-// light theme and `name-dark.webp` for the dark one. Any other image is shown as it is.
+// Covers and project banners made from the templates live in /images/covers and /images/banners and come
+// in two files: `name.webp` for the light theme and `name-dark.webp` for the dark one. Any other image is
+// shown as it is.
 // A <picture> picks the file from the system theme, so only one of the two is downloaded and the
 // browser still finds it early; BaseLayout's script re-points it when the visitor chose another theme.
-const dark = src.startsWith('/images/covers/') && src.endsWith('.webp') && !src.endsWith('-dark.webp') ? src.replace(/\.webp$/, '-dark.webp') : undefined;
+const themed = src.startsWith('/images/covers/') || src.startsWith('/images/banners/');
+const dark = themed && src.endsWith('.webp') && !src.endsWith('-dark.webp') ? src.replace(/\.webp$/, '-dark.webp') : undefined;
 ---
 
 {

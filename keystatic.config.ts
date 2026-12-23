@@ -56,6 +56,12 @@ const projectFields = {
 	type: fields.text({ label: 'Type', description: 'e.g. Personal project, Technical challenge' }),
 	stack: fields.array(fields.text({ label: 'Technology' }), { label: 'Stack', itemLabel: (p) => p.value }),
 	cover: fields.image({ label: 'Cover image', directory: 'public/images/projects', publicPath: '/images/projects/' }),
+	banner: fields.image({
+		label: 'Banner image',
+		description: 'From the "Project banner" template in the design file. Save it in public/images/banners as name.webp, with name-dark.webp next to it for the dark theme.',
+		directory: 'public/images/banners',
+		publicPath: '/images/banners/',
+	}),
 	previewScreens: fields.array(fields.text({ label: 'Image path' }), { label: 'Preview screens', itemLabel: (p) => p.value }),
 	linkGithub: fields.url({ label: 'GitHub URL' }),
 	linkPlayStore: fields.url({ label: 'Google Play URL' }),

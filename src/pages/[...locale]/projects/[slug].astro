@@ -1,5 +1,8 @@
 ---
 import { render } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import CoverImage from '../../../components/CoverImage.astro';
 import Icon from '../../../components/Icon.astro';
 import ReadingProgress from '../../../components/ReadingProgress.astro';
 import MermaidDiagrams from '../../../components/MermaidDiagrams.astro';
@@ -30,6 +33,11 @@ const { data } = project;
 const { Content } = await render(project);
 const series = data.series ? seriesPosts(await getPosts(locale), data.series) : [];
 const screens = data.previewScreens.length ? data.previewScreens : data.cover ? [data.cover] : [];
+// Only point the dark <source> at a file that exists: a missing one would show a broken image in the dark theme.
+const darkOf = (src: string) => {
+	const dark = src.replace('/screens/', '/screens/dark/');
+	return src.includes('/screens/') && existsSync(join(process.cwd(), 'public', dark)) ? dark : undefined;
+};
 const partTitle = (title: string) => {
 	const text = title.replace(/^[^:]*:\s*/, '');
 	return text.charAt(0).toUpperCase() + text.slice(1);
@@ -81,30 +89,38 @@ const links = [
 			</div>
 		</header>
 
-		<div class="showcase" aria-hidden={screens.length === 0}>
-			{
-				screens.length > 0 ? (
-					<div class="showcase__phones">
-						{screens.slice(0, 3).map((src, i) => (
-							<div class="showcase__phone">
-								{
-									src.includes('/screens/') ? (
-										<picture class="themed">
-											<source media="(prefers-color-scheme: dark)" srcset={src.replace('/screens/', '/screens/dark/')} />
-											<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
-										</picture>
-									) : (
-										<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
-									)
-								}
+		{
+			data.banner ? (
+				<div class="banner">
+					<CoverImage src={data.banner} alt={data.title} width={1920} height={1000} loading="eager" fetchpriority="high" />
+				</div>
+			) : (
+				<div class="showcase" aria-hidden={screens.length === 0}>
+					{
+						screens.length > 0 ? (
+							<div class="showcase__phones">
+								{screens.slice(0, 3).map((src, i) => (
+									<div class="showcase__phone">
+										{
+											darkOf(src) ? (
+												<picture class="themed">
+													<source media="(prefers-color-scheme: dark)" srcset={darkOf(src)} />
+													<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+												</picture>
+											) : (
+												<img src={src} alt="" width="540" height="1200" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+											)
+										}
+									</div>
+								))}
 							</div>
-						))}
-					</div>
-				) : (
-					<Icon name={data.icon as any} />
-				)
-			}
-		</div>
+						) : (
+							<Icon name={data.icon as any} />
+						)
+					}
+				</div>
+			)
+		}
 
 		<div class="prose"><Content /></div>
 
@@ -314,6 +330,23 @@ const links = [
 		display: flex;
 		flex-wrap: wrap;
 		gap: 12px;
+	}
+	/* The banner is one image from the "Project banner" template: the design is baked in, so it only scales. */
+	.banner {
+		border-radius: var(--radius-2xl);
+		overflow: hidden;
+		aspect-ratio: 96 / 50;
+		background: var(--primary);
+	}
+	.banner :global(picture) {
+		display: block;
+		height: 100%;
+	}
+	.banner :global(img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 	.showcase {
 		position: relative;
