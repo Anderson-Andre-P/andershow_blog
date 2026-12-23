@@ -1,6 +1,6 @@
 ---
 title: "Zaffre Imóveis"
-order: 8
+order: 11
 featured: true
 category: "Web"
 icon: "home"

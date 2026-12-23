@@ -1,6 +1,6 @@
 ---
 title: "Strong Password"
-order: 7
+order: 10
 featured: false
 category: "Mobile"
 icon: "lock"

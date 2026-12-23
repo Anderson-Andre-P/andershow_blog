@@ -1,6 +1,6 @@
 ---
 title: "Onboarding and Sign In"
-order: 4
+order: 7
 featured: true
 category: "Mobile"
 icon: "lock"

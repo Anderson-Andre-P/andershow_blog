@@ -1,6 +1,6 @@
 ---
 title: "PanelSight"
-order: 2
+order: 5
 featured: false
 category: "Mobile"
 icon: "camera"

@@ -1,6 +1,6 @@
 ---
 title: "Vibraguard"
-order: 3
+order: 6
 featured: true
 category: "IoT"
 icon: "signal"
